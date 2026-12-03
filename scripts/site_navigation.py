@@ -85,7 +85,7 @@ def footer(page, relative):
 
 
 def menu_assets(page, relative):
-    return f'<script src="{relative(page,"motion-settings.js")}"></script><link rel="stylesheet" href="{relative(page,"site-navigation.css")}">'
+    return f'<script src="{relative(page,"motion-settings.js?v=2")}"></script><link rel="stylesheet" href="{relative(page,"site-navigation.css")}">'
 
 
 def menu_script(page, relative):
