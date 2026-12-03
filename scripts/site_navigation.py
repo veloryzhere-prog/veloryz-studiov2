@@ -78,8 +78,9 @@ def footer(page, relative):
         +'<div class="studio-footer-contact"><span>Support &amp; existing projects</span>'+link(page,SUPPORT,SUPPORT_EMAIL,relative)+'</div>'
         +link(page,WA,'WhatsApp',relative,' target="_blank" rel="noopener noreferrer"'))
     legal = ''.join(link(page,path,label,relative) for path,label in (
-        ('sitemap/index.html','Site map'),('source-map.html','Source credits'),('trust/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('cookies/index.html','Cookies')))
+        ('sitemap/index.html','Site map'),('source-map.html','Source credits'),('trust/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('refunds/index.html','Refunds'),('cookies/index.html','Cookies')))
     return f'''<footer class="studio-footer" data-cursor-tone="ink"><div class="studio-footer-inner">
+{policy_highlights(page,relative)}
 <div class="studio-footer-brand"><div class="studio-footer-identity"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><p>{escape(STUDIO_SUMMARY)}<span>Based in India.</span></p></div><div class="studio-footer-contact-list">{contacts}</div></div>
 <nav class="studio-footer-groups" aria-label="Footer">{groups}</nav>
 <details class="studio-footer-index"><summary>All public pages</summary><ul>{directory}</ul></details>
@@ -87,9 +88,19 @@ def footer(page, relative):
 </div></footer>'''
 
 
+def policy_highlights(page, relative):
+    policies = (
+        ('privacy/index.html', 'Privacy Policy', 'Your information, browser drafts and choices.', 'privacy'),
+        ('terms/index.html', 'Terms of Service', 'Scope, responsibilities, delivery and ownership.', 'terms'),
+        ('refunds/index.html', 'Refunds & cancellations', 'Completed work, unused funds and next steps.', 'refunds'),
+    )
+    cards = ''.join(f'<a class="studio-policy-card studio-policy-{kind}" href="{escape(relative(page,path),quote=True)}" data-policy-card'+(' aria-current="page"' if page==path else '')+f'><span class="studio-policy-symbol" aria-hidden="true"><svg width="23" height="27" viewBox="0 0 23 27" fill="none"><path d="M4 1.5h10l5.5 5.7V25H4V1.5Zm10 0v6h5.5M7.5 13h8M7.5 17h8M7.5 21h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="studio-policy-copy"><strong>{escape(label)}</strong><small>{escape(copy)}</small><span class="studio-policy-read">Read policy</span></span></a>' for path,label,copy,kind in policies)
+    return f'<section class="studio-policy-highlights" aria-label="Highlighted studio policies" data-policy-highlights><div class="studio-policy-heading"><p>Clarity comes first</p><h2>Our policies. Easy to find.</h2><span>The details behind working together.</span></div><nav class="studio-policy-cards" aria-label="Privacy, terms and refunds">{cards}</nav></section>'
+
+
 def menu_assets(page, relative):
-    return f'<script src="{relative(page,"motion-settings.js?v=2")}"></script><link rel="stylesheet" href="{relative(page,"site-navigation.css")}">'
+    return f'<script src="{relative(page,"motion-settings.js?v=2")}"></script><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=legal-20261204")}">'
 
 
 def menu_script(page, relative):
-    return f'<script src="{relative(page,"site-navigation.js")}" defer></script>'
+    return f'<script src="{relative(page,"site-navigation.js?v=legal-20261204")}" defer></script>'

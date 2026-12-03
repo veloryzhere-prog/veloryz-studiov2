@@ -7,6 +7,20 @@ let pausedEngine;
 let menuExit;
 
 const motionEnabled = () => window.StudioMotion?.enabled?.() ?? (!reducedMotion.matches && document.documentElement.dataset.motion !== 'paused');
+
+const policyHighlights = [...document.querySelectorAll('[data-policy-highlights]')];
+if (policyHighlights.length && 'IntersectionObserver' in window) {
+  const policyObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      if (motionEnabled()) entry.target.querySelectorAll('[data-policy-card]').forEach((card,index) => {
+        card.animate?.([{transform:'translateY(16px)',opacity:.65},{transform:'translateY(0)',opacity:1}], {duration:480,delay:index*65,easing:'cubic-bezier(.16,1,.3,1)'});
+      });
+      policyObserver.unobserve(entry.target);
+    });
+  }, { threshold: .12 });
+  policyHighlights.forEach(section => policyObserver.observe(section));
+}
 const normalClick = event => !event.defaultPrevented && event.button === 0 &&
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 

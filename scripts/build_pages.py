@@ -9,9 +9,10 @@ from studio_desk import desk, channels
 from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, contact_information, delivery_information
 from agency_page import agency_page
 from composed_home import composed_home
+from legal_pages import POLICIES, policy_page, policy_text
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
 from site_content import COLLECTIONS, HELP_TOPICS, SERVICES, STAGES, STUDIES
-from site_navigation import header, menu, menu_assets, menu_script, menu_trigger, footer as studio_footer
+from site_navigation import header, menu, menu_assets, menu_script, menu_trigger, policy_highlights, footer as studio_footer
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
@@ -26,7 +27,7 @@ def save(path, html):
     source = DIST / path
     source.parent.mkdir(parents=True, exist_ok=True)
     if path.endswith('.html'):
-        updated_assets = {'atlas.js', 'studio-desk.js', 'studio-desk.css', 'site-navigation.css', 'creator-v4.js', 'creator-proposal.js'}
+        updated_assets = {'atlas.js', 'studio-desk.js', 'studio-desk.css', 'creator-v4.js', 'creator-proposal.js'}
         def versioned(match):
             url = urlsplit(match.group(2))
             if url.path.rsplit('/',1)[-1] not in updated_assets:
@@ -197,7 +198,7 @@ def topic_page(r):
     if mode in {'developers','trust','platform','team','profile','contact','pricing'}:
         rows = {
             'developers': [('Technical architecture','Read about the Studio application and its data flow.','docs/architecture.html'),('Motion accessibility','Review motion controls and performance guidance.','docs/studio/motion/accessibility-performance.html'),('Support','Report an integration issue.','support/index.html')],
-            'trust': [('Privacy policy','Read the current studio policy.','privacy/index.html'),('Website terms','See the studio’s official terms.','terms/index.html'),('Design notices','Read the original source notices.','https://veloryz.online/legal/design-notices/')],
+            'trust': [('Privacy policy','Understand browser drafts, communications and your choices.','privacy/index.html'),('Terms of service','Review scope, delivery and ownership.','terms/index.html'),('Refunds and cancellations','Read how completed work and unused funds are assessed.','refunds/index.html'),('Design notices','Read the original source notices.','legal/design-notices/index.html')],
             'platform': [('Project creator','Prepare a brief for a new project.','create/index.html'),('Design library','Choose an open-source reference.','design/index.html'),('Client workspace','Continue with an existing project.','client/index.html')],
             'team': [('Founder','Meet Aryan Raj.','founder/index.html'),('Services','See how the studio can help.','services/index.html'),('Contact','Get in touch about working together.','contact/index.html')],
             'profile': [('The studio','Explore VELORYZ’s approach and creative work.','studio/index.html'),('Design studies','See selections from the catalog.','design/featured/index.html'),('Get in touch','Contact the studio.','contact/index.html')],
@@ -537,6 +538,8 @@ def refresh_drive():
 def add_legacy_menu(page, markup):
     # The standalone source templates keep their original section navigation.
     action = menu_trigger(page,relative,'Studio menu').replace('class="studio-menu-trigger"','class="studio-menu-trigger studio-legacy-trigger"')
+    if '</footer>' in markup:
+        markup = markup.replace('</footer>',policy_highlights(page,relative)+'</footer>',1)
     return (markup.replace('</head>',menu_assets(page,relative)+'</head>',1)
             .replace('</body>',action+menu(page,relative)+menu_script(page,relative)+'</body>',1))
 
@@ -554,12 +557,16 @@ def main():
         elif mode=='sillage': html=add_legacy_menu(page,agency_page(CONTENT,reference_source,HOME_REEL,relative).replace('data-source="8"','',1))
         elif mode=='track': html=refresh_drive()
         elif mode=='create': html=project_page(r)
+        elif mode=='policy':
+            key=page.split('/')[0]
+            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1',),extra_css=('legal.css?v=1',),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode in {'work','studio','journey','rooms','services','posters','process','wire','field','scarf','controls','corridor','cinema','seam','perspective','depth','reel','ring','glass','type-orbit','featured','compare'}:
             html=scene_page(r)
         else: html=topic_page(r)
         save(page,html)
     for old,new in REPLACED.items(): save(old,alias(old,new))
+    for key in POLICIES: save('legal/downloads/'+key+'-v1.0.txt',policy_text(key))
     for doc in docs.values(): save(doc['path'],article_page(doc))
     for item in active: save(item['path'],design_file(item))
     build_preview()

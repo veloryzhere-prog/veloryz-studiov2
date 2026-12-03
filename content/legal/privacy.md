@@ -1,0 +1,89 @@
+## Who this policy covers
+
+This policy explains how VELORYZ Studio handles personal information in connection with this website, project enquiries, studio communications and agreed design or development services. VELORYZ is an independent digital studio based in India. For a commissioned project, the service provider's legal identity, contact details and any applicable registration details are identified in the written project agreement and invoice.
+
+For privacy requests or concerns, contact **help@veloryz.online**. For a new project or collaboration, use **contact@veloryz.online**. These channels are different from a third-party demo, a local guide assistant or a saved browser draft.
+
+This notice describes the Studio V2 website and related studio communications. A linked service, production client platform or external provider may have an additional notice for its own processing. We identify the relevant service when you move to it.
+
+## Information you choose to share
+
+An enquiry may contain your name, business name, email or phone number, project description, audience, references, budget preferences and proposed timing. You decide what to include. We use relevant information to understand the request and discuss the next steps.
+
+Once a project is agreed, we may receive authorised contact details, brand and content assets, specifications, approvals, billing details, payment references and support messages. We use these to carry out the agreement and manage the project.
+
+Do not include passwords, private API keys, OTPs, UPI PINs, full payment-card details, government identity documents or confidential customer records in an ordinary enquiry, preview or guide conversation. If restricted information is genuinely needed for agreed work, we arrange a suitable access or transfer method first.
+
+## Browser drafts and motion preferences
+
+The project creator uses local storage and session storage to keep planning information available in your browser. The stored information may include project answers, selected references, estimates and the saved state of your brief. The motion control can remember your Full, Reduced or Device setting locally.
+
+**A saved draft is not a submitted project.** A downloadable brief remains a file on your device unless you choose to share it. Where an action opens your email app or WhatsApp, you must send the message there for it to reach the studio. Moving to a separately hosted creator or client service is a separate step, with its own submission behaviour.
+
+Local storage can remain until cleared; session storage normally lasts for the browser session, subject to browser behaviour. We do not promise an automatic expiry that the feature does not implement. People using the same browser profile may be able to access saved information. Use your browser's site-data controls to remove drafts and preferences, especially on a shared device. This does not delete messages already sent to us.
+
+## Technical information and infrastructure
+
+Serving a website involves processing technical information such as IP addresses, browser/device information, request times and security-related logs. These can be personal information; they are not automatically anonymous.
+
+| Service or feature | What it does | Information involved |
+| --- | --- | --- |
+| GitHub Pages | Hosts this Studio V2 edition | Web requests and provider security logs; GitHub documents IP logging for Pages visitors |
+| Cloudflare email routing | Routes messages for configured studio-domain addresses | Email routing and message information needed to deliver mail |
+| Studio email mailbox | Receives and manages communications; configured forwarding can deliver to a Google/Gmail mailbox | Message contents, attachments, sender/recipient details and delivery metadata |
+| Browser storage | Saves project planning state and motion preferences on your device | Information stored by the relevant feature |
+| External images, sources and previews | Displays reference material or opens a creator's service | Requests, device/network details and any information you enter there |
+
+This list describes the features and providers identified for this edition. It is not a claim that every service on the wider VELORYZ domain has the same architecture. Provider practices and legal retention obligations can differ from ours.
+
+## Design previews and external links
+
+The library includes locally hosted previews, external live demos and links to original projects. A locally hosted preview can still request external images, fonts or other resources depending on its source. An external demo or embedded page is operated by its creator and can process technical information or use storage under its own policies.
+
+Opening WhatsApp, an external repository, a creator's demo or another linked service brings that service into the interaction. Review its terms before entering information. Do not enter real credentials, payment details or confidential business data into a demonstration.
+
+## Studio guidance and AI features
+
+The Studio Desk guide in this edition matches questions to local help topics and documentation. A guide reply is not confirmation that a person received your message, that a project was booked, or that a refund was approved.
+
+If you choose a separately hosted assistant or a future external AI feature, the applicable interface and privacy information should identify what is sent and to whom before you share sensitive material. We do not treat an ordinary project enquiry as blanket permission to send confidential content to any AI provider. Commercial commitments are confirmed through the studio's written project documents and authorised communications.
+
+## Why information is used and shared
+
+We use relevant information to answer enquiries, prepare proposals, deliver agreed work, manage approvals, communicate project updates, reconcile invoices, handle support or refunds, keep necessary records and protect the service.
+
+We do not sell or rent personal information. Where needed for the agreed purpose, information may be accessed by authorised studio contributors, infrastructure and communication providers, payment providers actually used for the transaction, and professional advisers. We may also disclose information where lawfully required or necessary to establish or defend legal rights. Access and disclosure should be limited to the relevant purpose.
+
+Some providers may process information outside India. We do not promise that every email, log or external preview remains in India. Where additional legal safeguards are required for a particular project or transfer, they must be assessed for that arrangement.
+
+We do not automatically add an enquiry to a marketing mailing list. Any optional marketing choice is separate from essential project communication. You can withdraw a marketing choice without losing access to ordinary enquiry or support channels.
+
+## Retention and deletion
+
+We retain information for the purposes for which it was received, taking account of an active enquiry or project, support needs, accounting and legal obligations, security and dispute handling. We review what remains necessary rather than treating every file as a permanent studio asset.
+
+Financial records, agreements and evidence of approvals or disputes can need longer retention than routine working copies. Deletion from active systems may not immediately remove copies in provider backups or records subject to a lawful retention requirement. We explain relevant limits when responding to a request; we do not promise instant deletion from systems we do not control.
+
+Temporary access should be removed when no longer needed. Client-owned accounts and delegated access are preferred to sharing a permanent password. At handover, review collaborators, revoke unnecessary access and rotate temporary credentials.
+
+For a deletion request, write to help@veloryz.online and identify the enquiry or project where possible. Do not send excessive identity documents. Clearing browser storage removes local drafts and preferences; it does not erase an email or studio record already received.
+
+## Security and project data
+
+We use safeguards proportionate to the information and agreed work, including restricted access, appropriate account protection and suitable transfer methods. No website or communication system can guarantee complete security. Report a suspected exposure using a minimal description at help@veloryz.online; do not reproduce the confidential material in an ordinary message.
+
+When a project involves processing your customers' or employees' information on your instructions, a project-specific agreement should define the parties' roles, permitted uses, access, safeguards, providers and return/deletion arrangements. This website policy does not replace the notices your business owes its own users.
+
+## Your choices and requests
+
+Contact help@veloryz.online to ask about our handling of your information, request correction or deletion, withdraw a consent where applicable, or raise a privacy concern. We verify identity proportionately and explain any lawful reason information must be retained.
+
+We aim to acknowledge privacy concerns within 48 hours and address them within one month; any applicable mandatory deadline takes priority. You retain the rights available under the law applicable to your circumstances. A request to the studio does not require you to waive another lawful remedy.
+
+Our paid services are intended to be commissioned by people with the authority and capacity to contract. We do not intentionally request children's personal information in ordinary project enquiries. Contact us if you believe information has been supplied inappropriately so it can be assessed.
+
+## Changes and applicable framework
+
+We publish a version and effective date so you can identify the notice in use. A material change in processing is explained appropriately, and additional consent is obtained where required. A later notice does not retrospectively authorise an unrelated use of your information.
+
+Indian data-protection requirements, including applicable Information Technology Act requirements and the phased Digital Personal Data Protection framework, are considered according to their scope and commencement. This policy does not claim that every provision is already in force or that VELORYZ holds a government privacy certification. Other mandatory laws may apply to particular projects or people.
