@@ -4,7 +4,7 @@ const root = document.documentElement;
 const precise = matchMedia('(any-pointer: fine)');
 const lowMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const interactive = 'a[href],button:not(:disabled),summary,label:has(input),[data-pointer-mode]';
-const native = 'input:not([type=range]),select,textarea,[contenteditable],iframe,canvas,[role=slider]';
+const native = '.page-library,[data-native-pointer],input:not([type=range]),select,textarea,[contenteditable],iframe,canvas,[role=slider]';
 const gestureControl = 'input,select,textarea,canvas,[contenteditable],[role=slider],[data-key],[data-pointer-mode="Rotate"],[data-pointer-mode="Scrub"]';
 let hovered;
 let cursor;
@@ -42,7 +42,8 @@ function clear() {
 }
 
 function update(event) {
-  if (event.pointerType !== 'mouse' || !precise.matches || !event.target.closest) return;
+  if (event.pointerType !== 'mouse' || !event.target.closest) return;
+  if (!precise.matches || root.dataset.motion === 'paused' || root.dataset.motion === 'reduced') { clear(); return; }
   if (event.target.closest(native)) { clear(); return; }
   const target = event.target.closest(interactive);
   if (target !== hovered) {
