@@ -1,4 +1,4 @@
-(()=>{var Ve=Object.defineProperty;var $=(e,n)=>{for(var c in n)Ve(e,c,{get:n[c],enumerable:!0})};var{gsap:ot,ScrollTrigger:rt,Flip:at,SplitText:nt}=window,$e=matchMedia("(prefers-reduced-motion: reduce)"),ye=()=>!$e.matches&&document.documentElement.dataset.motion!=="paused";var oe={};$(oe,{default:()=>Ee});var be=`#version 300 es
+(()=>{var Ve=Object.defineProperty;var $=(e,n)=>{for(var c in n)Ve(e,c,{get:n[c],enumerable:!0})};var{gsap:ot,ScrollTrigger:rt,Flip:at,SplitText:nt}=window,$e=matchMedia("(prefers-reduced-motion: reduce)"),ye=()=>window.StudioMotion?.enabled?.()??(!$e.matches&&document.documentElement.dataset.motion!=="paused");var oe={};$(oe,{default:()=>Ee});var be=`#version 300 es
 precision highp float;
 
 uniform vec2 uSize;

@@ -6,7 +6,7 @@ let destinationHeading;
 let pausedEngine;
 let menuExit;
 
-const motionEnabled = () => !reducedMotion.matches && document.documentElement.dataset.motion !== 'paused';
+const motionEnabled = () => window.StudioMotion?.enabled?.() ?? (!reducedMotion.matches && document.documentElement.dataset.motion !== 'paused');
 const normalClick = event => !event.defaultPrevented && event.button === 0 &&
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 

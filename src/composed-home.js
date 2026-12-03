@@ -270,7 +270,7 @@ const deck=$('[data-onda-deck]');
 const serviceCards=$$('[data-service-card]',deck);
 // ONDA's following card scrolls over the previous one and draws it back in depth.
 if(motionPermitted()){
-  gsap.matchMedia().add('(min-width:930px) and (prefers-reduced-motion:no-preference)',()=>{
+  gsap.matchMedia().add('(min-width:930px)',()=>{
     deck.classList.add('is-onda');
     serviceCards.forEach((card,index)=>card.style.setProperty('--service-index',index));
     for(const [index,card] of serviceCards.slice(0,-1).entries()){
@@ -366,7 +366,7 @@ const displayCurve=progress=>path.setAttribute('d',generateSplinePath(440,116,10
 displayCurve(0);
 if(motionPermitted()){
   revealEditorialPhotos($$('.studio-note-photo'),gsap,ScrollTrigger);
-  gsap.matchMedia().add('(min-width:760px) and (prefers-reduced-motion:no-preference)',()=>{
+  gsap.matchMedia().add('(min-width:760px)',()=>{
     fileCards.forEach((card,index)=>{
       const art=$('.project-thumb img',card);
       gsap.fromTo(art,{rotationY:((index%3)-1)*19,rotationX:15,transformPerspective:850,z:-22,y:5},{

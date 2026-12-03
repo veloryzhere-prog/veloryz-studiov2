@@ -1,6 +1,6 @@
 const { gsap, ScrollTrigger, Flip, SplitText } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-export const motionPermitted = () => !reduced.matches && document.documentElement.dataset.motion !== 'paused';
+export const motionPermitted = () => window.StudioMotion?.enabled?.() ?? (!reduced.matches && document.documentElement.dataset.motion !== 'paused');
 
 // Codrops Image Tiles Menu. Adapted thumbnail enter timeline.
 export function tweenTileEntrance(tiles) {
