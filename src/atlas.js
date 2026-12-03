@@ -89,7 +89,7 @@ report?.addEventListener('submit', event => {
   const values = new FormData(report);
   const subject = 'VELORYZ issue · '+values.get('page');
   const body = ['Page or feature: '+values.get('page'),'Browser and device: '+values.get('device'),'','What happened',values.get('observed'),'','What I expected',values.get('expected')].join('\n');
-  location.href = 'mailto:veloryz.here@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  location.href = 'mailto:help@veloryz.online?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 });
 
 document.addEventListener('click', event => {

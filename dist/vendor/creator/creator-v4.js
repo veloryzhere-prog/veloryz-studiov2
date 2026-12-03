@@ -423,7 +423,7 @@
    'Project: '+data.category+'\nBudget: '+money(data.budget)+'\nSelected features: '+data.features.join(', ')+
    '\nEstimate: '+money(estimate().low)+' – '+money(estimate().high)+
    '\n\nI understand that prices are preliminary until the studio confirms scope.';
-  return 'mailto:veloryz.here@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  return 'mailto:help@veloryz.online?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  }
  function activeCreatorOffer(){
   const promotion=typeof studioCMS!=='undefined'?studioCMS?.site?.creatorPricing?.promotion:null;

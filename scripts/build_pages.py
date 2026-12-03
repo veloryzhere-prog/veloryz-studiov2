@@ -175,7 +175,7 @@ def topic_page(r):
         result += f'<section class="atlas-band atlas-callout contact-desk-band"><h2>Contact the studio</h2><p>Choose a channel or ask for help finding the right guide.</p>{channels(page,relative)}<button class="desk-inline" data-desk-open="assistant" type="button">Ask the studio guide</button></section>'
     if mode == 'support':
         result += f'<section class="atlas-band">{group_links(r,[("Find an answer","Search the help centre.","help/studio/index.html"),("Report an issue","Prepare the details the studio needs to reproduce it.","report-bug/index.html"),("Get help with a project","Open the live client workspace.","client/index.html")],"guide-grid support-tiles")}</section>'
-        result += f'<section class="atlas-band two-up"><div>{subheading("Contact the studio","For existing projects, include the project reference.")}{a(page,"mailto:veloryz.here@gmail.com","Email VELORYZ","atlas-button solid")}</div><div>{subheading("Common questions")}{faqs()}</div></section>'
+        result += f'<section class="atlas-band two-up"><div>{subheading("Contact the studio","For existing projects, include the project reference.")}{a(page,"mailto:help@veloryz.online","Email VELORYZ","atlas-button solid")}</div><div>{subheading("Common questions")}{faqs()}</div></section>'
     if mode == 'sitemap':
         for group in ('Studio','Work','Design','Motion','Docs','Help'):
             links = [entry for entry in routes.values() if entry['group']==group]
@@ -192,7 +192,7 @@ def topic_page(r):
             'pricing': [('Prepare your scope','Define the goals, budget, and timing.','create/index.html'),('Planning and estimates','Read the studio’s guide to budgets and scope.','docs/pricing.html'),('Need a live quote?','Open the studio’s current pricing page.','https://veloryz.online/pricing/')],
         }[mode]
         result += f'<section class="atlas-band">{group_links(r,rows,"guide-grid")}</section>'
-        if mode=='contact': result += f'<div class="atlas-band">{a(page,"mailto:veloryz.here@gmail.com","Email the studio","atlas-button")}</div>'
+        if mode=='contact': result += f'<div class="atlas-band">{a(page,"mailto:help@veloryz.online","Email the studio","atlas-button")}</div>'
     if mode == 'report':
         result += f'''<section class="atlas-band report-band"><form data-report><label>Page or feature<input name="page" required></label>
 <label>Browser and device<input name="device" required></label><label>What happened?<textarea name="observed" rows="4" required></textarea></label>
@@ -571,3 +571,4 @@ def main():
     print(f'Generated {len(routes)} public pages, {len(docs)} guide pages and {len(active)} design records.')
 
 if __name__ == '__main__': main()
+

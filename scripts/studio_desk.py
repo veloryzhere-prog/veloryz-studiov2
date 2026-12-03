@@ -1,7 +1,7 @@
 from urllib.parse import urlencode
 
 LIVE_CHAT = 'https://veloryz.online/help/assistant/'
-EMAIL = 'mailto:veloryz.here@gmail.com'
+EMAIL = 'mailto:help@veloryz.online'
 WA = 'https://wa.me/919955326740?' + urlencode({'text': 'Hi VELORYZ Studio! I would like to discuss a project.'})
 
 ICONS = {

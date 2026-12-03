@@ -112,7 +112,7 @@
   p3.text('MATERIALS: '+((b.assets||[]).join(', ')||'To be discussed'),42,590,9,false,MUTED);
   p3.rect(42,615,510,154,SOFT);p3.text('BEFORE ANY PROJECT BEGINS',58,630,10,true,TERRA);
   p3.paragraph('CLIENT-SIDE DRAFT - NOT A STUDIO QUOTATION. Scope, schedule, total price, payment terms, final deliverables, hosting, third-party providers, licenses, taxes and support must be reviewed and confirmed in writing by VELORYZ Studio. No purchase or booking is created by this document.',58,653,477,10,17,7,INK);
-  p3.text('Contact: veloryz.here@gmail.com   /   veloryz.online',58,744,9,true,INK);
+  p3.text('Contact: help@veloryz.online   /   veloryz.online',58,744,9,true,INK);
   /* Footer added after all pages are assembled. */
 
   if(creator){
