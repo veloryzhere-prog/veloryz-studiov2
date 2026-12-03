@@ -1,0 +1,14 @@
+@font-face{font-family:"Instrument Sans";src:url(assets/type/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(assets/type/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--studio-display:Manrope,Arial,sans-serif;--studio-copy:"Instrument Sans",Arial,sans-serif;--studio-plum:#5d3971;--studio-peach:#f0c9b7}
+body.atlas-page{--title:var(--studio-display);font-family:var(--studio-copy)}
+body.atlas-page:not([data-cursor-tone=ink]){--paper:#f7f3eb;--ink:#202934;--sub:#465362;--line:#d5d6d0;--plum:#6f3b32}
+body.atlas-page .atlas-header{background:#faf7f2f5}
+.atlas-page .atlas-intro h1,.atlas-page .create-intro h1,.atlas-page .doc-copy h1{letter-spacing:-.067em;line-height:1}
+.atlas-page .atlas-intro:not(.docs-intro) h1{font-size:clamp(3.1rem,7vw,6.7rem)}
+.atlas-page .scene-hero .atlas-intro h1{font-size:clamp(2.7rem,5.7vw,5.65rem)}
+.atlas-page .atlas-kicker{font-family:var(--studio-copy);font-size:.79rem;font-weight:690;letter-spacing:.085em}
+.atlas-page .atlas-button.solid,.atlas-page .header-cta{background:#293c4a;border-color:#293c4a}
+.atlas-page .atlas-button.solid:hover,.atlas-page .header-cta:hover{background:#435b69;border-color:#435b69}
+@media(max-width:490px){.atlas-page .atlas-intro:not(.docs-intro) h1{font-size:clamp(2.45rem,10vw,3.2rem)}}
+@font-face{font-family:"Mozilla Headline";src:url(assets/type/mozilla-headline.woff2) format("woff2");font-weight:200 700;font-stretch:75% 125%;font-display:swap}

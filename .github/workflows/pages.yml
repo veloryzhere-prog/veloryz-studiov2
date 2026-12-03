@@ -1,0 +1,62 @@
+name: Deploy VELORYZ Studio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the studio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read Pages configuration
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Prepare sitemap
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+
+          root = Path('dist')
+          assert (root / 'index.html').is_file()
+          assert (root / 'create/index.html').is_file()
+          base_url = os.environ['PAGES_BASE_URL'].rstrip('/')
+          sitemap = root / 'sitemap.xml'
+          namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+          ET.register_namespace('', namespace)
+          tree = ET.parse(sitemap)
+          for loc in tree.iter(f'{{{namespace}}}loc'):
+              path = (loc.text or '').removeprefix('https://veloryz.online/').lstrip('/')
+              loc.text = f'{base_url}/{path}'
+          tree.write(sitemap, encoding='utf-8', xml_declaration=True)
+          PY
+      - name: Upload the static website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

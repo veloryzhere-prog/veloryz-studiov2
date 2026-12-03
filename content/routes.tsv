@@ -1,0 +1,55 @@
+# id|path|title|section|layout|short name|description
+1|drive.html|The test track|Motion|track|Test track|Learn the studio track through suspension, steering, braking, and boost.
+2|motion/field/index.html|Light bends here|Motion|field|Shader field|Move across the surface to shift a live field of color and depth.
+3|work/index.html|Selected designs|Work|work|Work|Explore real catalog designs and see how they handle navigation, visual hierarchy, and motion.
+4|motion/rooms/index.html|The studio corridor|Motion|corridor|Studio corridor|Walk through four rooms to find the studio’s design catalog, studio pages, test track, and help.
+5|design-experience.html|Design in motion|Design|home|ONDA experience|Digital experiences with a point of view.
+6|journey/index.html|From the idea to the experience|Studio|journey|Journey|Follow a project from a rough ambition through direction, prototype, and release.
+7|motion/index.html|The playground|Motion|rooms|Playground|Explore the studio through its test track, sculpture controls, and galleries.
+8|index.html|VELORYZ Studio|Studio|agency|Home|Web design, digital products, and creative technology.
+9|motion-hub/index.html|Motion, in practice|Motion|posters|Motion Hub|Explore the visual studies behind the studio, from pinned scroll scenes to shaders and interactive objects.
+10|design/wireframe/index.html|Tabler in motion|Design|wire|Tabler in motion|Explore a real dashboard design with a responsive wireframe presentation.
+11|process/index.html|How we work|Studio|process|Process|From discovery to release, with a clear decision at each stage.
+12|create/index.html|Start a project|Studio|create|Create|Define the work, choose a direction, and prepare a brief you can take into the studio enquiry.
+13|motion/scarf/index.html|In motion|Motion|scarf|Scarf|Move through the folds of the VELORYZ scarf. Scroll to animate it or use the timeline to find a frame.
+14|motion/controls/index.html|Move the mark|Motion|controls|Logo controls|Orbit and inspect the official VELORYZ mark. Drag it or use the camera controls.
+15|design/scroll-study/index.html|Scroll-led design|Design|cinema|Scroll-led design|Explore a Svelte and GSAP site through a perspective-shifting composition.
+16|transitions/index.html|At the seam|Motion|seam|Seam transitions|Scroll across the point where the scarf artwork and the page meet.
+17|design/index.html|The design library|Design|library|Design library|Browse 110 open-source references, from storefronts and dashboards to editorial sites and motion experiments.
+18|design/perspective/index.html|The perspective gallery|Design|perspective|Perspective|Look through selected references as layered previews. Open a file to inspect its actual catalog record.
+19|design/depth/index.html|Designs in depth|Design|depth|Depth grid|See how scale, cropping, and arrangement change the way a project reads.
+20|design/reel/index.html|The design reel|Design|reel|Reel|Move through a continuous strip of design references. Each project leads back to its record.
+21|design/orbit/index.html|The circular gallery|Design|ring|Circular gallery|Explore a loop of studio references by dragging, swiping, or using the navigation controls.
+22|design/restaurant-study/index.html|Grilli Restaurant|Design|glass|Grilli Restaurant|Look closer at a real hospitality website through a pointer-responsive glass effect.
+23|docs/studio/index.html|Studio guides|Docs|studio-docs|Studio guides|Find implementation guides for the workspace, editor, publishing, and motion.
+24|docs/index.html|Documentation|Docs|docs|Documentation|Find the right guide for your next step, from your first brief to handoff and support.
+25|design/editorial-study/index.html|Wren editorial|Design|type-orbit|Wren editorial|Browse a real publishing design with spatial typography around the preview.
+26|design/featured/index.html|Design studies|Design|featured|Design studies|Four open-source projects with distinct approaches to imagery, interfaces, and motion.
+27|design/compare/index.html|Compare directions|Design|compare|Compare designs|Switch between selected examples and see how they solve different design problems.
+28|sitemap/index.html|Find your way|Help|sitemap|Sitemap|A directory of studio pages, documentation, and interactive motion references.
+29|help/studio/index.html|What can we help with?|Help|help|Help centre|Find an answer, open a guide, or pick up where you left off.
+30|support/index.html|Talk to support|Help|support|Support|Find the right route for a project question, a problem with a file, or a technical issue.
+0|contact/index.html|Contact the studio|Studio|contact|Contact|Send an enquiry or prepare a project brief before you get in touch.
+0|pricing/index.html|Pricing and scope|Studio|pricing|Pricing|Understand what shapes a project estimate and what to include in your brief.
+0|payments/index.html|Project payments|Studio|handoff|Payments|Use the studio’s live payment page or the instructions attached to your project.
+0|developers/index.html|APIs and integrations|Docs|developers|Developers|Read the public technical guides for integration, accessibility, and release handoff.
+0|book/index.html|Book a discovery call|Studio|handoff|Book a call|A call helps put the goals, constraints, and people around a project in focus.
+0|client/index.html|Client workspace|Studio|handoff|Client workspace|Open the live workspace to review your active project, milestones, and files.
+0|report-bug/index.html|Report an issue|Help|report|Report a bug|Put the details the studio needs to reproduce an issue in one place.
+0|help/assistant/index.html|Get help finding an answer|Help|assistant|Help assistant|Search locally through studio guides or open the live help assistant.
+0|founder/index.html|Aryan Raj|Studio|profile|Founder|Founder of VELORYZ Studio.
+0|teamjob/index.html|The studio collective|Studio|team|Studio collective|Design, development, creative direction, and motion.
+0|veloryz/index.html|The VELORYZ platform|Studio|platform|Platform|Explore the project creator, design catalog, and client workspace.
+0|reviews/index.html|Studio reviews|Studio|handoff|Reviews|Open the studio’s official reviews page to read or leave feedback.
+0|roadmap/index.html|Studio roadmap|Studio|handoff|Roadmap|See current priorities on the live roadmap.
+0|trust/index.html|Trust centre|Help|trust|Trust centre|Find the studio’s live policies, reporting channels, and privacy information.
+0|privacy/index.html|Privacy policy|Help|handoff|Privacy|Read the studio’s current privacy policy on the official site.
+0|privacy/choices/index.html|Privacy choices|Help|handoff|Privacy choices|Use the studio’s official privacy controls and contact channels.
+0|cookies/index.html|Cookies and storage|Help|handoff|Cookies|Read how the live site uses cookies and local storage.
+0|terms/index.html|Website terms|Help|handoff|Terms|Read the current website terms on the studio’s official site.
+0|legal/design-notices/index.html|Design notices|Help|trust|Design notices|Review this edition’s source map and the studio’s upstream design notices.
+0|docs/project-guides/index.html|Project creator guides|Docs|project-guides|Project guides|Choose a project direction, prepare the brief, and understand estimates and handoff.
+0|docs/field-notes/index.html|Field guides|Docs|field-guides|Field guides|Find practical notes on performance, troubleshooting, accessibility, and review.
+0|studio/index.html|Meet VELORYZ|Studio|studio|Studio|Independent design, development, and creative technology, brought together in one studio.
+0|services/index.html|Where we can help|Studio|services|Services|From the first design decision to the last technical detail.
+0|agency-experience.html|Agency experience|Studio|sillage|Agency experience|The studio’s 8B Creative Agency composition.

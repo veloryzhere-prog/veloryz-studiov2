@@ -1,0 +1,41 @@
+:root{--paper:#ffffff}
+.case-open{background:#fff;color:#0d0c11;border:1px solid transparent;border-radius:999px;font:700 .87rem/1.2 Onest,Arial,sans-serif;padding:.72rem 1.05rem;margin-top:.75rem;position:relative;z-index:8}
+.case-open:hover{background:#efeef4}
+.case-open:focus-visible,.studio-dialog button:focus-visible,.motion-actions a:focus-visible{outline:2px solid #a894ff;outline-offset:4px}
+.work-gallery{border-color:currentColor;background:transparent;color:inherit}
+.work-gallery:hover{background:#6c3cff;color:white;border-color:transparent}
+#motion{padding:clamp(75px,10vw,150px) var(--space-1);background:var(--color-1);color:var(--color-2)}
+.motion-head{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:28px}
+.motion-head h2{margin:0}.motion-head p{margin:0;max-width:30rem;color:#d1ccd9}
+.motion-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.motion-actions .m-btn-2{color:white}.shader-stage{margin-top:24px;width:100%;position:relative;min-height:clamp(190px,34vw,430px);overflow:hidden;border-radius:var(--radius-1);background:#171120;display:grid;place-items:center}
+.shader-stage[hidden]{display:none}.shader-stage canvas{position:absolute;inset:0;width:100%;height:100%}.shader-stage p{position:relative;max-width:35rem;padding:20px}
+.studio-dialog{width:min(56rem,100% - 1.5rem);max-height:calc(100% - 1.5rem);padding:clamp(14px,3vw,30px);border:0;border-radius:20px;background:#f8f7fc;color:#15131b;overflow:auto;overscroll-behavior:contain}
+.studio-dialog::backdrop{background:#0d0a18cc;backdrop-filter:blur(8px)}
+.dialog-head,.dialog-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:14px}
+.dialog-head h2{margin:0;font-weight:700}
+.dialog-controls{padding:14px 0 0}
+.concept-cover{aspect-ratio:2.1;overflow:hidden;border-radius:12px;background:#1f1d26}.concept-cover img{display:block;width:100%;height:100%;object-fit:cover}
+#concept-name{font-size:clamp(2.2rem,8vw,6rem);margin:1rem 0 0}.concept-summary{margin:.5rem 0 0}
+.kinetic-layer{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;background:#6c3cff;color:#fff;align-content:center;justify-items:center;line-height:.86;font:800 clamp(2rem,9vw,6rem)/.87 Gabarito,sans-serif;--type-line-opacity:.7}
+.kinetic-layer.is-playing{display:grid}.type__line{white-space:nowrap;opacity:.7;display:block}
+.gallery-dialog{background:#121018;color:#fff;width:min(66rem,100% - 1.5rem)}
+.gallery-dialog .m-btn-2{color:white}
+.circular-stage{height:clamp(245px,49vw,550px);position:relative;overflow:hidden;isolation:isolate;border-radius:12px;background:#1a1426;touch-action:pan-y;cursor:grab}.circular-stage:active{cursor:grabbing}
+.circular-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.carousel-fallback{height:100%;display:grid;place-items:center}.carousel-fallback img{width:100%;height:100%;object-fit:cover}
+.circular-stage[data-renderer=webgl] .carousel-fallback{visibility:hidden}
+.gallery-concept{display:flex;margin:14px auto 0}
+.studio-seam{position:relative;height:0;z-index:3;pointer-events:none}
+.studio-seam canvas{position:absolute;left:0;top:calc(-1 * var(--above));display:block;width:100%;height:calc(var(--above) + var(--below));pointer-events:none}
+@media(max-width:720px){.motion-head{grid-template-columns:1fr;gap:12px}.concept-cover{aspect-ratio:1.5}}
+.studio-dialog-open{overflow:hidden}
+#work .case-open{justify-self:start}
+.concept-cover .grid__item{position:relative;width:100%;height:100%;border-radius:12px}
+.concept-cover .grid__item-image{position:absolute;inset:0;border-radius:inherit;background-position:center;background-size:cover;opacity:0;pointer-events:none}
+.concept-cover .grid__item:has(.is-drawn) img{visibility:hidden}
+.grid-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.pixel-veil{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(var(--columns,12),1fr);grid-template-rows:repeat(8,1fr);opacity:0;pointer-events:none}
+.pixel-veil>div{background:#6c3cff}.pixel-veil>div:nth-child(4n){background:#412377}.pixel-veil>div:nth-child(3n){background:#9e7fff}
+.look__canvas,.look__card{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.look__card{background:#48377f;visibility:hidden}.look__canvas{display:block}

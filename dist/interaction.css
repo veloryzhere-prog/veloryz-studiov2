@@ -1,0 +1,56 @@
+@media(any-pointer:fine){
+  html[data-studio-cursor=indigo]{--atlas-cursor:url("assets/cursor/indigo.svg")}
+  html[data-studio-cursor=light]{--atlas-cursor:url("assets/cursor/light.svg")}
+  html[data-studio-cursor=rose]{--atlas-cursor:url("assets/cursor/rose.svg")}
+  html[data-studio-cursor=mint]{--atlas-cursor:url("assets/cursor/mint.svg")}
+  html[data-studio-press=true]{--atlas-cursor:url("assets/cursor/press.svg")}
+  html[data-studio-cursor] body :is(div,main,section,article,aside,header,footer,nav,h1,h2,h3,h4,p,small,img,li,dd,dt,figure,svg,figure,a[href],button:enabled,summary,label,[data-pointer-mode],span):not(:is(input,textarea,select,iframe,canvas,[contenteditable], [role=slider], [contenteditable] *)){cursor:var(--atlas-cursor) 2 2,auto}
+  html[data-studio-cursor] body :is(input,textarea,select,iframe,canvas,[contenteditable],[role=slider]){cursor:revert}
+}
+[data-press-id]:is(button,a,summary,label){filter:brightness(.86);translate:0 1px}
+[data-press-id]:is(button,a,summary,label):focus-visible{outline-offset:2px}
+.atlas-touch{position:fixed;z-index:2147483000;pointer-events:none;width:0;height:0;animation:tap-life .44s both;color:#a45ffc}
+.atlas-touch i{position:absolute;inset:-9px auto auto -2px;width:5px;height:17px;background:currentColor;clip-path:polygon(0 0,100% 23%,57% 100%);rotate:var(--tap-angle);animation:tap-fold .44s cubic-bezier(.18,.72,.31,1) both}
+.atlas-touch i:nth-child(1){--tap-angle:26deg}
+.atlas-touch i:nth-child(2){--tap-angle:116deg;color:#dd736b}
+.atlas-touch i:nth-child(3){--tap-angle:206deg}
+.atlas-touch i:nth-child(4){--tap-angle:296deg;color:#dd736b}
+@keyframes tap-fold{0%{transform:translateY(-4px) scale(.6)}100%{transform:translateY(-25px) scale(.34)}}
+@keyframes tap-life{0%,25%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.atlas-touch{display:none}}
+[data-touch-press]:is(a,button,label,summary){translate:none;filter:brightness(.9)}
+@media(any-pointer:coarse){
+  :is(a,button,label:has(input),summary){touch-action:manipulation}
+  input[type=range],textarea,[data-pointer-mode="Rotate"],[data-pointer-mode="Scrub"],.gallery-screen{touch-action:revert}
+  [data-pointer-mode="Rotate"],[data-pointer-mode="Scrub"],.gallery-screen{touch-action:pan-y pinch-zoom}
+}
+.touchx-mark{animation:touchx-fade .29s ease-out both}
+.touchx-mark i{height:12px;width:4px;animation:touchx-flare .29s cubic-bezier(.22,.7,.22,1) both}
+.touchx-mark[data-input=mouse]{color:#a84237}
+.touchx-mark[data-input=mouse] i{height:9px;width:3px;filter:drop-shadow(0 0 1px #fff)}
+.touchx-mark[data-input=mouse] i:nth-child(even){color:#d08253}
+@media(prefers-reduced-motion:reduce){[data-press-id]:is(button,a,summary,label){translate:none}}
+@keyframes touchx-fade{0%,24%{opacity:1}100%{opacity:0}}
+@keyframes touchx-flare{from{transform:translateY(-3px) scale(.8)}to{transform:translateY(-18px) scale(.45)}}
+@media(any-pointer:fine){
+  html[data-studio-pointer] body :is(a,button,summary,div,main,section,article,aside,header,footer,nav,h1,h2,h3,h4,p,small,img,ul,ol,li,dd,dt,figure,svg,label,span,dialog):not(:is(input,textarea,select,iframe,canvas,[contenteditable],[contenteditable] *)){cursor:none!important}
+}
+.studio-pointer{position:fixed;inset:0 auto auto 0;z-index:2147483001;pointer-events:none;display:block;width:31px;height:34px;color:#173042;will-change:transform}
+.studio-pointer[hidden]{display:none!important}
+.studio-pointer svg{display:block;overflow:visible;filter:drop-shadow(0 1px 2px #091628a0);transform-origin:2px 2px;transition:scale .17s,rotate .2s}
+.pointer-tip{fill:#f8eee2;stroke:#173042;stroke-width:1.35;stroke-linejoin:round}
+.pointer-fold{fill:#b75a3b;stroke:#173042;stroke-width:.7;stroke-linejoin:round}
+.pointer-spark{fill:none;stroke:#d67852;stroke-width:1.65;stroke-linecap:round;opacity:0;transition:opacity .19s}
+html:is([data-studio-cursor=light],[data-studio-cursor=mint]) .pointer-tip{fill:#152c3b;stroke:#f8eee2}
+html:is([data-studio-cursor=light],[data-studio-cursor=mint]) .pointer-fold{fill:#aee7db;stroke:#f8eee2}
+html:is([data-studio-cursor=mint],[data-studio-cursor=rose]) .pointer-spark{opacity:1}
+html[data-studio-press] .studio-pointer svg{scale:.82;rotate:-12deg}
+.touchx-mark[data-input=touch] i{width:6px;height:18px;color:#68c8ba}
+.touchx-mark[data-input=touch] i:nth-child(even){color:#e88e6c}
+.touchx-mark[data-input=touch]{animation-duration:.38s}
+@media(prefers-reduced-motion:reduce){.studio-pointer svg,.pointer-spark{transition:none}}
+
+[data-studio-pointer] body{cursor:none}
+
+.studio-pointer[data-mode=Drag] .pointer-tip{fill:#f6ddcf;stroke:#3b263d}
+.studio-pointer[data-mode=Drag] .pointer-fold{fill:#6b4e94}
