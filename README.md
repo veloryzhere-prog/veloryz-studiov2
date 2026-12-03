@@ -48,4 +48,4 @@ After changing source files, run the build and commit the updated `dist/` with t
 
 The hero uses the 700-frame scarf film. The scarf study uses 1,000 motion-interpolated frames, derived from the supplied 222-frame artwork. The player loads WebP sheets on demand, retains at most three decoded sheets per study, and uses a low-resolution preview while detailed sheets load. Reduced motion disables the sticky scroll treatment and autoplay while keeping the timeline available.
 
-Library entries with a published `liveDemo` provide an embedded preview, device-width controls and an external demo link. The catalog currently contains 26 live-demo URLs. Other entries expose source details and available cover imagery. The original creators may restrict embedding.
+Design cards open the V2 preview workspace directly. Eleven imported demos can open in the sandbox, including the self-contained Agency and 8B Architecture bundles. Publication links and visual references cover the remaining catalog entries. Phone and tablet presets resize the browser viewport. Each demo retains its applicable credits and notices.

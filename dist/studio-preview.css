@@ -1,0 +1,140 @@
+/* VELORYZ Studio V2 design preview. */
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body.vz-market-body { margin: 0; background: #17191b; color: #211e23; font: 400 14px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+.vz-market-body a { color: inherit; text-decoration: none; }
+.vz-market-body button { font: inherit; }
+.vz-market-skip { position: absolute; top: -80px; left: 16px; background: white; padding: 12px; z-index: 500; }
+.vz-market-skip:focus { top: 16px; }
+.vz-market-devices { display: flex; gap: 4px; padding: 4px; }
+.vz-market-devices button { border: 0; padding: 7px 12px; background: transparent; }
+.vz-market-device-shell { width: 100%; min-width: 0; position: relative; overflow: hidden; background: white; }
+.vz-market-display { position: relative; overflow: hidden; background: white; }
+.vz-market-display iframe { border: 0; display: block; width: 100%; height: 100%; background: white; overscroll-behavior: contain; }
+.vz-market-dialog { border: 0; border-radius: 12px; max-width: min(94vw,620px); max-height: 88dvh; width: 100%; padding: clamp(24px,5vw,52px); background: #f6f1ee; color: #271f2a; }
+.vz-market-dialog::backdrop { background: #120f17ba; }
+.vz-market-close { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; border-radius: 50%; background: transparent; border: 1px solid #bfb4bf; font-size: 24px; }
+.vz-market-dialog h2 { font-size: clamp(31px,6vw,60px); line-height: 1; letter-spacing: -.07em; margin: 12px 0 22px; }
+.vz-market-dialog p { color: #635b66; line-height: 1.6; }
+.vz-market-dialog-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 20px; }
+.vz-market-dialog-actions a { text-decoration: underline; }
+/* Preview workspace. The viewport is sized in CSS pixels and scrolls natively. */
+.vz-market-body :where(a, button, summary, [tabindex]):focus-visible {
+ outline: 2px solid #826bf4;
+ outline-offset: 4px;
+}
+.vz-market-body [hidden] { display: none !important; }
+.vz-market-body { cursor: auto; }
+.vz-market-body :where(a,button,summary) { cursor: pointer; }
+.vz-market-display { container-type: inline-size; }
+.vz-market-display > iframe {
+ position: absolute;
+ inset: 0;
+ visibility: hidden;
+ pointer-events: none;
+}
+.vz-market-device-shell[data-preview-state=ready] iframe { visibility: visible; pointer-events: auto; }
+.vz-view-poster {
+ position: relative;
+ z-index: 1;
+ block-size: 100%;
+ overflow: auto;
+ overscroll-behavior: contain;
+ background: #ebe8e1;
+}
+.vz-view-poster .vz-market-screenshot { display: block; width: 100%; height: auto; min-height: 0; object-fit: contain; }
+.vz-view-poster.vz-view-actual .vz-market-screenshot { width: auto; max-width: none; }
+.vz-view-empty { min-height: 100%; display: grid; place-content: center; gap: 18px; padding: 24px; text-align: center; color: #292521; }
+.vz-view-empty > * { margin: 0 auto; }
+.vz-view-empty h2 { font-family: Georgia,serif; font-size: clamp(27px,6cqi,72px); line-height: 1.05; font-weight: 400; letter-spacing: -.04em; }
+.vz-view-empty p { max-width: 44ch; line-height: 1.55; color: #5d554e; }
+.vz-view-empty a { padding: 10px 13px; border: 1px solid #b2a79d; border-radius: 6px; }
+html:has(body.vz-market-immersive) { overflow: hidden; height: 100%; }
+body.vz-market-immersive { overflow:hidden; height: 100dvh; }
+.vz-market-immersive-app {
+ --viewer-ink: #17191b;
+ --viewer-panel: #202326;
+ --viewer-border: #3a3e42;
+ --viewer-subtle: #c2c5c4;
+ --viewer-accent: #dbef9f;
+ display: grid;
+ grid-template-rows: auto auto minmax(0,1fr) auto;
+ width: 100%;
+ height: 100dvh;
+ min-height: 0;
+ overflow: hidden;
+ color: #f8f7f2;
+ background: var(--viewer-ink);
+ font-family: Inter, system-ui, sans-serif;
+}
+.vz-market-immersive-head,
+.vz-market-immersive-tools,
+.vz-market-immersive-bottom {
+ display: flex;
+ align-items: center;
+ gap: clamp(8px,1.5vw,24px);
+ padding-inline: clamp(12px,2vw,32px);
+}
+.vz-market-immersive-head { min-height: 76px; padding-block: 12px; border-bottom: 1px solid var(--viewer-border); }
+.vz-market-immersive-head nav,
+.vz-market-immersive-bottom nav { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(8px,1.2vw,18px); }
+.vz-market-immersive-title { min-width: 0; flex: 1; padding-left: clamp(10px,1.5vw,22px); border-left: 1px solid var(--viewer-border); }
+.vz-market-immersive-title p { margin: 0 0 4px; color: var(--viewer-subtle); font-size: 12px; }
+.vz-market-immersive-title h1 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 590; font-size: clamp(18px,2vw,30px); letter-spacing: -.045em; }
+.vz-view-back,.vz-view-details { font-size: 13px; font-weight: 650; color: var(--viewer-subtle) !important; white-space: nowrap; }
+.vz-market-preview-start { border-radius: 7px; padding: 10px 14px; background: var(--viewer-accent); color: #192012 !important; font-weight: 770; font-size: 13px; }
+.vz-market-preview-start:hover { background: #eaf7ca; }
+.vz-market-immersive-tools { justify-content: space-between; flex-wrap: wrap; padding-block: 7px; background: var(--viewer-panel); border-bottom: 1px solid var(--viewer-border); }
+.vz-market-immersive-tools .vz-market-devices { background: #17191b; border-radius: 7px; }
+.vz-market-immersive-tools .vz-market-devices button { border-radius: 5px; min-height: 38px; color: var(--viewer-subtle); font-size: 13px; }
+.vz-market-immersive-tools .vz-market-devices button[aria-pressed=true] { background: #e6e9e0; color: #1a2017; }
+.vz-market-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.vz-market-actions output { font-size: 12px; color: var(--viewer-subtle); margin-right: 5px; font-variant-numeric: tabular-nums; }
+.vz-market-actions button,
+.vz-market-immersive-bottom button,
+.vz-market-immersive-bottom summary {
+ min-height: 36px; padding: 7px 8px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font-size: 12px;
+}
+.vz-market-actions button:hover,.vz-market-immersive-bottom button:hover,.vz-market-immersive-bottom summary:hover { background: #2d3235; border-color: var(--viewer-border); }
+.vz-market-actions button:disabled { opacity: .45; cursor: default; }
+.vz-market-immersive-canvas {
+ display: flex; justify-content: center; align-items: stretch; min-width: 0; min-height: 0;
+ padding: clamp(7px,1.5vw,24px); overflow: hidden;
+ background: radial-gradient(ellipse at 50% 0%,#343b3d,#212528 67%);
+}
+.vz-market-immersive-canvas .vz-market-device-shell {
+ display: flex; min-height: 0; max-width: 1600px; flex-direction: column; border-radius: 8px;
+ box-shadow: 0 12px 40px #0006; transition: max-width .28s ease;
+}
+.vz-market-device-shell[data-vz-device=tablet] { max-width: 768px; }
+.vz-market-device-shell[data-vz-device=mobile] { max-width: 390px; }
+.vz-market-immersive-canvas .vz-market-display { flex: 1; height: auto; min-height: 0; }
+.vz-market-immersive-bottom { min-height: 48px; padding-block: 6px; background: var(--viewer-panel); border-top: 1px solid var(--viewer-border); font-size: 12px; }
+.vz-market-immersive-bottom p { margin: 0; color: var(--viewer-subtle); }
+.vz-market-immersive-bottom a:hover,.vz-view-back:hover,.vz-view-details:hover { text-decoration: underline; text-underline-offset: 4px; }
+.vz-market-progress { height: 3px; flex: 1; margin-inline: auto; background: #414744; overflow: hidden; border-radius: 3px; }
+.vz-market-progress span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--viewer-accent); }
+.vz-view-next { position: relative; }
+.vz-view-next summary { display: flex; align-items: center; }
+.vz-view-next summary::after { content: "↑"; margin-left: 7px; }
+.vz-view-next ul { position: absolute; z-index: 4; right: 0; bottom: calc(100% + 8px); width: min(290px,80vw); margin: 0; list-style: none; padding: 6px; background: #202326; border: 1px solid var(--viewer-border); border-radius: 8px; }
+.vz-view-next a { display: block; padding: 12px; }
+.vz-view-credits { display: grid; gap: 8px 20px; grid-template-columns: max-content 1fr; font-size: 14px; }
+.vz-view-credits dt { font-weight: 650; }
+.vz-view-credits dd { margin: 0; overflow-wrap: anywhere; }
+@media(max-width:550px) {
+ .vz-market-immersive-head { min-height: 62px; }
+ .vz-market-immersive-title p,.vz-market-immersive-head .vz-view-details { display: none; }
+ .vz-market-preview-start { padding: 9px; font-size: 11px; }
+ .vz-market-immersive-tools { gap: 3px; }
+ .vz-market-immersive-tools .vz-market-devices button { padding-inline: 8px; font-size: 12px; }
+ .vz-market-immersive-tools .vz-market-devices { gap: 0; }
+ .vz-market-actions button,.vz-market-immersive-bottom button,.vz-market-immersive-bottom summary { min-height: 42px; }
+ .vz-market-immersive-bottom { flex-wrap: wrap; gap: 0 10px; }
+ .vz-market-immersive-bottom p { flex-basis: 100%; padding-top: 5px; }
+ .vz-market-immersive-bottom nav { gap: 4px; }
+ .vz-market-progress { display: none; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .vz-market-body *, .vz-market-body *::before,.vz-market-body *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
+}

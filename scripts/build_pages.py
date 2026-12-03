@@ -216,20 +216,33 @@ def catalog_page(r):
       <div class="library-tools"><p id="library-count" role="status">110 designs</p><div class="library-views" role="group" aria-label="Library layout"><button aria-pressed="true" data-layout="grid" type="button">Grid</button><button aria-pressed="false" data-layout="rows" type="button">List</button></div></div>
       <div class="library-grid" data-layout="grid" id="library-grid"></div>
       <div class="library-pagination"><button id="library-previous" type="button">Previous</button><output id="library-page" aria-live="polite">1 / 10</output><button id="library-next" type="button">Next</button></div>'''
-    dialog = '''<dialog id="library-detail" class="file-dialog" aria-labelledby="library-detail-name" data-lenis-prevent>
-      <header><span data-detail-category></span><button data-library-close type="button">Close</button></header><div data-detail-visual></div>
-      <div class="file-copy"><h2 id="library-detail-name"></h2><p data-detail-description></p>
-      <dl class="library-project-meta"><div><dt>Creator</dt><dd data-detail-author></dd></div><div><dt>Upstream license</dt><dd data-detail-license></dd></div><div><dt>Customization estimate</dt><dd data-detail-price></dd></div></dl>
-      <div class="atlas-actions"><a class="atlas-button solid" data-detail-record data-file-open>Open design file</a><a class="atlas-button" data-detail-enquiry>Use as project reference</a><a class="atlas-button" data-detail-source target="_blank" rel="noopener">Original source</a></div></div></dialog>'''
-    return doc_shell(r,intro(r,links)+f'<section class="atlas-band catalog-band">{catalog_ui}</section>'+dialog,
+    return doc_shell(r,intro(r,links)+f'<section class="atlas-band catalog-band">{catalog_ui}</section>',
         scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','assets/library/catalog.js','catalog-page.js'))
+
+def build_preview():
+    location = DIST / 'design-source-previews'
+    installed = {}
+    for item in active:
+        bundle = location / item['id']
+        if (bundle / 'index.html').is_file():
+            installed[item['id']] = {
+                'poster': (bundle / 'poster.webp').is_file(),
+                'credits': (bundle / 'CREDITS.md').is_file(),
+            }
+    manifest = json.dumps(installed).replace('<', r'\u003c')
+    template = (CONTENT / 'design-preview.html').read_text(encoding='utf-8')
+    save('design/preview/index.html', template.replace('<!-- installed-previews -->',
+         f'<script id="studio-installed-previews" type="application/json">{manifest}</script>'))
+
 
 def design_file(item):
     page = item['path']
     r = dict(path=page, title=item['name'], desc=item['description'], group='Design', variant='file')
     preview = item['id'] in previews
     asset = f'assets/library/{item["id"]}.webp' if preview else 'assets/brand/veloryz-mark.svg'
-    actions = (f'<div class="atlas-actions">{a(page,"create/index.html?reference="+item["id"],"Use as project reference","atlas-button solid")}'
+    preview_url = 'design/preview/index.html?design='+item['id']
+    actions = (f'<div class="atlas-actions">{a(page,preview_url,"Open design preview","atlas-button solid")}'
+               f'{a(page,"create/index.html?reference="+item["id"],"Use as project reference","atlas-button")}'
                f'{a(page,item["source"],"Open original source","atlas-button",extra="target=_blank rel=noopener")}</div>')
     media = f'<figure class="file-hero {"has-image" if preview else ""}" data-file-image>{img(page,asset,item["name"] + " source preview" if preview else "", "fetchpriority=high")}</figure>'
     meta = [('Category',item['category']),('Creator',item.get('author','See upstream source')),('License',item.get('license','See upstream terms'))]
@@ -533,6 +546,7 @@ def main():
     for old,new in REPLACED.items(): save(old,alias(old,new))
     for doc in docs.values(): save(doc['path'],article_page(doc))
     for item in active: save(item['path'],design_file(item))
+    build_preview()
     payload = [dict(path=entry['path'],title=entry['title'],category=entry['category'],summary=entry['summary']) for entry in docs.values()]
     save('guide-index.js','window.VELORYZ_GUIDES = '+json.dumps(payload,ensure_ascii=True)+';')
     save('start-project.html',alias('start-project.html','create/index.html'))

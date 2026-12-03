@@ -1,4 +1,4 @@
-import { tweenTileEntrance, transitionLayout, expandCover, presentContentStack, titleScramble, depthPreview, clearDepthPreview, magneticLinks } from './section-techniques.js';
+import { tweenTileEntrance, transitionLayout, titleScramble, depthPreview, clearDepthPreview, magneticLinks } from './section-techniques.js';
 
 const base = document.body.dataset.root || './';
 const grid = document.querySelector('#library-grid');
@@ -9,18 +9,15 @@ const previous = document.querySelector('#library-previous');
 const next = document.querySelector('#library-next');
 const count = document.querySelector('#library-count');
 const pageStatus = document.querySelector('#library-page');
-const detail = document.querySelector('#library-detail');
 const data = window.VELORYZ_CATALOG;
 const catalog = data.items.filter(item => item.enabled);
 const featured = new Set(data.featured);
 const items = [...catalog.filter(item => featured.has(item.id)), ...catalog.filter(item => !featured.has(item.id))];
 const localPreviews = new Set(data.localPreviews);
-const byId = new Map(items.map(item => [item.id, item]));
 const perPage = document.body.dataset.source === '5' ? 6 : 12;
 let page = 0;
-let opener;
 let visible = items;
-const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const previewUrl = id => base + 'design/preview/index.html?design=' + encodeURIComponent(id);
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -41,11 +38,12 @@ function drawArt(item) {
 }
 
 function makeCard(item) {
-  const card = element('button', 'library-card');
-  card.type = 'button';
-  card.dataset.detail = item.id;
+  const card = element('a', 'library-card');
+  card.href = previewUrl(item.id);
   const content = element('span', 'library-copy');
-  content.append(element('strong', '', item.name), element('small', '', item.category));
+  const format = item.localSource ? 'Live preview' : item.liveDemo ? 'Publisher demo' : 'Visual reference';
+  content.append(element('strong', '', item.name), element('small', '', item.category),
+    element('small', 'library-preview-label', format));
   card.append(drawArt(item), content);
   return card;
 }
@@ -76,56 +74,6 @@ function updateFilters() {
   formatPage(true);
 }
 
-function openDetail(item, source) {
-  opener = source;
-  const before = source?.querySelector('.library-art');
-  const projection = before?.getBoundingClientRect();
-  detail.querySelector('#library-detail-name').textContent = item.name;
-  detail.querySelector('[data-detail-category]').textContent = item.category;
-  detail.querySelector('[data-detail-description]').textContent = item.description || '';
-  detail.querySelector('[data-detail-author]').textContent = item.author || 'See source';
-  detail.querySelector('[data-detail-license]').textContent = item.license || 'See upstream terms';
-  detail.querySelector('[data-detail-price]').textContent = item.price > 0 ? 'From ' + price.format(item.price) : 'Discuss scope';
-  detail.querySelector('[data-detail-source]').href = item.source;
-  detail.querySelector('[data-detail-enquiry]').href = (document.body.dataset.root || './') + 'create/index.html?reference=' + encodeURIComponent(item.id);
-  const record = detail.querySelector('[data-detail-record]');
-  if (record) record.href = base + 'design/' + encodeURIComponent(item.id) + '/index.html';
-  const art = drawArt(item);
-  const holder = detail.querySelector('[data-detail-visual]');
-  holder.replaceChildren(art);
-  const preview = element('section','design-preview');
-  const tools = element('div','design-preview-tools');
-  const viewport = element('div','design-preview-viewport');
-  tools.append(element('strong','',item.liveDemo ? 'Interactive preview' : 'Source overview'));
-  if (item.liveDemo) {
-    const outside = element('a','atlas-button','Open live demo');
-    outside.href=item.liveDemo; outside.target='_blank'; outside.rel='noopener noreferrer';
-    const open = element('button','atlas-button solid','Load interactive preview'); open.type='button';
-    open.addEventListener('click',()=>{
-      const frame=element('iframe','design-preview-frame');
-      frame.title=item.name+' interactive demo';
-      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');
-      frame.referrerPolicy='no-referrer'; frame.src=item.liveDemo;
-      viewport.replaceChildren(frame);
-      open.remove();
-      for (const [label,width] of [['Desktop','100%'],['Tablet','768px'],['Phone','390px']]) {
-        const control=element('button','atlas-button',label); control.type='button';
-        control.addEventListener('click',()=>{frame.style.width=width;}); tools.append(control);
-      }
-    });
-    tools.append(open,outside);
-    viewport.append(element('p','preview-note','Load the creator’s live demo to explore the design. If embedding is restricted, use Open live demo.'));
-  } else {
-    viewport.append(element('p','preview-note','This source has no published live demo in the catalog. Open its source to inspect the project.'));
-  }
-  preview.append(tools,viewport);holder.append(preview);
-  detail.showModal();
-  document.body.classList.add('studio-dialog-open');
-  detail.scrollTop = 0;
-  window.VeloryzScroll?.engine?.stop();
-  if (projection) expandCover(art, projection);
-  presentContentStack([...detail.querySelectorAll('.library-project-meta > div')]);
-}
 for (const name of [...new Set(items.map(item => item.category))].sort()) {
   filters.append(new Option(name, name));
 }
@@ -133,18 +81,8 @@ for (const field of [filters, sort]) field.addEventListener('change', updateFilt
 search.addEventListener('input', updateFilters);
 
 document.addEventListener('click', event => {
-  const card = event.target.closest('[data-detail],[data-catalog-detail]');
-  const item = card && byId.get(card.dataset.detail || card.dataset.catalogDetail);
-  if (item) openDetail(item, card);
-});
-detail.querySelector('[data-library-close]').addEventListener('click', () => detail.close());
-detail.addEventListener('close', () => {
-  detail.querySelectorAll('iframe').forEach(frame=>frame.remove());
-  if (!document.querySelector('dialog[open]')) {
-    document.body.classList.remove('studio-dialog-open');
-    window.VeloryzScroll?.engine?.start();
-  }
-  opener?.focus({ preventScroll: true });
+  const trigger = event.target.closest('button[data-catalog-detail]');
+  if (trigger) location.assign(previewUrl(trigger.dataset.catalogDetail));
 });
 
 function turnPage(amount) {
