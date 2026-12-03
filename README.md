@@ -20,7 +20,7 @@ Open http://localhost:8080/. Bundled fonts, screenshots, documentation, motion d
 | `dist/transitions/index.html` | Choose from eleven upstream seam effects. |
 | `dist/source-map.html` | Thirty motion reference destinations. [SOURCES.md](SOURCES.md) lists which features use upstream code and which adapt a technique. |
 
-The catalog contains 110 records and the documentation contains 169 guides. Use **All public pages** in the footer for the 54 public destinations. The homepage pairs six featured design references with three guides on planning, responsive review, and motion quality. Use the header’s Docs link or open Menu for project tools, guides, and support. Menu supports keyboard dismissal and gives focus back to its opener. Click and tap feedback distinguishes a deliberate press from a pan, swipe, or drag. The scarf plays its original 222 images while visible. Scrolling, dragging, and the range control can take over the timeline. A pause control stops autoplay. Touch keeps native scroll inertia and pinch zoom. The desktop pointer changes over navigation and drag surfaces.
+The catalog contains 110 records and the documentation contains 169 guides. Use **All public pages** in the footer for the 54 public destinations. The homepage pairs six featured design references with three guides on planning, responsive review, and motion quality. Use the header’s Docs link or open Menu for project tools, guides, and support. Menu supports keyboard dismissal and gives focus back to its opener. Click and tap feedback distinguishes a deliberate press from a pan, swipe, or drag. The scarf film plays while visible. The scroll study follows the page position, and the range control lets you inspect individual frames. Touch keeps native scroll inertia and pinch zoom. The desktop pointer changes over navigation and drag surfaces.
 
 ## Drafts and estimates
 
@@ -46,6 +46,6 @@ After changing source files, run the build and commit the updated `dist/` with t
 
 ## Scarf playback update
 
-The hero and scarf study share a 500-frame canvas sequence at 720 × 405 pixels. FFmpeg motion interpolation derives these frames from the supplied 222-frame artwork. Ten WebP sheets hold 50 distinct frames each. The browser decodes sheets on demand, retains three, and suspends playback when its canvas is outside the viewport or the tab is hidden. Reduced-motion preferences disable automatic playback. The timeline supports direct frame inspection and horizontal dragging.
+The hero uses the 700-frame scarf film. The scarf study uses 1,000 motion-interpolated frames, derived from the supplied 222-frame artwork. The player loads WebP sheets on demand, retains at most three decoded sheets per study, and uses a low-resolution preview while detailed sheets load. Reduced motion disables the sticky scroll treatment and autoplay while keeping the timeline available.
 
 Library entries with a published `liveDemo` provide an embedded preview, device-width controls and an external demo link. The catalog currently contains 26 live-demo URLs. Other entries expose source details and available cover imagery. The original creators may restrict embedding.

@@ -120,7 +120,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css','scarf-scroll.css')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -146,7 +146,7 @@ def composed_home(records, relative):
       </div>
       <div class="hero-art" data-hero-art>
         <figure class="hero-card hero-card-main" data-cursor-tone="ink">
-          <div class="hero-media"><img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ signature woven into the studio scarf" width="1440" height="810" fetchpriority="high"><canvas class="hero-wake" aria-hidden="true"></canvas></div>
+          <div class="hero-media"><img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ signature woven into the studio scarf" width="1440" height="810" fetchpriority="high"><video class="scarf-film" data-scarf-film="assets/frame-cut/scarf-700.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
           <figcaption><div><span>Studio motion study</span><a href="#scarf">Move through the scarf {arrow('down')}</a></div>
           <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
             <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
@@ -193,18 +193,6 @@ def composed_home(records, relative):
     </div>
   </section>
 
-  <section id="scarf" class="home-scarf" data-cursor-tone="ink">
-    <div class="wrap">
-      <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>Watch the woven artwork in motion, or use the timeline to inspect its folds. Scrolling also controls the sequence.</p></header>
-      <div class="scarf-scroll">
-        <figure class="scarf-sticky">
-          <div class="scarf-fabric" data-pointer-mode="Scrub"><img src="assets/frame-cut/frames/000.webp" id="scarf-frame" alt="The VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy"></div>
-          <figcaption class="scarf-toolbar"><label for="scarf-scrub">Scarf timeline</label><input type="range" id="scarf-scrub" min="0" max="499" step="1" value="0" aria-valuetext="Frame 1 of 500"><button type="button" data-scarf-play aria-label="Play scarf sequence">Play</button><span class="scarf-position" aria-hidden="true">001 / 500</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
   <section id="motion" class="home-motion">
     <div class="wrap">
       <header class="chapter-heading"><div><p class="eyebrow">Interactive studies</p><h2>Step inside<span>.</span></h2></div><p>Explore the studio on foot, behind the wheel, or in a field of light.</p></header>
@@ -237,6 +225,18 @@ def composed_home(records, relative):
     <div class="wrap">
       <header class="chapter-heading notes-heading"><div><p class="eyebrow">Studio notes</p><h2>Project guides<span>.</span></h2></div><a href="docs/index.html" class="text-link">Browse all documentation {arrow()}</a></header>
       <div class="studio-note-grid">{note_cards()}</div>
+    </div>
+  </section>
+
+  <section id="scarf" class="home-scarf" data-cursor-tone="ink">
+    <div class="wrap">
+      <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>Scroll through the scarf’s folds, or use the timeline to inspect a frame.</p></header>
+      <div class="scarf-scroll" data-scarf-scroll>
+        <figure class="scarf-sticky">
+          <div class="scarf-fabric" data-pointer-mode="Scrub"><img src="assets/frame-cut/frames/000.webp" id="scarf-frame" alt="The VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy"></div>
+          <figcaption class="scarf-toolbar"><label for="scarf-scrub">Scarf timeline</label><input type="range" id="scarf-scrub" min="0" max="999" step="1" value="0" aria-valuetext="Frame 1 of 1000"><button type="button" data-scarf-play aria-label="Play scarf sequence" hidden>Play</button><span class="scarf-position" aria-hidden="true">1 / 1000</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VELORYZ Studio · Design, development and motion</title>
 <meta name="description" content="VELORYZ is an independent creative and technology studio for websites, digital products, and motion.">
-<link rel="icon" href="assets/brand/veloryz-mark.svg"><link rel="stylesheet" href="vendor/lenis-vendored.css"><link rel="stylesheet" href="studio-type.css"><link rel="stylesheet" href="interaction.css"><link rel="stylesheet" href="studio-desk.css"><link rel="stylesheet" href="composed-home.css"><script src="motion-settings.js?v=2"></script><link rel="stylesheet" href="site-navigation.css"></head>
+<link rel="icon" href="assets/brand/veloryz-mark.svg"><link rel="stylesheet" href="vendor/lenis-vendored.css"><link rel="stylesheet" href="studio-type.css"><link rel="stylesheet" href="interaction.css"><link rel="stylesheet" href="studio-desk.css"><link rel="stylesheet" href="composed-home.css"><link rel="stylesheet" href="scarf-scroll.css"><script src="motion-settings.js?v=2"></script><link rel="stylesheet" href="site-navigation.css"></head>
 <body class="composition-page" data-root="./" data-source="8">
 <a href="#main" class="home-skip">Skip to content</a>
 <div class="home-progress" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
       </div>
       <div class="hero-art" data-hero-art>
         <figure class="hero-card hero-card-main" data-cursor-tone="ink">
-          <div class="hero-media"><img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ signature woven into the studio scarf" width="1440" height="810" fetchpriority="high"><canvas class="hero-wake" aria-hidden="true"></canvas></div>
+          <div class="hero-media"><img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ signature woven into the studio scarf" width="1440" height="810" fetchpriority="high"><video class="scarf-film" data-scarf-film="assets/frame-cut/scarf-700.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
           <figcaption><div><span>Studio motion study</span><a href="#scarf">Move through the scarf <span class="home-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8m0-7v7H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
           <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
             <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas><span class="home-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M13 6a5 5 0 1 0 0 4M13 2v4H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -119,18 +119,6 @@
     </div>
   </section>
 
-  <section id="scarf" class="home-scarf" data-cursor-tone="ink">
-    <div class="wrap">
-      <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>Watch the woven artwork in motion, or use the timeline to inspect its folds. Scrolling also controls the sequence.</p></header>
-      <div class="scarf-scroll">
-        <figure class="scarf-sticky">
-          <div class="scarf-fabric" data-pointer-mode="Scrub"><img src="assets/frame-cut/frames/000.webp" id="scarf-frame" alt="The VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy"></div>
-          <figcaption class="scarf-toolbar"><label for="scarf-scrub">Scarf timeline</label><input type="range" id="scarf-scrub" min="0" max="499" step="1" value="0" aria-valuetext="Frame 1 of 500"><button type="button" data-scarf-play aria-label="Play scarf sequence">Play</button><span class="scarf-position" aria-hidden="true">001 / 500</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
   <section id="motion" class="home-motion">
     <div class="wrap">
       <header class="chapter-heading"><div><p class="eyebrow">Interactive studies</p><h2>Step inside<span>.</span></h2></div><p>Explore the studio on foot, behind the wheel, or in a field of light.</p></header>
@@ -185,6 +173,18 @@
   <a href="docs/field-notes/motion-performance.html"><span class="studio-note-photo"><img src="assets/library/os-portfolio-and-agencies-svelte-gsap-site.webp" width="600" height="375" alt="" loading="lazy" decoding="async"></span>
   <div class="studio-note-copy"><p class="eyebrow">Motion</p><h3>Motion and interaction performance <span class="home-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5 4h7v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3><p>Review how scrolling, 3D, and press feedback behave with real content.</p></div></a>
 </article></div>
+    </div>
+  </section>
+
+  <section id="scarf" class="home-scarf" data-cursor-tone="ink">
+    <div class="wrap">
+      <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>Scroll through the scarf’s folds, or use the timeline to inspect a frame.</p></header>
+      <div class="scarf-scroll" data-scarf-scroll>
+        <figure class="scarf-sticky">
+          <div class="scarf-fabric" data-pointer-mode="Scrub"><img src="assets/frame-cut/frames/000.webp" id="scarf-frame" alt="The VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy"></div>
+          <figcaption class="scarf-toolbar"><label for="scarf-scrub">Scarf timeline</label><input type="range" id="scarf-scrub" min="0" max="999" step="1" value="0" aria-valuetext="Frame 1 of 1000"><button type="button" data-scarf-play aria-label="Play scarf sequence" hidden>Play</button><span class="scarf-position" aria-hidden="true">1 / 1000</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
