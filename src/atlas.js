@@ -92,6 +92,20 @@ report?.addEventListener('submit', event => {
   location.href = 'mailto:help@veloryz.online?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 });
 
+document.querySelectorAll('[data-copy-email]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const status = document.getElementById(button.getAttribute('aria-describedby'));
+    const email = button.dataset.copyEmail;
+    if (!status || !email) return;
+    try {
+      await navigator.clipboard.writeText(email);
+      status.textContent = 'Email address copied.';
+    } catch {
+      status.textContent = 'Copy unavailable. Select the email address above to copy it.';
+    }
+  });
+});
+
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-file-open]');
   if (!link || reduced.matches || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;

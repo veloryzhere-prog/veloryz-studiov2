@@ -1,6 +1,7 @@
 from html import escape
 from pathlib import Path
-from studio_desk import WA, EMAIL
+from studio_desk import WA, EMAIL, SUPPORT
+from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, STUDIO_SUMMARY
 
 PRIMARY = (
     ('design/index.html', 'Design library'),
@@ -73,11 +74,13 @@ def menu(page, relative):
 def footer(page, relative):
     groups = ''.join(f'<section><h2>{escape(title)}</h2>'+''.join(link(page,path,label,relative) for path,label in entries)+'</section>' for title,entries in GROUPS)
     directory = ''.join('<li>'+link(page,path,label,relative)+'</li>' for _,path,_,_,_,label,_ in PUBLIC_ROUTES)
-    contacts = link(page,EMAIL,'Email',relative)+link(page,WA,'WhatsApp',relative,' target="_blank" rel="noopener noreferrer"')
+    contacts = ('<div class="studio-footer-contact"><span>Projects &amp; collaborations</span>'+link(page,EMAIL,CONTACT_EMAIL,relative)+'</div>'
+        +'<div class="studio-footer-contact"><span>Support &amp; existing projects</span>'+link(page,SUPPORT,SUPPORT_EMAIL,relative)+'</div>'
+        +link(page,WA,'WhatsApp',relative,' target="_blank" rel="noopener noreferrer"'))
     legal = ''.join(link(page,path,label,relative) for path,label in (
         ('sitemap/index.html','Site map'),('source-map.html','Source credits'),('trust/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('cookies/index.html','Cookies')))
     return f'''<footer class="studio-footer" data-cursor-tone="ink"><div class="studio-footer-inner">
-<div class="studio-footer-brand"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><div>{contacts}</div></div>
+<div class="studio-footer-brand"><div class="studio-footer-identity"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><p>{escape(STUDIO_SUMMARY)}<span>Based in India.</span></p></div><div class="studio-footer-contact-list">{contacts}</div></div>
 <nav class="studio-footer-groups" aria-label="Footer">{groups}</nav>
 <details class="studio-footer-index"><summary>All public pages</summary><ul>{directory}</ul></details>
 <div class="studio-footer-legal"><p>© 2026 VELORYZ Studio</p><nav aria-label="Site information">{legal}</nav></div>

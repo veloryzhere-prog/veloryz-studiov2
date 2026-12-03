@@ -21,7 +21,10 @@ STAGES = [
     ('Deliver', 'Review the release and agree on ownership, documentation, and ongoing support.'),
 ]
 HELP_TOPICS = [
-    ('Can I save my brief before sending it?', 'Yes. Open Create, complete the three steps, and download the brief. The preview keeps your draft on this device for the current browser session.'),
+    ('Can I save my brief before sending it?', 'Yes. Use the project creator to prepare and download your brief. Drafts may be saved in this browser; a saved draft is not a submitted enquiry. Use a personal device for private project information.'),
+    ('Which email should I use?', 'Use contact@veloryz.online for new projects and collaborations. For an existing project, access question or technical issue, use help@veloryz.online and include your project reference if you have one.'),
+    ('What should my first enquiry include?', 'Share your business, audience, goals, required pages or features, and any timing or budget preferences. References help, but a finished specification is not required.'),
+    ('When are scope and fees confirmed?', 'We clarify the requirements and agree deliverables, timing and fees in writing before work begins. Creator estimates and design references are planning aids, not a confirmed booking.'),
     ('How do I use a catalog design in my project?', 'Open a design record and select Use as project reference. The brief displays the selected source and includes its link in the download.'),
     ('What if a design has no local preview?', 'The record still links to the original source. Use that link to review the upstream project and its license.'),
     ('Where do I find a project file?', 'Use your invitation or project reference to open the live client workspace. For access issues, contact the studio with the reference alone.'),

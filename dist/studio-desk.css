@@ -48,7 +48,8 @@
 .desk-inline{border:1px solid #cdbbd4;border-radius:7px;background:#fff9fc;color:#4d2f62;padding:7px 10px;font-size:.88rem;font-weight:680;cursor:pointer}
 .desk-inline:hover{background:#f1e4f5}
 .desk-inline:focus-visible,.studio-desk :focus-visible{outline:2px solid #8651ad;outline-offset:2px}
-.contact-desk-band .studio-channels{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.contact-desk-band .studio-channels{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.studio-channel small{overflow-wrap:anywhere}
 @media(max-width:600px){.contact-desk-band .studio-channels{grid-template-columns:1fr}.studio-desk-launch{min-height:43px;padding:7px 11px}}
 @media(prefers-reduced-motion:reduce){.studio-desk[open]{animation:none}.studio-desk-launch,.studio-channel{transition:none}}
 

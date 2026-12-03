@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlsplit, urlunsplit
 from markdown_it import MarkdownIt
 from studio_desk import desk, channels
+from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, contact_information, delivery_information
 from agency_page import agency_page
 from composed_home import composed_home
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
@@ -24,6 +25,16 @@ def read_json(path):
 def save(path, html):
     source = DIST / path
     source.parent.mkdir(parents=True, exist_ok=True)
+    if path.endswith('.html'):
+        updated_assets = {'atlas.js', 'studio-desk.js', 'studio-desk.css', 'site-navigation.css', 'creator-v4.js', 'creator-proposal.js'}
+        def versioned(match):
+            url = urlsplit(match.group(2))
+            if url.path.rsplit('/',1)[-1] not in updated_assets:
+                return match.group(0)
+            query = '&'.join(part for part in url.query.split('&') if part and not part.startswith('v='))
+            query += ('&' if query else '') + 'v=contact-20261204'
+            return match.group(1) + urlunsplit((url.scheme,url.netloc,url.path,query,url.fragment)) + match.group(3)
+        html = re.sub(r'''(\b(?:src|href)=["'])([^"']+)(["'])''',versioned,html)
     source.write_text(html, encoding='utf-8')
 
 def h(value):
@@ -172,7 +183,9 @@ def topic_page(r):
                for name,articles in sorted(grouped.items()))
             result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides")}{groups}</section>'
     if mode in {'support','contact'}:
-        result += f'<section class="atlas-band atlas-callout contact-desk-band"><h2>Contact the studio</h2><p>Choose a channel or ask for help finding the right guide.</p>{channels(page,relative)}<button class="desk-inline" data-desk-open="assistant" type="button">Ask the studio guide</button></section>'
+        if mode == 'contact':
+            result += contact_information(page,relative)
+        result += f'<section class="atlas-band atlas-callout contact-desk-band"><h2>{"Other ways to connect" if mode == "contact" else "Find the right support"}</h2><p>New work: {CONTACT_EMAIL}. Existing projects and technical help: {SUPPORT_EMAIL}.</p>{channels(page,relative)}<button class="desk-inline" data-desk-open="assistant" type="button">Ask the studio guide</button></section>'
     if mode == 'support':
         result += f'<section class="atlas-band">{group_links(r,[("Find an answer","Search the help centre.","help/studio/index.html"),("Report an issue","Prepare the details the studio needs to reproduce it.","report-bug/index.html"),("Get help with a project","Open the live client workspace.","client/index.html")],"guide-grid support-tiles")}</section>'
         result += f'<section class="atlas-band two-up"><div>{subheading("Contact the studio","For existing projects, include the project reference.")}{a(page,"mailto:help@veloryz.online","Email VELORYZ","atlas-button solid")}</div><div>{subheading("Common questions")}{faqs()}</div></section>'
@@ -192,7 +205,7 @@ def topic_page(r):
             'pricing': [('Prepare your scope','Define the goals, budget, and timing.','create/index.html'),('Planning and estimates','Read the studio’s guide to budgets and scope.','docs/pricing.html'),('Need a live quote?','Open the studio’s current pricing page.','https://veloryz.online/pricing/')],
         }[mode]
         result += f'<section class="atlas-band">{group_links(r,rows,"guide-grid")}</section>'
-        if mode=='contact': result += f'<div class="atlas-band">{a(page,"mailto:help@veloryz.online","Email the studio","atlas-button")}</div>'
+        if mode=='pricing': result += delivery_information(page,relative)
     if mode == 'report':
         result += f'''<section class="atlas-band report-band"><form data-report><label>Page or feature<input name="page" required></label>
 <label>Browser and device<input name="device" required></label><label>What happened?<textarea name="observed" rows="4" required></textarea></label>
@@ -269,6 +282,7 @@ def scene_page(r):
                f'{img(page,asset(key),name+" source preview")}{additions.get(mode,"")}</figure>')
         if mode=='studio':
             sections = f'<section class="atlas-band two-up">{subheading("What we make","Websites, products, and identities with motion that belongs to the experience.")}{group_links(r,[("Services","Explore the studio’s design and development work.","services/index.html"),("Our process","See what happens from brief to release.","process/index.html"),("Meet the founder","About Aryan Raj and the studio.","founder/index.html")])}</section>'
+            sections += delivery_information(page,relative)
         else:
             links = [('Open the design record','See the project and its upstream source.',reference_source[key]['path']),
                      ('Browse related designs','Open more projects from the design library.','design/index.html')]
@@ -292,6 +306,7 @@ def scene_page(r):
         sections = '<section class="atlas-band services-stack">'+''.join(
             f'<article class="service-row"><div>{subheading(name,copy)}{a(page,"create/index.html","Start a project","atlas-button")}</div>{img(page,"assets/library/"+asset,name+" design reference","loading=lazy")}</article>'
             for name,copy,asset in SERVICES)+'</section>'
+        sections += delivery_information(page,relative)
     if mode == 'posters':
         entries = [('In motion','The studio scarf, linked to scroll.','motion/scarf/index.html','frame-cut/scarf.jpg'),
                    ('The shader field','A surface that responds to movement.','motion/field/index.html','library/'+COVERS['field'][0]+'.webp'),
@@ -303,6 +318,7 @@ def scene_page(r):
     if mode == 'process':
         art = '<svg class="process-art" role="img" aria-label="A looping outline representing the studio process" viewBox="0 0 640 400"><path data-spline fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
         sections = '<section class="atlas-band process-table">'+''.join(f'<details><summary>{h(name)}</summary><p>{h(copy)}</p></details>' for name,copy in STAGES)+'</section>'
+        sections += delivery_information(page,relative)
     if mode == 'field':
         art = f'<div class="shader-deck" data-cursor-tone="ink">{img(page,asset(COVERS["field"][0]),"Refine source preview")}<canvas data-field aria-label="Pointer-responsive shader"></canvas></div>'
         sections = f'<section class="atlas-band atlas-callout"><h2>Shift the field</h2><label for="field-strength">Intensity</label><input type="range" id="field-strength" min="0" max="100" value="44"></section>'

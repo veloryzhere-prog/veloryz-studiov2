@@ -141,7 +141,7 @@ def composed_home(records, relative):
       <div class="hero-editorial">
         <p class="eyebrow">Independent digital studio</p>
         <h1 class="hero-word">Design and<br> engineering<br> for the web<span>.</span></h1>
-        <p class="hero-description">We build websites, digital products, and interactive experiences for businesses and creative teams.</p>
+        <p class="hero-description">Websites, digital products and brand experiences for businesses and creative teams. Clear scope, considered design and thoughtful engineering, from the first brief to handover.</p>
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="#work" class="text-link hero-link">Explore designs {arrow('down')}</a></div>
       </div>
       <div class="hero-art" data-hero-art>
@@ -212,10 +212,10 @@ def composed_home(records, relative):
       <header class="chapter-heading"><div><p class="eyebrow">The studio</p><h2>How we work<span>.</span></h2></div><p>Clear decisions from the first conversation through launch.</p></header>
       <figure class="process-curve" aria-hidden="true"><svg viewBox="0 0 880 230"><path data-home-spline fill="none" stroke="currentColor" stroke-width="1.2"/></svg></figure>
       <ol class="process-grid">
-        <li><h3>Discover</h3><p>Agree on the audience, goals, and what success looks like.</p></li>
-        <li><h3>Design</h3><p>Set a direction and prototype the parts that matter.</p></li>
-        <li><h3>Build</h3><p>Develop the experience and check it across devices.</p></li>
-        <li><h3>Deliver</h3><p>Review the release and hand over a site you can use.</p></li>
+        <li><h3>Discover</h3><p>Clarify your audience, goals, deliverables, budget and timing before kickoff.</p></li>
+        <li><h3>Design</h3><p>Review the visual direction, layouts and key interactions with consolidated feedback.</p></li>
+        <li><h3>Build</h3><p>Develop and review the agreed features on staging, across devices and input methods.</p></li>
+        <li><h3>Deliver</h3><p>Confirm launch, agreed files, account access, documentation and the support included in your scope.</p></li>
       </ol>
       <a href="studio/index.html" class="text-link">More about the studio {arrow()}</a>
     </div>
@@ -242,7 +242,7 @@ def composed_home(records, relative):
 
   <section id="contact" class="home-contact" data-cursor-tone="ink">
     <div class="wrap home-contact-grid" data-sillage-desks>
-      <div><p class="eyebrow">Start a conversation</p><h2>Let’s talk<span>.</span></h2><p>Tell us what you want to make, or get help with a project already in progress.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
+      <div><p class="eyebrow">Start a conversation</p><h2>Let’s talk<span>.</span></h2><p>Share what you want to build, who it is for and what matters to your business. For new projects and collaborations, write to <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
       <div class="contact-channels">{channels('index.html',relative)}<button type="button" data-desk-open="assistant" class="text-link">Ask the studio guide {arrow()}</button></div>
     </div>
   </section>
@@ -255,3 +255,4 @@ def composed_home(records, relative):
   <div class="preview-transition" aria-hidden="true"></div>
 </dialog>
 {desk('index.html','./',relative)}{menu('index.html',relative)}{loads}{menu_script('index.html',relative)}</body></html>'''
+

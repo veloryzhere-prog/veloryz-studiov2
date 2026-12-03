@@ -1,7 +1,9 @@
 from urllib.parse import urlencode
+from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL
 
 LIVE_CHAT = 'https://veloryz.online/help/assistant/'
-EMAIL = 'mailto:help@veloryz.online'
+EMAIL = 'mailto:' + CONTACT_EMAIL
+SUPPORT = 'mailto:' + SUPPORT_EMAIL
 WA = 'https://wa.me/919955326740?' + urlencode({'text': 'Hi VELORYZ Studio! I would like to discuss a project.'})
 
 ICONS = {
@@ -18,7 +20,8 @@ def icon(name):
 def channels(page, relative):
     return f'''<div class="studio-channels" aria-label="Studio contact options">
 <a class="studio-channel studio-channel-wa" href="{WA}" target="_blank" rel="noopener noreferrer">{icon("wa")}<span><strong>WhatsApp the studio</strong><small>Message the VELORYZ team</small></span></a>
-<a class="studio-channel" href="{EMAIL}">{icon("mail")}<span><strong>Email the studio</strong><small>Good for briefs and attachments</small></span></a>
+<a class="studio-channel" href="{EMAIL}">{icon("mail")}<span><strong>Projects &amp; collaborations</strong><small>{CONTACT_EMAIL}</small></span></a>
+<a class="studio-channel" href="{SUPPORT}">{icon("mail")}<span><strong>Existing project support</strong><small>{SUPPORT_EMAIL}</small></span></a>
 <a class="studio-channel" href="{relative(page,"help/studio/index.html")}">{icon("book")}<span><strong>Help centre</strong><small>Guides and answers</small></span></a>
 </div>'''
 

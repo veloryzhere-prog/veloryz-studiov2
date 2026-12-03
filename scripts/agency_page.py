@@ -195,7 +195,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
     append_markup(document.select_one('.crew__more'),'<a class="m-link" href="motion-hub/index.html">Explore the Motion Hub</a>')
 
     set_text('.contact h2','Let’s talk')
-    route(document.select_one('.contact__mail'),EMAIL,'help@veloryz.online')
+    route(document.select_one('.contact__mail'),EMAIL,'contact@veloryz.online')
     document.select_one('.contact__mail')['style']='--len:22'
     contacts=[('New projects','Create and save your brief.','create/index.html','Start a project'),('Studio contact','Speak directly with the studio.',WA,'WhatsApp'),
               ('Project support','Find guides and get help.','support/index.html','Support centre'),('Client workspace','Continue with an existing project.','client/index.html','Open workspace')]
