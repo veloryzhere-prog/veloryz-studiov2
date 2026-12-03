@@ -1,3 +1,4 @@
+import './scarf-sequence.js';
 import { motionPermitted, expandCover, transitionLayout, magneticLinks, titleScramble, depthPreview, presentContentStack } from './section-techniques.js';
 import { posterTimeline } from './upstream/crafex/poster-timeline.js';
 import { createReel } from './gallery-reel.js';

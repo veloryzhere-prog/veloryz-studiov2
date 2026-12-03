@@ -43,3 +43,9 @@ The generator reads `content/routes.tsv`, the homepage composition, the 8B templ
 The Pages workflow publishes `dist/` when it changes on `main`. Enable **GitHub Actions** as the publishing source in the repository’s Pages settings. The workflow sets the sitemap URLs to the deployed Pages address.
 
 After changing source files, run the build and commit the updated `dist/` with the source changes. The browser runs the generated static site directly, so the deployment does not require Node or a running server.
+
+## Scarf playback update
+
+The hero and scarf study share a 500-frame canvas sequence at 720 × 405 pixels. FFmpeg motion interpolation derives these frames from the supplied 222-frame artwork. Ten WebP sheets hold 50 distinct frames each. The browser decodes sheets on demand, retains three, and suspends playback when its canvas is outside the viewport or the tab is hidden. Reduced-motion preferences disable automatic playback. The timeline supports direct frame inspection and horizontal dragging.
+
+Library entries with a published `liveDemo` provide an embedded preview, device-width controls and an external demo link. The catalog currently contains 26 live-demo URLs. Other entries expose source details and available cover imagery. The original creators may restrict embedding.

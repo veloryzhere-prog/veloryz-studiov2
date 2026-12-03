@@ -32,7 +32,7 @@ function element(tag, className, text) {
 function drawArt(item) {
   const art = element('div', 'library-art');
   const img = element('img', localPreviews.has(item.id) ? '' : 'repo-icon');
-  img.src = base + (localPreviews.has(item.id) ? `assets/library/${item.id}.webp` : 'assets/brand/veloryz-mark.svg');
+  img.src = localPreviews.has(item.id) ? base + `assets/library/${item.id}.webp` : (item.previewImage || base + 'assets/brand/veloryz-mark.svg');
   img.alt = localPreviews.has(item.id) ? item.name + ' source preview' : '';
   img.loading = 'lazy';
   img.decoding = 'async';
@@ -93,6 +93,32 @@ function openDetail(item, source) {
   const art = drawArt(item);
   const holder = detail.querySelector('[data-detail-visual]');
   holder.replaceChildren(art);
+  const preview = element('section','design-preview');
+  const tools = element('div','design-preview-tools');
+  const viewport = element('div','design-preview-viewport');
+  tools.append(element('strong','',item.liveDemo ? 'Interactive preview' : 'Source overview'));
+  if (item.liveDemo) {
+    const outside = element('a','atlas-button','Open live demo');
+    outside.href=item.liveDemo; outside.target='_blank'; outside.rel='noopener noreferrer';
+    const open = element('button','atlas-button solid','Load interactive preview'); open.type='button';
+    open.addEventListener('click',()=>{
+      const frame=element('iframe','design-preview-frame');
+      frame.title=item.name+' interactive demo';
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');
+      frame.referrerPolicy='no-referrer'; frame.src=item.liveDemo;
+      viewport.replaceChildren(frame);
+      open.remove();
+      for (const [label,width] of [['Desktop','100%'],['Tablet','768px'],['Phone','390px']]) {
+        const control=element('button','atlas-button',label); control.type='button';
+        control.addEventListener('click',()=>{frame.style.width=width;}); tools.append(control);
+      }
+    });
+    tools.append(open,outside);
+    viewport.append(element('p','preview-note','Load the creator’s live demo to explore the design. If embedding is restricted, use Open live demo.'));
+  } else {
+    viewport.append(element('p','preview-note','This source has no published live demo in the catalog. Open its source to inspect the project.'));
+  }
+  preview.append(tools,viewport);holder.append(preview);
   detail.showModal();
   document.body.classList.add('studio-dialog-open');
   detail.scrollTop = 0;
@@ -113,6 +139,7 @@ document.addEventListener('click', event => {
 });
 detail.querySelector('[data-library-close]').addEventListener('click', () => detail.close());
 detail.addEventListener('close', () => {
+  detail.querySelectorAll('iframe').forEach(frame=>frame.remove());
   if (!document.querySelector('dialog[open]')) {
     document.body.classList.remove('studio-dialog-open');
     window.VeloryzScroll?.engine?.start();

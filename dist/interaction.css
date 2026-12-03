@@ -54,3 +54,18 @@ html[data-studio-press] .studio-pointer svg{scale:.82;rotate:-12deg}
 
 .studio-pointer[data-mode=Drag] .pointer-tip{fill:#f6ddcf;stroke:#3b263d}
 .studio-pointer[data-mode=Drag] .pointer-fold{fill:#6b4e94}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ :is(.studio-header-actions a,.studio-menu-groups a,.studio-menu-tiles a,.atlas-button,.home-button,.library-card,.gallery-toolbar button,.studio-footer a){transition:translate .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background-color .24s,border-color .24s}
+ :is(.studio-header-actions a,.atlas-button,.home-button,.gallery-toolbar button):hover{translate:0 -3px;box-shadow:0 8px 18px #13304422}
+ .library-card:hover{translate:0 -7px;box-shadow:0 15px 30px #13304426}
+ .library-card .library-art img{transition:transform .8s cubic-bezier(.16,.8,.2,1)}
+ .library-card:hover .library-art img{transform:scale(1.075) translateY(-2%)}
+ .studio-menu-groups a:hover,.studio-footer a:hover{translate:5px 0}
+}
+.design-preview{padding:12px;background:#e5eceb;color:#243746}
+.design-preview-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.design-preview-tools strong{margin-right:auto}
+.design-preview-viewport{overflow:auto;background:#fff;min-height:90px}
+.design-preview-frame{display:block;height:65vh;min-height:400px;max-width:none;margin:auto;border:0;background:white}
+.preview-note{padding:15px;font-size:.9rem;line-height:1.5}
+.file-dialog{width:min(1240px,calc(100vw - 22px));max-width:none}
