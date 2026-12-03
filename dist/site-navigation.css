@@ -115,3 +115,5 @@ body.v4-creator-page .studio-motion-toggle{left:auto;right:12px}
 .studio-motion-prompt button{min-height:44px;border:1px solid #9cadb4;border-radius:6px;padding:9px 13px;margin:0 5px 5px 0;background:#213b4b;color:#fff9ef;font:650 .92rem var(--studio-copy,Arial,sans-serif);cursor:pointer}
 .studio-motion-prompt button:last-child{background:transparent;color:#243c4d}
 html:is([data-motion=paused],[data-motion=reduced]) *,html:is([data-motion=paused],[data-motion=reduced]) *::before,html:is([data-motion=paused],[data-motion=reduced]) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.studio-motion-prompt button{display:block;width:100%;margin:7px 0;min-height:46px;text-align:left}
+.studio-motion-prompt button:last-child{text-align:center}
