@@ -11,7 +11,7 @@ EFFECTIVE = '4 December 2026'
 POLICIES = {
     'privacy': {
         'label': 'Privacy Policy', 'theme': 'cyan', 'reference': 'VLZ-PRIVACY-1.0',
-        'title': 'Privacy,', 'title_end': 'plain and simple.',
+        'title': 'Your trust.', 'title_end': 'Our responsibility.',
         'description': 'Understand what stays on your device, what you choose to share, and how to ask us for help.',
         'summary': 'Your project deserves a clear explanation of how its information is handled.',
         'points': [('Local drafts', 'Saving in your browser is different from sending a message.'), ('Clear choices', 'Privacy questions, corrections and deletion requests have a direct contact.'), ('Real context', 'Hosting, email routing and third-party previews are explained here.')],
@@ -20,7 +20,7 @@ POLICIES = {
     },
     'terms': {
         'label': 'Terms of Service', 'theme': 'violet', 'reference': 'VLZ-TERMS-1.0',
-        'title': 'Clear terms.', 'title_end': 'Shared expectations.',
+        'title': 'A clear start.', 'title_end': 'A better partnership.',
         'description': 'A considered foundation for planning, creating, reviewing and handing over your project.',
         'summary': 'Good work starts with a shared understanding of what is being made.',
         'points': [('Scope first', 'Deliverables, responsibilities, timing and fees are agreed in writing.'), ('Rights explained', 'Custom work and third-party licences have different ownership rules.'), ('No hidden agreement', 'An enquiry or a saved brief is not automatically a paid booking.')],
@@ -29,7 +29,7 @@ POLICIES = {
     },
     'refunds': {
         'label': 'Refund & Cancellation Policy', 'theme': 'green', 'reference': 'VLZ-REFUNDS-1.0',
-        'title': 'Fair refunds.', 'title_end': 'Clear next steps.',
+        'title': 'Fair by design.', 'title_end': 'Clear at every step.',
         'description': 'Know how cancellation, completed work, committed costs and approved refunds are handled.',
         'summary': 'A fair settlement should be understandable, itemised and supported by the work.',
         'points': [('Before kickoff', 'Unused advances are assessed without an arbitrary 24-hour cutoff.'), ('After work starts', 'Completed work and authorised costs are documented, not assumed.'), ('Your remedies', 'A digital deliverable does not erase mandatory consumer rights.')],
@@ -61,13 +61,13 @@ def policy_page(key, page, relative, markdown):
     toc = ''.join(f'<li data-legal-toc-item><a href="#{ident}" data-legal-toc>{safe(title)}</a></li>' for ident,title,_ in sections)
     def body_markup(body):
         return markdown.render(body).replace('<table>', '<div class="legal-table-wrap"><table>').replace('</table>', '</table></div>')
-    contents = ''.join(f'<section class="legal-section" id="{ident}" data-legal-section><h2>{safe(title)}</h2>{body_markup(body)}</section>' for ident,title,body in sections)
+    contents = ''.join(f'<section class="legal-section" id="{ident}" data-legal-section><span class="legal-chapter" aria-hidden="true">{number:02d}</span><h2>{safe(title)}</h2>{body_markup(body)}</section>' for number,(ident,title,body) in enumerate(sections,1))
     links = ''.join(f'<li><a href="{safe(url)}" target="_blank" rel="noopener noreferrer">{safe(label)}<span class="legal-external-label">Official source</span></a></li>' for label,url in meta['sources'])
     mail = 'mailto:help@veloryz.online?' + urlencode({'subject':meta['contact_subject']})
     downloads = safe(route('legal/downloads/'+key+'-v1.0.txt'))
     return f'''<div class="legal-reading-progress" aria-hidden="true"><span data-legal-progress></span></div>
 <div class="legal-document" data-legal-reader data-policy-theme="{meta['theme']}">
-<header class="legal-hero">
+<header class="legal-hero"><div class="legal-edition"><span>VELORYZ / POLICY LIBRARY</span><span>0{list(POLICIES).index(key)+1} — 03</span></div>
 <nav class="legal-breadcrumb" aria-label="Breadcrumb"><a href="{safe(route('index.html'))}">VELORYZ</a><span aria-hidden="true">/</span><span>{safe(meta['label'])}</span></nav>
 <div class="legal-hero-layout"><div><p class="legal-eyebrow">Studio policies · {safe(meta['label'])}</p><h1>{safe(meta['title'])}<span>{safe(meta['title_end'])}</span></h1><p class="legal-intro">{safe(meta['description'])}</p></div>
 <div class="legal-document-stamp" aria-label="Document details"><span class="legal-stamp-symbol" aria-hidden="true"><i></i><i></i><i></i></span><p>VELORYZ<br><strong>{safe(meta['label'])}</strong></p><dl><div><dt>Effective</dt><dd>{EFFECTIVE}</dd></div><div><dt>Version</dt><dd>{VERSION}</dd></div><div><dt>Reading time</dt><dd>About {minutes} minutes</dd></div></dl></div></div>
@@ -76,7 +76,7 @@ def policy_page(key, page, relative, markdown):
 <section class="legal-overview" aria-label="Policy at a glance"><p class="legal-overview-intro">{safe(meta['summary'])}</p><ul>{overview}</ul><p class="legal-summary-note">A quick introduction. The complete policy below explains the details and any limits.</p></section>
 <div class="legal-reader-layout">
 <aside class="legal-toc"><div class="legal-toc-inner" data-lenis-prevent><label for="legal-section-search">Find a section</label><div class="legal-search-field"><input id="legal-section-search" type="search" placeholder="Search section titles" autocomplete="off" data-legal-search><span aria-hidden="true">/</span></div><p class="legal-search-status" role="status" data-legal-search-status></p><nav aria-label="Policy sections"><ol>{toc}</ol></nav><div class="legal-reader-actions"><button type="button" data-legal-print>Print policy</button><a href="{downloads}" download>Download text</a></div><p class="legal-reference">Document reference<br><strong>{meta['reference']}</strong></p></div></aside>
-<article class="legal-content" aria-label="Complete {safe(meta['label'])}"><div class="legal-content-heading"><p>Complete policy</p><span>Effective {EFFECTIVE}</span></div>{contents}
+<article class="legal-content" aria-label="Complete {safe(meta['label'])}"><div class="legal-content-heading"><p>The complete document</p><span>Effective {EFFECTIVE}</span></div>{contents}
 <section class="legal-sources" aria-labelledby="legal-sources-title"><p class="legal-eyebrow">Reference framework</p><h2 id="legal-sources-title">Read the original sources.</h2><p>These links explain the legal or provider context. They are references, not an endorsement, certification or statement that every provision applies to every engagement.</p><ul>{links}</ul></section>
 <section class="legal-contact-panel" aria-labelledby="legal-contact-title"><div><p class="legal-eyebrow">A direct point of contact</p><h2 id="legal-contact-title">Questions deserve an answer.</h2><p>Write to help@veloryz.online about this policy. For a new project or collaboration, contact@veloryz.online is the main studio address.</p></div><a class="legal-primary-action" href="{safe(mail)}">{safe(meta['contact_label'])}</a></section>
 <div class="legal-document-end"><a href="#main" data-legal-top>Back to top</a><span>{meta['reference']} · Version {VERSION}</span></div>

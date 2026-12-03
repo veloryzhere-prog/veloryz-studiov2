@@ -559,7 +559,7 @@ def main():
         elif mode=='create': html=project_page(r)
         elif mode=='policy':
             key=page.split('/')[0]
-            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1',),extra_css=('legal.css?v=1',),main_class='legal-page')
+            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1',),extra_css=('legal.css?v=editorial-2',),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode in {'work','studio','journey','rooms','services','posters','process','wire','field','scarf','controls','corridor','cinema','seam','perspective','depth','reel','ring','glass','type-orbit','featured','compare'}:
             html=scene_page(r)
