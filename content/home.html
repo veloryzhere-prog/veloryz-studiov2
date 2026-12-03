@@ -519,7 +519,7 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 }
 </style>
 <link href="extensions.css" rel="stylesheet"/>
-<link href="vendor/lenis-vendored.css" rel="stylesheet"/><link href="studio-motion.css" rel="stylesheet"/><link href="refine.css" rel="stylesheet"/></head>
+<link href="vendor/lenis-vendored.css" rel="stylesheet"/><link href="studio-motion.css" rel="stylesheet"/><link href="refine.css" rel="stylesheet"/><link href="scarf-scroll.css" rel="stylesheet"/></head>
 <body data-source="5" data-root="./" class="m-text">
 <a class="skip" href="#main">Skip to content</a>
 <!-- navigation: fixed top bar: wordmark, section links, Start a project button; phone menu overlay -->
@@ -773,7 +773,7 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 <h2 class="m-text-3" id="scarf-title">In motion<span aria-hidden="true" class="m-dot"></span></h2>
 <p class="m-text-5">Move through the scarf’s folds as you scroll. Use the timeline to inspect a frame.</p>
 </div>
-<div class="scarf-scroll">
+<div class="scarf-scroll" data-scarf-scroll>
 <figure class="scarf-sticky">
 <div class="scarf-fabric" data-pointer-mode="Scrub">
 <img alt="The VELORYZ scarf suspended in space" decoding="async" height="810" id="scarf-frame" loading="lazy" src="assets/frame-cut/frames/000.webp" width="1440"/>
@@ -781,9 +781,9 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 </div>
 <figcaption class="scarf-toolbar">
 <label for="scarf-scrub">Scarf timeline</label>
-<input aria-valuetext="Frame 1 of 500" id="scarf-scrub" max="499" min="0" step="1" type="range" value="0"/>
-<button type="button" data-scarf-play aria-label="Play scarf sequence">Play</button>
-<span aria-hidden="true" class="scarf-position">001 / 500</span>
+<input aria-valuetext="Frame 1 of 1000" id="scarf-scrub" max="999" min="0" step="1" type="range" value="0"/>
+<button type="button" data-scarf-play aria-label="Play scarf sequence" hidden>Play</button>
+<span aria-hidden="true" class="scarf-position">1 / 1000</span>
 </figcaption>
 </figure>
 </div>

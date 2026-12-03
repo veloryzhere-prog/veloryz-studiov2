@@ -322,7 +322,7 @@ def scene_page(r):
         content = '<div class="scene-hero">'+intro(r,actions)+art+'</div>'+sections
     else:
         content = intro(r,actions)+art+sections
-    return doc_shell(r, content, scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','vendor/motion.js')+(('corridor.js',) if mode=='corridor' else ('vendor/Physics2DPlugin.min.js','seam-picker.js') if mode=='seam' else ('scene.js',)),extra_css=('scenes.css',))
+    return doc_shell(r, content, scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','vendor/motion.js')+(('corridor.js',) if mode=='corridor' else ('vendor/Physics2DPlugin.min.js','seam-picker.js') if mode=='seam' else ('scene.js',)),extra_css=('scenes.css','scarf-scroll.css') if mode=='scarf' else ('scenes.css',))
 
 def legacy_assets(page, markup):
     return re.sub(r'\b(href|src)="([^"#][^"]*)"',lambda m: (

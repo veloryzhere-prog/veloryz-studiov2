@@ -290,15 +290,6 @@ if(motionPermitted()){
     animation:gsap.fromTo($('.hero-media'),{filter:'brightness(1)'},{filter:'brightness(.7)',ease:'none',paused:true})});
 }
 
-near($('.scarf-scroll'),(_entry,watch)=>{
-  watch.disconnect();
-  import('./scarf-sequence.js').then(()=>window.refreshScroll());
-},undefined,'280px');
-near($('.scarf-fabric'),(_entry,watch)=>{
-  watch.disconnect();
-  if(motionPermitted())loadModule('home-seam.js').catch(()=>{});
-},undefined,'140px');
-
 const workbench=$('.room-workbench');
 const roomButtons=$$('[data-home-room]',workbench);
 const roomPreview=$('.room-preview',workbench);
