@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -58,6 +59,25 @@ jobs:
         with:
           path: dist
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for uploaded Pages artifact
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const expected = `github-pages-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
+            let ready = false;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                ...context.repo, run_id: context.runId, per_page: 100
+              });
+              if (data.artifacts.some(item => item.name === expected && !item.expired)) {
+                ready = true;
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            if (!ready) throw new Error(`Uploaded artifact is not visible: ${expected}`);
+            // Pages uses a separate artifact index; allow it to catch up.
+            await new Promise(resolve => setTimeout(resolve, 20000));
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
