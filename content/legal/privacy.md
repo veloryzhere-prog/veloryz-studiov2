@@ -22,6 +22,8 @@ The project creator uses local storage and session storage to keep planning info
 
 Local storage can remain until cleared; session storage normally lasts for the browser session, subject to browser behaviour. We do not promise an automatic expiry that the feature does not implement. People using the same browser profile may be able to access saved information. Use your browser's site-data controls to remove drafts and preferences, especially on a shared device. This does not delete messages already sent to us.
 
+**Connected project submission.** Selecting Submit project brief sends the reviewed project and contact details to VELORYZ’s existing private V1 backend in Supabase. The full brief is saved in the studio project inbox, where authorised administrators can review and accept it into the existing client-workspace process. A registration email is attempted through the configured Gmail service. Submitting does not itself grant workspace access or confirm a paid booking. A retry snapshot and receipt can remain in this browser session to avoid duplicate submissions. Admin and client authentication stay on veloryz.online; their private session cookies are not shared with the GitHub Pages site.
+
 ## Technical information and infrastructure
 
 Serving a website involves processing technical information such as IP addresses, browser/device information, request times and security-related logs. These can be personal information; they are not automatically anonymous.

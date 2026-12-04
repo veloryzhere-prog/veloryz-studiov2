@@ -532,6 +532,11 @@ def add_legacy_menu(page, markup):
     return (markup.replace('</head>',menu_assets(page,relative)+'</head>',1)
             .replace('</body>',action+menu(page,relative)+menu_script(page,relative)+'</body>',1))
 
+def workspace_handoff(kind):
+    destination='https://veloryz.online/'+kind+'/'
+    title='Studio admin' if kind=='admin' else 'Client workspace'
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>{title} · VELORYZ</title></head><body><main><h1>{title}</h1><p>Opening your existing secure VELORYZ workspace.</p><a href="{destination}">Continue to {title.lower()}</a></main><script>const destination=new URL({json.dumps(destination)});destination.search=location.search;destination.hash=location.hash;location.replace(destination.href);</script></body></html>'''
+
 def alias(page, destination):
     target = relative(page,destination)
     return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Continue to VELORYZ</title><script>
@@ -541,7 +546,8 @@ const destination = new URL({json.dumps(target)}, location.href); destination.se
 def main():
     for page,r in routes.items():
         mode=r['variant']
-        if mode=='home': html=add_legacy_menu(page,refresh_home())
+        if page=='client/index.html': html=workspace_handoff('client')
+        elif mode=='home': html=add_legacy_menu(page,refresh_home())
         elif mode=='agency': html=composed_home(reference_source,relative)
         elif mode=='sillage': html=add_legacy_menu(page,agency_page(CONTENT,reference_source,HOME_REEL,relative).replace('data-source="8"','',1))
         elif mode=='track': html=refresh_drive()
@@ -566,7 +572,7 @@ def main():
     save('docs/read/help-centre-home.html',alias('docs/read/help-centre-home.html','help/studio/index.html'))
     save('docs/read/studio-home.html',alias('docs/read/studio-home.html','docs/studio/index.html'))
     admin = dict(path='admin/index.html',title='Studio access',desc='Official access for the VELORYZ Studio team.',group='Studio',variant='handoff')
-    save(admin['path'],topic_page(admin).replace('<head>','<head><meta name="robots" content="noindex,nofollow">',1))
+    save(admin['path'],workspace_handoff('admin'))
     sources={int(n):(name,url,kind.strip()) for n,name,url,kind in re.findall(r'^\| (\d+) \| \[(.*?)\]\((.*?)\) \|.*?\| (.*?) \|$',(ROOT/'SOURCES.md').read_text(),re.M)}
     source_page=dict(path='source-map.html',title='Motion sources',desc='Trace the source code and techniques behind the homepage and the motion studies.',group='Motion',variant='sources')
     homepage_sources = (
