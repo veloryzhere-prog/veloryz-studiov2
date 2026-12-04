@@ -125,10 +125,10 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=case-market-2')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=hero-gesture-20261205')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
-             'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
+             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1')
     links=''.join(f'<link rel="stylesheet" href="{path}">' for path in css_links)
     loads=''.join(f'<script defer src="{path}"></script>' for path in scripts)
     return f'''<!doctype html>
@@ -147,16 +147,16 @@ def composed_home(records, relative):
         <p class="eyebrow">INDEPENDENT CREATIVE STUDIO · INDIA</p>
         <h1 class="hero-word">Websites worth<br><span class="hero-word-focus">remembering.</span></h1>
         <p class="hero-description">We design and build websites, digital products and expressive interactive experiences — from first idea to launch.</p>
-        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a></div>
+        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="#engineering-lab" class="home-button hero-link">Explore designs {arrow()}</a></div>
         <span class="hero-brand-signature" aria-hidden="true"><img src="assets/brand/veloryz-mark.svg" alt="" width="28" height="28"><span>Design × Engineering × Motion</span></span><p class="hero-index" aria-label="Studio commitments"><span>Written milestones</span><span>Staging reviews</span><span>Agreed code handover</span></p>
       </div>
       <div class="hero-art" data-hero-art>
         <div class="hero-showcase-tabs" role="tablist" aria-label="Explore the studio">
-          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="true" tabindex="0">Case study</button>
+          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">Case Study</button>
           <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">Project Creator</button>
-          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="false" tabindex="-1">Studio film</button>
+          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">VELORYZ Studio</button>
         </div>
-        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work">
+        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work" hidden>
           <div class="showcase-project">
             <div class="showcase-spatial showcase-planner"><img src="assets/home/project-creator.webp" alt="The Veloryz Studio project planner with visible business website and online store options" width="867" height="271"></div>
             <div class="showcase-description">
@@ -176,7 +176,7 @@ def composed_home(records, relative):
             </div>
           </div>
         </div>
-        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion" hidden>
+        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion">
           <figure class="hero-card hero-card-main studio-film-player">
           <div class="hero-media">
             <video tabindex="-1" class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
@@ -188,7 +188,7 @@ def composed_home(records, relative):
           </div>
           </figure>
           <div class="showcase-description showcase-film-links">
-            <a href="assets/production/VELORYZ-Studio-30s-Widescreen.mp4">Open the studio film {arrow()}</a>
+            <span class="hero-film-note">Design, code &amp; motion</span>
             <a href="motion-hub/index.html">Explore Motion Hub {arrow()}</a>
             <div class="hero-mark showcase-work-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
               <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
@@ -222,11 +222,16 @@ def composed_home(records, relative):
           <div class="gallery-modes" role="group" aria-label="Gallery view"><button type="button" data-view-mode="reel" aria-pressed="false">Reel</button><button type="button" data-view-mode="orbit" aria-pressed="true">Orbit</button></div>
           <div class="gallery-navigation"><span class="gallery-position" data-gallery-position aria-hidden="true">1 / {len(FEATURED)}</span><button type="button" data-gallery-step="-1" aria-label="Previous project">{arrow('back')}</button><button type="button" data-gallery-step="1" aria-label="Next project">{arrow('next')}</button></div>
         </div>
-        <div class="home-gallery-stage" data-gallery-mode="orbit" data-pointer-mode="Drag" tabindex="0" aria-label="Design gallery. Use left and right arrows to change the design.">
+        <div class="home-gallery-stage" data-gallery-mode="orbit" data-pointer-mode="Drag" tabindex="0" aria-label="Interactive design gallery" aria-describedby="gallery-gesture-instructions">
           <img class="gallery-neighbor gallery-neighbor-prev" alt="" aria-hidden="true" width="500" height="315" loading="lazy">
           <div class="gallery-art"><img src="{asset(FEATURED[0][0])}" alt="8B Architecture source preview" width="1200" height="750" decoding="async"></div>
           <img class="gallery-neighbor gallery-neighbor-next" alt="" aria-hidden="true" width="500" height="315" loading="lazy">
         </div>
+<div class="gallery-gesture" data-gallery-gesture>
+  <span class="gallery-gesture-visual" aria-hidden="true"><svg class="gallery-gesture-fallback" viewBox="0 0 64 48" width="64" height="48" fill="none"><path d="M8 10h48M8 10l6-5M8 10l6 5M56 10l-6-5m6 5-6 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 31V18a3 3 0 0 1 6 0v10l2-3a3 3 0 0 1 5 2 3 3 0 0 1 5 3 3 3 0 0 1 5 3v3c0 6-4 10-10 10h-6c-4 0-7-2-9-5l-6-8a3 3 0 0 1 5-3l3 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><video class="gallery-gesture-video" muted playsinline preload="none" tabindex="-1" data-gesture-src="https://assets-v2.lottiefiles.com/a/42e8382a-118a-11ee-af82-63232fbe2b1c/bTfY8vRiEn.mp4" aria-hidden="true"></video></span>
+  <div class="gallery-gesture-copy"><strong data-gesture-title>Drag left or right to rotate</strong><span id="gallery-gesture-instructions">Swipe, drag, or use the left and right arrow keys.</span></div>
+  <span class="gallery-gesture-credit"><a href="https://lottiefiles.com/free-animation/swipe-left-right-azUkplFFWo" target="_blank" rel="noopener noreferrer" aria-label="Swipe left right animation by Tam Do on LottieFiles">Animation by Tam Do</a></span>
+</div>
         <div class="gallery-caption"><div><p class="eyebrow" data-gallery-category>Architecture</p><h3 data-gallery-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</h3></div><a href="{e(records[FEATURED[0][0]]['path'])}" data-gallery-open data-project-open class="home-button gallery-open">Open design {arrow()}</a></div>
       </div>
       <div class="project-index">
