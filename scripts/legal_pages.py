@@ -65,22 +65,37 @@ def policy_page(key, page, relative, markdown):
     links = ''.join(f'<li><a href="{safe(url)}" target="_blank" rel="noopener noreferrer">{safe(label)}<span class="legal-external-label">Official source</span></a></li>' for label,url in meta['sources'])
     mail = 'mailto:help@veloryz.online?' + urlencode({'subject':meta['contact_subject']})
     downloads = safe(route('legal/downloads/'+key+'-v1.0.txt'))
+    title = {'privacy':'Privacy Policy','terms':'Terms of Service','refunds':'Refunds & Cancellation'}[key]
+    controls = ''
+    if key == 'privacy':
+        controls = '<div class="legal-privacy-actions"><h3>Your information. Your choices.</h3><p>Send a request directly to the studio. We may need to verify your identity before acting.</p><a href="mailto:help@veloryz.online?subject=Personal%20data%20access%20request">Request your data</a><a href="mailto:help@veloryz.online?subject=Personal%20data%20deletion%20request">Request deletion</a><a href="'+safe(route('cookies/index.html'))+'">Cookie &amp; browser storage notice</a></div>'
     return f'''<div class="legal-reading-progress" aria-hidden="true"><span data-legal-progress></span></div>
 <div class="legal-document" data-legal-reader data-policy-theme="{meta['theme']}">
-<header class="legal-hero"><div class="legal-edition"><span>VELORYZ / POLICY LIBRARY</span><span>0{list(POLICIES).index(key)+1} — 03</span></div>
-<nav class="legal-breadcrumb" aria-label="Breadcrumb"><a href="{safe(route('index.html'))}">VELORYZ</a><span aria-hidden="true">/</span><span>{safe(meta['label'])}</span></nav>
-<div class="legal-hero-layout"><div><p class="legal-eyebrow">Studio policies · {safe(meta['label'])}</p><h1>{safe(meta['title'])}<span>{safe(meta['title_end'])}</span></h1><p class="legal-intro">{safe(meta['description'])}</p></div>
-<div class="legal-document-stamp" aria-label="Document details"><span class="legal-stamp-symbol" aria-hidden="true"><i></i><i></i><i></i></span><p>VELORYZ<br><strong>{safe(meta['label'])}</strong></p><dl><div><dt>Effective</dt><dd>{EFFECTIVE}</dd></div><div><dt>Version</dt><dd>{VERSION}</dd></div><div><dt>Reading time</dt><dd>About {minutes} minutes</dd></div></dl></div></div>
+<header class="legal-hero">
+<nav class="legal-breadcrumb" aria-label="Breadcrumb"><a href="{safe(route('index.html'))}">VELORYZ</a><span aria-hidden="true">/</span><span>Studio policies</span></nav>
+<h1>{title}</h1>
+<p class="legal-metadata">Last updated <time datetime="2026-12-04">{EFFECTIVE}</time><span aria-hidden="true"> · </span>Version {VERSION}<span aria-hidden="true"> · </span>{minutes} min read</p>
 <nav class="legal-tabs" aria-label="Studio policies">{tabs}</nav>
 </header>
-<section class="legal-overview" aria-label="Policy at a glance"><p class="legal-overview-intro">{safe(meta['summary'])}</p><ul>{overview}</ul><p class="legal-summary-note">A quick introduction. The complete policy below explains the details and any limits.</p></section>
 <div class="legal-reader-layout">
-<aside class="legal-toc"><div class="legal-toc-inner" data-lenis-prevent><label for="legal-section-search">Find a section</label><div class="legal-search-field"><input id="legal-section-search" type="search" placeholder="Search section titles" autocomplete="off" data-legal-search><span aria-hidden="true">/</span></div><p class="legal-search-status" role="status" data-legal-search-status></p><nav aria-label="Policy sections"><ol>{toc}</ol></nav><div class="legal-reader-actions"><button type="button" data-legal-print>Print policy</button><a href="{downloads}" download>Download text</a></div><p class="legal-reference">Document reference<br><strong>{meta['reference']}</strong></p></div></aside>
-<article class="legal-content" aria-label="Complete {safe(meta['label'])}"><div class="legal-content-heading"><p>The complete document</p><span>Effective {EFFECTIVE}</span></div>{contents}
-<section class="legal-sources" aria-labelledby="legal-sources-title"><p class="legal-eyebrow">Reference framework</p><h2 id="legal-sources-title">Read the original sources.</h2><p>These links explain the legal or provider context. They are references, not an endorsement, certification or statement that every provision applies to every engagement.</p><ul>{links}</ul></section>
-<section class="legal-contact-panel" aria-labelledby="legal-contact-title"><div><p class="legal-eyebrow">A direct point of contact</p><h2 id="legal-contact-title">Questions deserve an answer.</h2><p>Write to help@veloryz.online about this policy. For a new project or collaboration, contact@veloryz.online is the main studio address.</p></div><a class="legal-primary-action" href="{safe(mail)}">{safe(meta['contact_label'])}</a></section>
+<aside class="legal-toc"><div class="legal-toc-inner" data-lenis-prevent>
+<h2>Table of contents</h2>
+<label class="legal-search-label" for="legal-section-search">Find a section</label><div class="legal-search-field"><input id="legal-section-search" type="search" placeholder="Find a section…" autocomplete="off" data-legal-search></div><p class="legal-search-status" role="status" data-legal-search-status></p>
+<nav aria-label="Policy sections"><ol>{toc}</ol></nav>
+<div class="legal-reader-actions"><a href="#main" data-legal-top>Back to top</a><button type="button" data-legal-print>Print</button><a href="{downloads}" download>Download</a></div>
+{controls}
+<p class="legal-reference">{meta['reference']}<br>Effective {EFFECTIVE}</p>
+</div></aside>
+<article class="legal-content" aria-label="Complete {safe(meta['label'])}">
+<p class="legal-lead">{safe(meta['summary'])}</p>
+<section class="legal-overview" aria-label="Policy at a glance"><h2>At a glance</h2><ul>{overview}</ul><p class="legal-summary-note">A plain-language introduction. The full policy below explains the details and limits.</p></section>
+{contents}
+<section class="legal-sources" aria-labelledby="legal-sources-title"><h2 id="legal-sources-title">Sources &amp; references</h2><p>Original legal and provider sources for further reading. These references do not imply endorsement, certification or that every provision applies to every engagement.</p><ul>{links}</ul></section>
+<div class="legal-inline-privacy">{controls}</div>
+<section class="legal-contact-panel" aria-labelledby="legal-contact-title"><h2 id="legal-contact-title">Let's make it clear.</h2><p>Questions about this policy? Write to help@veloryz.online. For new projects and collaborations, use contact@veloryz.online.</p><a class="legal-primary-action" href="{safe(mail)}">{safe(meta['contact_label'])}</a></section>
 <div class="legal-document-end"><a href="#main" data-legal-top>Back to top</a><span>{meta['reference']} · Version {VERSION}</span></div>
 </article></div></div>'''
+
 
 
 def policy_text(key):
