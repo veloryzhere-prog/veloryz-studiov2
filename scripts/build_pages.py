@@ -1,5 +1,6 @@
 from pathlib import Path
 from html import escape
+from live_demo import render_demo
 import json
 import os
 import re
@@ -247,6 +248,11 @@ def build_preview():
     template = (CONTENT / 'design-preview.html').read_text(encoding='utf-8')
     save('design/preview/index.html', template.replace('<!-- installed-previews -->',
          f'<script id="studio-installed-previews" type="application/json">{manifest}</script>'))
+    for asset_name in ('demo.css', 'demo.js'):
+        save('assets/design-demos/' + asset_name,
+             (CONTENT / 'live-demo' / asset_name).read_text(encoding='utf-8'))
+    for item in active:
+        save('design/live/' + item['id'] + '/index.html', render_demo(item))
 
 
 def design_file(item):
