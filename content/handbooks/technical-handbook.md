@@ -1,6 +1,6 @@
 # VELORYZ Studio V2 — Technical and operations handbook
 
-**Proposed engineering reference · 5 December 2026**
+**Engineering reference · 5 December 2026**
 
 This is a verification-led guide, not a statement that every proposed integration is deployed. Public-facing instructions belong in the customer handbook. Sensitive runbooks, credentials and client-specific details belong in an access-controlled repository.
 

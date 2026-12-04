@@ -1,6 +1,6 @@
 # VELORYZ Documentation — Customer handbook
 
-**Edition 2.0 · Proposed public documentation · Studio V2**
+**Edition 2.0 · Public documentation · Studio V2**
 
 Build with clarity, from the first conversation to a successful handover. This guide explains what to expect from a custom digital design and engineering engagement. A guide is not a binding quote; the accepted project agreement defines the work.
 

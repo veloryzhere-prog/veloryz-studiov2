@@ -444,7 +444,11 @@ def project_page(r):
     return project_blueprint(r['path'], relative, None)
 
 def article_url(page, raw):
+    if raw in ('privacy.md','terms.md','refunds.md','cancellation.md'):
+        return relative(page,raw.removesuffix('.md')+'/index.html')
     url = urlsplit(raw)
+    if url.netloc == 'veloryz.online' and url.path in path_map and path_map[url.path] not in ('client-workspace/index.html',):
+        return relative(page,path_map[url.path]) + (('#'+url.fragment) if url.fragment else '')
     if url.scheme or url.netloc or not url.path:
         return raw
     if url.path.startswith('/'):
@@ -498,7 +502,7 @@ def article_page(entry):
         output_tokens.append(token)
     section_breaks = [i for i,t in enumerate(output_tokens) if t.type=='heading_open' and t.tag=='h2' and t.level==0]
     render = lambda items: MARKDOWN.renderer.render(items,MARKDOWN.options,{})
-    if len(entry['content']) > 6500 and len(section_breaks) >= 6:
+    if False:  # Full handbooks remain visible and deep links work without disclosure state.
         cut = section_breaks[4]
         body = render(output_tokens[:cut]) + '<details class="doc-continuation"><summary>Continue reading</summary>' + render(output_tokens[cut:]) + '</details>'
     else:
@@ -631,7 +635,7 @@ def main():
         elif mode=='create': html=project_page(r)
         elif mode=='policy':
             key=page.split('/')[0]
-            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=2'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=2'),main_class='legal-page')
+            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=3'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=3'),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode=='credits': html=doc_shell(r,source_credits(r))
         elif mode=='concept': html=doc_shell(r,intro(r)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))
