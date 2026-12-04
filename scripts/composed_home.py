@@ -1,4 +1,5 @@
 from html import escape
+from urllib.parse import urlencode
 from studio_desk import WA, channels, desk
 from trust_pages import STUDIO_SUMMARY
 from site_navigation import header, menu, menu_assets, menu_script
@@ -42,6 +43,20 @@ def e(value):
 
 def asset(key):
     return 'assets/library/'+key+'.webp'
+
+def market_categories():
+    topics = (
+        ('Ecommerce & B2B', 'Storefronts', 'Products, collections and checkout flows.'),
+        ('SaaS & Dashboards', 'Dashboards', 'Data, reporting and product workflows.'),
+        ('Portfolio & Agency', 'Portfolios', 'Editorial sites and creative studios.'),
+        ('Motion & Components', 'UI components', 'Interface patterns and motion libraries.'),
+    )
+    links = []
+    for category, title, copy in topics:
+        query = urlencode({'category': category})
+        links.append(f'<a href="design/index.html?{e(query)}#browse-designs"><strong>{e(title)}</strong><span>{e(copy)}</span></a>')
+    return ''.join(links)
+
 
 def feature_cards(records):
     cards=[]
@@ -110,7 +125,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=editorial-case-study-1')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=case-market-2')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -124,7 +139,7 @@ def composed_home(records, relative):
 <body class="composition-page" data-root="./" data-source="8">
 <a href="#main" class="home-skip">Skip to content</a>
 <div class="home-progress" aria-hidden="true"></div>
-{header('index.html', relative, primary=(('work/index.html', 'Work'), ('#services', 'Services'), ('design/index.html', 'Design library'), ('docs/index.html', 'Docs')))}
+{header('index.html', relative, primary=(('work/index.html', 'Work'), ('#services', 'Services'), ('design/index.html', 'Design marketplace'), ('docs/index.html', 'Docs')))}
 <main id="main" tabindex="-1">
   <section id="hero" class="home-hero">
     <div class="wrap home-hero-grid">
@@ -186,7 +201,7 @@ def composed_home(records, relative):
 
   <div class="home-directory">
     <nav class="wrap hero-directory" aria-label="Popular destinations">
-      <a href="design/index.html"><span><strong>Design library</strong><small>Curated designs and original sources</small></span>{arrow()}</a>
+      <a href="design/index.html"><span><strong>Design marketplace</strong><small>Browse, save and compare designs</small></span>{arrow()}</a>
       <a href="docs/index.html"><span><strong>Documentation</strong><small>Project and studio guides</small></span>{arrow()}</a>
       <a href="help/studio/index.html"><span><strong>Help centre</strong><small>Answers and support</small></span>{arrow()}</a>
     </nav>
@@ -218,7 +233,10 @@ def composed_home(records, relative):
         <div class="project-index-head"><h3>Explore the collection</h3><div role="group" aria-label="Project index layout"><button type="button" data-project-layout="grid" aria-pressed="true">Grid</button><button type="button" data-project-layout="list" aria-pressed="false">List</button></div></div>
         <ol class="project-files" data-layout="grid">{feature_cards(records)}</ol>
       </div>
-      <a class="text-link all-designs" href="design/index.html">Browse the full design library {arrow()}</a>
+      <section class="home-market-categories" aria-labelledby="home-market-title">
+        <div class="home-market-heading"><h3 id="home-market-title">Find a design for your project</h3><a href="design/index.html">Open marketplace</a></div>
+        <nav aria-label="Marketplace categories">{market_categories()}</nav>
+      </section>
     </div>
   </section>
 
@@ -359,7 +377,7 @@ def composed_home(records, relative):
       </section>
       <section>
       <h2>Explore</h2>
-      <a href="design/index.html">Design library</a>
+      <a href="design/index.html">Design marketplace</a>
       <a href="#engineering-lab">Engineering lab</a>
       <a href="docs/index.html">Documentation</a>
       <a href="pricing/index.html">Pricing &amp; scope</a>

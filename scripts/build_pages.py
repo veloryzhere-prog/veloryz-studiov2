@@ -287,8 +287,22 @@ def topic_page(r):
     options = ('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','knowledge-motion.js') if mode in {'docs','studio-docs','sitemap','help','support'} else ()
     return doc_shell(r,result,scripts=options,extra_css=('scenes.css',) if options else ())
 
+def market_page(item=None):
+    template = (CONTENT / 'design-market-catalog.html').read_text(encoding='utf-8')
+    values = {
+        '__ROOT__': '../../' if item else '../',
+        '__VIEW__': 'detail' if item else 'catalog',
+        '__DESIGN_ID__': item['id'] if item else '',
+        '__TITLE__': item['name'] if item else 'Design marketplace',
+        '__DESCRIPTION__': item['description'] if item else (
+            'Browse websites, storefronts, dashboards and UI components. Compare designs and build a brief with VELORYZ Studio.'),
+    }
+    template = template.replace('__MARKET_CURRENT__', '' if item else 'aria-current="page"')
+    return re.sub(r'__[A-Z_]+__', lambda match: h(values[match[0]]), template)
+
+
 def catalog_page(r):
-    return (CONTENT / 'design-market-catalog.html').read_text(encoding='utf-8')
+    return market_page()
 
 def build_preview():
     # The gallery never substitutes a fictional concept for an original.
@@ -304,7 +318,7 @@ def build_preview():
 
 
 def design_file(item):
-    return (CONTENT / 'design-market-detail.html').read_text(encoding='utf-8').replace('__DESIGN_ID__', item['id'])
+    return market_page(item)
 
 def scene_page(r):
     page, mode = r['path'], r['variant']

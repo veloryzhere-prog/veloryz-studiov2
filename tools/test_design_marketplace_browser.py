@@ -1,7 +1,7 @@
 """Real Chromium UI regression. External frames are intercepted ONLY for the deterministic UI test."""
 import contextlib, json, os, pathlib, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 DIST=ROOT/'dist'
 CAT=json.loads((DIST/'assets/library/catalog.json').read_text())
@@ -11,6 +11,9 @@ OUT.mkdir(exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(DIST),**kwargs)
     def log_message(self,*args): pass
+    def handle(self):
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+            super().handle()
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
@@ -28,38 +31,27 @@ def mock(route):
 def width(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Horizontal overflow: '+page.url
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+    browser=pw.chromium.launch(headless=True, executable_path=os.environ.get('MARKETPLACE_CHROMIUM'),
+                               args=['--no-sandbox', '--enable-unsafe-swiftshader'])
     ctx=browser.new_context(viewport={'width':1440,'height':1000},reduced_motion='reduce')
     ctx.route('**/*',mock)
-    page=ctx.new_page()
+    # Upstream frames can throw when their external dependencies are intentionally blocked.
     errors=[]
-    upstream_errors=[]
-    page.expose_binding('__qaReportHostError',lambda source, message: errors.append(message) if source['frame']==page.main_frame else upstream_errors.append(message))
-    page.add_init_script("""window.addEventListener('error', e => {if(e.message) window.__qaReportHostError(e.message)});window.addEventListener('unhandledrejection', e => window.__qaReportHostError(String(e.reason)));""")
-    # Upstream scripts run inside isolated frames; mocked network intentionally blocks their assets.
-    # Keep their errors as evidence instead of treating them as marketplace shell exceptions.
+    ctx.add_init_script('''if (window === window.top) {
+        window.addEventListener('error', event => {
+            if (event.error) console.error('Studio QA: ' + event.error.stack);
+        });
+        window.addEventListener('unhandledrejection', event => console.error('Studio QA: ' + event.reason));
+    }''')
+    ctx.on('console',lambda message: errors.append(message.text) if message.text.startswith('Studio QA:') else None)
+    page=ctx.new_page()
     page.goto(base+'design/index.html')
     page.wait_for_selector('.product')
     assert page.locator('.results-bar h2').inner_text()=='110 designs'
     assert page.locator('.product').count()==24
     assert page.locator('.hero').count()==0
-    assert page.locator('.market-heading h1').inner_text()=='Design Market'
-    assert page.locator('.featured-spot').count()==1
+    assert page.locator('.market-heading h1').inner_text()=='Design marketplace'
     page.screenshot(path=str(OUT/'catalogue-desktop.png'),full_page=True)
-    buttons = page.locator('.product .compare-toggle')
-    for index in range(4):
-        buttons.nth(index).click()
-    assert page.locator('.compare-count').inner_text() == '3 of 3 selected'
-    assert 'Remove a design' in page.locator('.compare-feedback').inner_text()
-    page.get_by_role('button',name='Compare designs',exact=True).click()
-    assert page.locator('.compare-dialog[open] th[scope=col]').count() == 3
-    assert 'Recorded license' in page.locator('.compare-dialog').inner_text()
-    page.locator('.compare-dialog').get_by_role('button',name='Close',exact=True).click()
-    page.locator('.compare-bar').get_by_role('button',name='Clear',exact=True).click()
-    page.get_by_label('Preview type').select_option('screenshot')
-    assert page.locator('.product').count() >= 1
-    assert page.locator('.product .state:not([data-kind=screenshot])').count() == 0
-    page.get_by_role('button',name='Clear filters').click()
     page.get_by_role('button',name='Show more designs').click()
     assert page.locator('.product').count()==48
     page.locator('.product .save').first.click()
@@ -67,11 +59,37 @@ with sync_playwright() as pw:
     page.locator('#saved-toggle').click()
     assert page.locator('.product').count()==1
     page.locator('#saved-toggle').click()
+
+    page.locator('.compare-button').nth(0).click()
+    page.locator('.compare-button').nth(1).click()
+    page.get_by_role('button', name='Compare (2)', exact=True).click()
+    comparison=page.get_by_role('dialog',name='Compare designs')
+    assert comparison.is_visible()
+    assert comparison.get_by_role('columnheader').count()==3
+    assert comparison.get_by_role('rowheader',name='Recorded license').is_visible()
+    page.keyboard.press('Escape')
+    assert not comparison.is_visible()
+    assert page.get_by_role('button',name='Compare (2)',exact=True).evaluate('(button) => button===document.activeElement')
+    page.get_by_role('button',name='Remove ',exact=False).first.click()
+    page.get_by_role('button',name='Remove ',exact=False).first.click()
+    assert not page.locator('.compare-tray').is_visible()
+
+    page.get_by_role('button',name='UI components',exact=True).click()
+    assert 'Motion+%26+Components' in page.url
+    expected=[item for item in CORE if item['category']=='Motion & Components']
+    assert page.locator('.results-bar h2').inner_text()==f'{len(expected)} designs'
+    page.reload()
+    assert page.get_by_role('button',name='UI components',exact=True).get_attribute('aria-pressed')=='true'
+    page.get_by_role('searchbox',name='Search design marketplace').fill('magic ui')
+    assert page.locator('.results-bar h2').inner_text()=='1 design'
+    page.get_by_role('button',name='Clear filters').click()
+    assert page.locator('.results-bar h2').inner_text()=='110 designs'
+
     for item in CORE:
         page.goto(base+'design/'+item['id']+'/index.html',wait_until='domcontentloaded')
         page.wait_for_selector('.info h1')
         assert page.locator('.info h1').inner_text()==item['name'],item['id']
-        assert page.locator('.buybox a.primary').get_attribute('href').endswith('reference='+item['id'])
+        assert page.locator('.buybox a.primary').get_attribute('href')==base+'create/index.html?reference='+item['id']
         assert page.locator('.media-panel a.primary').get_attribute('href').find('design='+item['id'])>=0
         assert '₹' in page.locator('.buybox .price').inner_text()
         width(page)
@@ -89,7 +107,6 @@ with sync_playwright() as pw:
     page.goto(base+'design/preview/index.html?design=os-grocery-and-delivery-nextorders-food')
     page.wait_for_selector('#device[data-state=unavailable]')
     assert page.locator('#device iframe').count()==0
-    page.wait_for_function("document.querySelector('#visible-preview-kind').textContent === 'Screenshot only'")
     assert 'Publisher demo unavailable' in page.locator('#status').inner_text()
     assert page.locator('#open-demo').get_attribute('href')=='https://github.com/nextorders/food'
     assert not dead_requests,dead_requests
@@ -109,14 +126,17 @@ with sync_playwright() as pw:
         assert 'Bootstrap Theme' in title,title
         titles.append(title)
     assert titles[0]!=titles[1],titles
+    page.locator('#use-design').click()
+    page.wait_for_url('**/create/index.html?reference=os-template-libraries-start-bootstrap-freelancer')
+    expect(page.locator('#bp-catalog-details summary')).to_contain_text('Start Bootstrap Freelancer')
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
     page.goto(base+'design/preview/index.html?design='+sample['id'])
     page.wait_for_selector('#device[data-state=unverified]')
-    assert page.locator('#visible-preview-kind').inner_text() == 'Publisher demo · unverified'
+    assert 'not independently verified' in page.locator('#status').inner_text()
     page.locator('#blank-preview').click()
     assert page.locator('#device').get_attribute('data-state')=='unavailable'
     assert page.locator('#device iframe').count()==0
-    page.get_by_role('button',name='Try publisher preview').click()
+    page.get_by_role('button',name='Try embedding anyway').click()
     page.wait_for_selector('#device[data-state=unverified]')
     page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
     page.wait_for_selector('#review-dialog[open]')
@@ -126,43 +146,82 @@ with sync_playwright() as pw:
     page.locator('#review-dialog form button').click()
     page.locator('button[data-device=phone]').click()
     assert page.locator('#device').get_attribute('data-device')=='phone'
-    page.locator('.source-details summary').click()
+    page.locator('#source-address summary').click()
     page.locator('#url-tag').click()
     assert 'veloryz-studios' not in page.locator('#preview-address').input_value()
+    page.locator('#source-address summary').press('Escape')
+    assert not page.locator('#source-address').evaluate('(details) => details.open')
     page.screenshot(path=str(OUT/'preview-controls-desktop.png'))
-    for w,h in [(768,1024),(390,844)]:
+    page.goto(base+'design/preview/index.html?design=os-dashboards-and-saas-tabler')
+    page.locator('#show-screenshot').click()
+    page.wait_for_selector('#device[data-state=screenshot] img')
+    assert page.locator('#open-demo').is_visible()
+    page.locator('#show-screenshot').click()
+    page.wait_for_selector('#device[data-state=ready], #device[data-state=unverified]')
+
+    page.close()
+    for w,h in [(768,1024),(390,844),(320,720)]:
+        page=ctx.new_page()
         page.set_viewport_size({'width':w,'height':h})
         page.goto(base+'design/index.html')
         page.wait_for_selector('.product')
         width(page)
-        if w == 390:
-            assert page.locator('.product').first.bounding_box()['y'] < h
         page.screenshot(path=str(OUT/f'catalogue-{w}.png'),full_page=True)
         page.goto(base+'design/'+sample['id']+'/index.html')
         page.wait_for_selector('.info h1')
         width(page)
-        if w == 390:
-            action = page.locator('.mobile-quote a')
-            assert action.is_visible() and action.bounding_box()['y'] < h
-            assert action.get_attribute('href').endswith('reference='+sample['id'])
-            page.goto(base+'design/preview/index.html?design='+sample['id'])
-            assert not page.locator('#catalog').is_visible()
-            assert page.locator('#browse').is_visible()
-            page.locator('#browse').click()
-            assert page.locator('#catalog').is_visible()
-            page.keyboard.press('Escape')
-            assert not page.locator('#catalog').is_visible()
-            page.goto(base+'design/'+sample['id']+'/index.html')
         page.screenshot(path=str(OUT/f'detail-{w}.png'),full_page=True)
+        page.goto(base)
+        page.wait_for_selector('.home-market-categories')
+        width(page)
+        category_link=page.get_by_role('link',name='UI components Interface patterns and motion libraries.')
+        expect(category_link).to_have_attribute('href','design/index.html?category=Motion+%26+Components#browse-designs')
+        page.goto(base+category_link.get_attribute('href'),wait_until='domcontentloaded')
+        expect(page.get_by_role('button',name='UI components',exact=True)).to_have_attribute('aria-pressed','true')
+        page.wait_for_selector('.product')
+        width(page)
+        page.close()
+    page=ctx.new_page()
     page.goto(base+'index.html')
-    assert page.get_by_role('tab',name='Case study').get_attribute('aria-selected') == 'true'
-    assert page.locator('#showcase-work').is_visible()
-    assert not page.locator('#showcase-motion').is_visible()
+    expect(page.get_by_role('tab',name='Case study')).to_have_attribute('aria-selected','true')
+    expect(page.locator('#showcase-work')).to_be_visible()
+    expect(page.locator('#showcase-motion')).not_to_be_visible()
     page.get_by_role('link',name='Read the case study').click()
     page.wait_for_url('**/work/index.html#studio-v2')
-    page.locator('#studio-v2').wait_for(state='visible')
-    (OUT/'mocked-upstream-script-errors.json').write_text(json.dumps(upstream_errors,indent=2))
+    expect(page.locator('#studio-v2')).to_be_visible()
+    page.close()
+    touch=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+    touch.route('**/*',mock)
+    page=touch.new_page()
+    page.goto(base)
+    page.locator('.home-directory .hero-directory a[href="design/index.html"]').tap()
+    page.wait_for_url('**/design/index.html',wait_until='domcontentloaded')
+    products=page.locator('.product')
+    assert products.nth(0).bounding_box()['y']==products.nth(1).bounding_box()['y']
+    assert page.locator('.save').first.bounding_box()['height']>=44
+    assert page.locator('.feature-wall').evaluate('(rail) => rail.scrollWidth > rail.clientWidth')
+    page.locator('.filters summary').tap()
+    panel=page.locator('.filter-fields').bounding_box()
+    assert 0<=panel['x']<=panel['x']+panel['width']<=390
+    page.get_by_text('Starting budget',exact=True).locator('..').locator('select').select_option('15000')
+    assert 'budget=15000' in page.url
+    page.get_by_role('button',name='Done',exact=True).tap()
+    assert not page.locator('.filters').evaluate('(details) => details.open')
+
+    page.goto(base+'design/preview/index.html?design=os-dashboards-and-saas-tabler')
+    page.wait_for_selector('#device[data-state=unverified]')
+    assert page.locator('#device').bounding_box()['height']>=300
+    assert page.locator('#open-demo').bounding_box()['height']>=44
+    page.locator('#browse').tap()
+    expect(page.locator('#browse')).to_have_attribute('aria-expanded','true')
+    assert page.locator('#canvas').evaluate('(stage) => stage.inert')
+    page.locator('#browse-backdrop').tap(position={'x':377,'y':200})
+    assert not page.locator('#canvas').evaluate('(stage) => stage.inert')
+    page.locator('#source-address summary').tap()
+    expect(page.locator('#preview-address')).to_be_visible()
+    width(page)
+    touch.close()
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('PASS: 110 exact product/preview routes, selection, quote handoff, saving, URL tag, review, desktop/tablet/mobile layout; external content was mocked, NOT verified.')
+print('PASS: 110 exact product/preview routes, comparison, filters, saving, quote handoff, URL tag, review, source image, distinct bundled archives, homepage links, desktop/tablet/mobile layout and touch controls. External content used test fixtures.')

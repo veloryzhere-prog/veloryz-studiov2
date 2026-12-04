@@ -6,7 +6,7 @@ from trust_pages import social_bar
 
 PRIMARY = (
     ('work/index.html', 'Work'),
-    ('design/index.html', 'Design library'),
+    ('design/index.html', 'Design marketplace'),
     ('services/index.html', 'Services'),
     ('motion-hub/index.html', 'Motion'),
     ('docs/index.html', 'Docs'),
@@ -14,7 +14,7 @@ PRIMARY = (
 GROUPS = (
     ('Explore', (
         ('index.html', 'Home'), ('work/index.html', 'Selected work'),
-        ('design/index.html', 'Design library'), ('motion-hub/index.html', 'Motion Hub'),
+        ('design/index.html', 'Design marketplace'), ('motion-hub/index.html', 'Motion Hub'),
         ('studio/index.html', 'About the studio'), ('services/index.html', 'Services'),
         ('teamjob/index.html', 'Studio collective'), ('process/index.html', 'Process'),
         ('docs/studio/index.html', 'Studio guides'),
@@ -35,7 +35,7 @@ GROUPS = (
     )),
 )
 MENU_TILES = (
-    ('design/index.html','Design library','library/os-portfolio-and-agencies-8b-architecture.webp'),
+    ('design/index.html','Design marketplace','library/os-portfolio-and-agencies-8b-architecture.webp'),
     ('motion/scarf/index.html','Scarf in motion','frame-cut/scarf.jpg'),
     ('docs/studio/index.html','Studio guides','library/os-dashboards-and-saas-refine.webp'),
 )
@@ -54,7 +54,9 @@ def menu_trigger(page, relative, title='Menu', extra=''):
 
 def header(page, relative, *, primary=PRIMARY):
     wordmark = relative(page,'assets/brand/wordmark-dark.webp')
-    main = ''.join(link(page,path,title,relative, ' class="studio-header-docs"' if title == 'Docs' else '') for path,title in primary)
+    nav_classes = {'docs/index.html': 'studio-header-docs', 'design/index.html': 'studio-header-market'}
+    main = ''.join(link(page,path,title,relative,
+        f' class="{nav_classes[path]}"' if path in nav_classes else '') for path,title in primary)
     create = link(page,'create/index.html','Start a project',relative,' class="studio-header-project"')
     return f'''<header class="studio-header" data-cursor-tone="paper"><div class="studio-header-inner">
 <a class="studio-header-logo" href="{relative(page,'index.html')}" aria-label="VELORYZ Studio home"><img src="{wordmark}" alt="VELORYZ" width="132" height="40"></a>
@@ -104,7 +106,7 @@ def policy_highlights(page, relative):
 
 
 def menu_assets(page, relative):
-    return f'<script src="{relative(page,"motion-settings.js?v=trust-v2")}"></script><link rel="stylesheet" href="{relative(page,"trust-pages.css?v=studio-signal")}"><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=trust-v2")}">'
+    return f'<script src="{relative(page,"motion-settings.js?v=trust-v2")}"></script><link rel="stylesheet" href="{relative(page,"trust-pages.css?v=studio-signal")}"><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=market-refresh")}">'
 
 
 def menu_script(page, relative):

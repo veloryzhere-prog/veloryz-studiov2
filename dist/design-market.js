@@ -1,20 +1,68 @@
 (() => {
-  'use strict';
-
-  const catalogue = window.VELORYZ_CATALOG;
-  const items = catalogue.items.filter(item => item.enabled);
-  const byId = new Map(items.map(item => [item.id, item]));
-  const core = new Set(catalogue.marketCore);
-  const localImages = new Set(catalogue.localPreviews);
-  const featuredIds = new Set(catalogue.featured);
-  const params = new URLSearchParams(location.search);
+  const data = window.VELORYZ_CATALOG;
   const root = new URL(document.body.dataset.root, location.href);
   const app = document.getElementById('market-app');
+  const items = data.items.filter(item => item.enabled);
+  const byId = new Map(items.map(item => [item.id, item]));
+  const core = new Set(data.marketCore);
+  const localImages = new Set(data.localPreviews);
+  const featured = new Set(data.featured);
+  const categories = [...new Set(items.map(item => item.category))].sort();
+  const params = new URLSearchParams(location.search);
   const currency = new Intl.NumberFormat('en-IN', {
     style: 'currency', currency: 'INR', maximumFractionDigits: 0,
   });
-  const categoryNames = [...new Set(items.map(item => item.category))].sort();
-  const comparisonLimit = 3;
+  const compareLimit = 3;
+  const compare = readSelection('veloryz-market-compare', compareLimit);
+  const saved = readSelection('veloryz-market-saved');
+  const savedToggle = document.getElementById('saved-toggle');
+  const announcement = document.getElementById('market-announcement');
+  try {
+    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
+  } catch {}
+
+  const url = path => new URL(path, root).href;
+  const catalogueUrl = 'design/index.html';
+  const detail = id => url('design/' + encodeURIComponent(id) + '/index.html');
+  const preview = id => url('design/preview/index.html?design=' + encodeURIComponent(id) + '&veloryz-studios');
+  const brief = id => url('create/index.html?reference=' + encodeURIComponent(id));
+  const hasSource = item => Boolean(item.v2Archive || item.localSource || item.originalHtmlPath || (!item.retiredDemo && safeExternal(item.liveDemo)));
+  const hasChildren = item => Boolean(item.originalChildren?.some(id => byId.has(id)));
+  const sourceLabel = item => {
+    if (item.v2Archive) return 'Archived original';
+    if (hasSource(item)) return 'Preview unverified';
+    if (hasChildren(item)) return 'Collection';
+    return item.retiredDemo || item.referenceScreenshot ? 'Screenshot only' : 'Source reference';
+  };
+  const sourceAction = (item, compact = false) => {
+    if (hasSource(item)) return compact ? 'Preview' : 'Open preview';
+    if (hasChildren(item)) return compact ? 'Examples' : 'Browse examples';
+    if (item.referenceScreenshot) return compact ? 'Image' : 'View screenshot';
+    return compact ? 'Source' : 'Inspect source';
+  };
+  const price = item => currency.format(item.price);
+
+  function safeExternal(value) {
+    try {
+      const target = new URL(value);
+      return target.protocol === 'https:' && !target.username && !target.password ? target.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function readSelection(key, limit = Infinity) {
+    try {
+      const ids = JSON.parse(localStorage.getItem(key) || '[]');
+      return new Set(ids.filter(id => byId.has(id)).slice(0, limit));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function storeSelection(key, ids) {
+    try { localStorage.setItem(key, JSON.stringify([...ids])); } catch {}
+  }
 
   function element(tag, className, ...children) {
     const node = document.createElement(tag);
@@ -23,431 +71,431 @@
     return node;
   }
 
-  function link(href, label, className) {
+  function link(href, label, className = '') {
     const node = element('a', className, label);
     node.href = href;
     return node;
   }
 
-  function button(label, className, action) {
+  function button(label, className, handler) {
     const node = element('button', className, label);
     node.type = 'button';
-    node.addEventListener('click', action);
+    node.addEventListener('click', handler);
     return node;
   }
 
-  const url = path => new URL(path, root).href;
-  const detailUrl = id => url('design/' + encodeURIComponent(id) + '/index.html');
-  const previewUrl = id => url('design/preview/index.html?design=' + encodeURIComponent(id) + '&veloryz-studios');
-  const briefUrl = id => url('create/index.html?reference=' + encodeURIComponent(id));
-  const price = item => currency.format(item.price);
+  function assignOptions(select, options) {
+    for (const [value, label] of options) select.add(new Option(label, value));
+    return select;
+  }
 
-  function https(value) {
-    try {
-      const source = new URL(value);
-      return source.protocol === 'https:' && !source.username && !source.password ? source.href : '';
-    } catch {
-      return '';
+  function selectField(label, control, className = '') {
+    return element('label', className, element('span', '', label), control);
+  }
+
+  function artwork(item, { eager = false, showLabel = true } = {}) {
+    const panel = element('div', 'art');
+    const local = localImages.has(item.id);
+    const remoteImage = safeExternal(item.referenceScreenshot) || safeExternal(item.previewImage);
+    const localImage = local ? url('assets/library/' + item.id + '.webp') : '';
+    const image = safeExternal(item.referenceScreenshot) || localImage || remoteImage;
+    const isScreenshot = local || Boolean(safeExternal(item.referenceScreenshot)) || item.previewImageKind === 'upstream-screenshot';
+    const kind = isScreenshot ? 'screenshot' : 'cover';
+    const fallback = () => {
+      panel.dataset.kind = 'missing';
+      panel.replaceChildren(element('span', 'art-empty-label', 'No source image'));
+    };
+    if (!image) {
+      fallback();
+      return panel;
     }
+    panel.dataset.kind = kind;
+    const img = element('img', '');
+    img.alt = showLabel ? item.name + (isScreenshot ? ' source image' : ' publisher artwork') : '';
+    img.loading = eager ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      const backup = [localImage, remoteImage].find(src => src && src !== img.src);
+      if (backup) {
+        img.addEventListener('error', fallback, { once: true });
+        img.src = backup;
+      } else {
+        fallback();
+      }
+    }, { once: true });
+    img.src = image;
+    panel.append(img);
+    if (showLabel) panel.append(element('span', 'image-note', isScreenshot ? 'Source image' : 'Publisher cover'));
+    return panel;
   }
-
-  function screenshot(item) {
-    return https(item.referenceScreenshot) || (item.previewImageKind === 'upstream-screenshot' ? https(item.previewImage) : '');
-  }
-
-  function previewKind(item) {
-    if (item.v2Archive || item.localSource || item.originalHtmlPath) return 'archive';
-    if (!item.retiredDemo && https(item.liveDemo)) return 'publisher';
-    if (item.originalChildren?.length) return 'collection';
-    return screenshot(item) ? 'screenshot' : 'unavailable';
-  }
-
-  const kinds = {
-    archive: ['Archived preview', 'Preview design'],
-    publisher: ['Publisher demo · unverified', 'Open publisher preview'],
-    collection: ['Design collection', 'Browse collection'],
-    screenshot: ['Screenshot only', 'View screenshot'],
-    unavailable: ['Preview unavailable', 'Inspect source'],
-  };
-
-  const kindLabel = item => kinds[previewKind(item)][0];
-  const previewLabel = item => kinds[previewKind(item)][1];
 
   function badge(item) {
-    const node = element('span', 'state', kindLabel(item));
-    node.dataset.kind = previewKind(item);
+    const node = element('span', 'state', sourceLabel(item));
+    node.dataset.source = item.v2Archive ? 'archive' : hasSource(item) ? 'demo' : hasChildren(item) ? 'collection' : 'reference';
     return node;
   }
 
-  function readIds(key, limit = Infinity) {
-    try {
-      const stored = JSON.parse(localStorage.getItem(key) || '[]');
-      return new Set((Array.isArray(stored) ? stored : []).filter(id => byId.has(id)).slice(0, limit));
-    } catch {
-      return new Set();
-    }
-  }
+  const cost = item => element('div', 'price', price(item), element('small', '', 'starting quote'));
 
-  function writeIds(key, ids) {
-    try { localStorage.setItem(key, JSON.stringify([...ids])); } catch { /* In-memory controls still work. */ }
-  }
-
-  const savedKey = 'veloryz-market-saved';
-  const compareKey = 'veloryz-market-compare';
-  const saved = readIds(savedKey);
-  const compared = readIds(compareKey, comparisonLimit);
-  const savedToggle = document.getElementById('saved-toggle');
-  const savedCount = document.getElementById('saved-count');
-  let onlySaved = params.get('saved') === '1';
-  let renderResults = () => {};
-
-  function syncSaved() {
-    savedCount.textContent = saved.size;
-    savedToggle.setAttribute('aria-pressed', String(onlySaved));
-    document.querySelectorAll('[data-save-id]').forEach(control => {
-      const active = saved.has(control.dataset.saveId);
-      control.textContent = active ? '♥' : '♡';
-      control.setAttribute('aria-pressed', String(active));
+  function updateSaved() {
+    document.getElementById('saved-count').textContent = saved.size;
+    document.querySelectorAll('[data-save]').forEach(control => {
+      const selected = saved.has(control.dataset.save);
+      control.textContent = control.classList.contains('detail-save') ? (selected ? 'Saved' : 'Save design') : (selected ? '♥' : '♡');
+      control.setAttribute('aria-pressed', String(selected));
     });
   }
 
-  function favorite(item) {
-    const control = button(saved.has(item.id) ? '♥' : '♡', 'save', () => {
+  let renderSaved = () => {};
+  function saveButton(item, expanded = false) {
+    const control = button('', expanded ? 'secondary detail-save' : 'save', () => {
       if (saved.has(item.id)) saved.delete(item.id);
       else saved.add(item.id);
-      writeIds(savedKey, saved);
-      if (onlySaved) {
-        renderResults();
-        if (!control.isConnected) savedToggle.focus();
+      storeSelection('veloryz-market-saved', saved);
+      updateSaved();
+      if (renderSaved()) {
+        const nextSave = app.querySelector('.save') || savedToggle;
+        nextSave.focus({ preventScroll: true });
       }
-      syncSaved();
+      announcement.textContent = saved.has(item.id) ? item.name + ' saved.' : item.name + ' removed from saved designs.';
     });
-    control.dataset.saveId = item.id;
+    control.dataset.save = item.id;
     control.setAttribute('aria-label', 'Save ' + item.name);
-    control.setAttribute('aria-pressed', String(saved.has(item.id)));
     return control;
   }
 
-  function artwork(item, eager = false) {
-    const media = element('div', 'art');
-    const sourceImage = screenshot(item);
-    const cover = https(item.previewImage);
-    const local = localImages.has(item.id) ? url('assets/library/' + item.id + '.webp') : '';
-    const choices = [
-      [sourceImage, 'Source screenshot'],
-      [local, 'Catalogue image'],
-      [cover, 'Publisher cover'],
-    ].filter(([src], index, all) => src && all.findIndex(([value]) => value === src) === index);
-
-    function load(index) {
-      const choice = choices[index];
-      if (!choice) {
-        media.replaceChildren(element('span', 'art-empty', 'Design image unavailable'));
-        return;
-      }
-      const [src, label] = choice;
-      const img = element('img');
-      img.alt = item.name + ' — ' + label.toLowerCase();
-      img.loading = eager ? 'eager' : 'lazy';
-      img.decoding = 'async';
-      img.referrerPolicy = 'no-referrer';
-      img.addEventListener('error', () => load(index + 1), {once: true});
-      media.replaceChildren(img, element('span', 'media-tag', label));
-      img.src = src;
-    }
-
-    load(0);
-    return media;
-  }
-
-  function priceLabel(item) {
-    return element('p', 'price', element('small', '', 'From '), price(item));
-  }
-
-  const compareDialog = element('dialog', 'compare-dialog');
-  compareDialog.setAttribute('aria-labelledby', 'comparison-title');
-  const comparisonTitle = element('h2', '', 'Compare designs');
-  comparisonTitle.id = 'comparison-title';
-  const comparisonBody = element('div', 'comparison-body');
-  const comparisonBar = element('aside', 'compare-bar');
-  comparisonBar.setAttribute('aria-label', 'Design comparison');
-  const compareCount = element('span', 'compare-count');
+  const compareItems = element('div', 'compare-items');
   const compareOpen = button('Compare designs', 'primary', () => compareDialog.showModal());
-  const comparisonFeedback = element('span', 'compare-feedback');
-  comparisonFeedback.setAttribute('role', 'status');
-  const clearComparison = button('Clear', 'text-link', () => {
-    compared.clear();
-    comparisonFeedback.textContent = '';
-    syncComparison();
-    if (compareDialog.open) compareDialog.close();
-    document.querySelector('[data-compare-id]')?.focus();
-  });
-  const closeComparison = button('Close', 'secondary', () => compareDialog.close());
-  comparisonBar.append(compareCount, comparisonFeedback, clearComparison, compareOpen);
-  compareDialog.append(element('div', 'comparison-top', comparisonTitle, closeComparison), comparisonBody);
-  document.body.append(comparisonBar, compareDialog);
-  compareDialog.addEventListener('close', () => {
-    if (!comparisonBar.hidden) compareOpen.focus();
-  });
+  const compareTray = element('aside', 'compare-tray', compareItems, compareOpen);
+  compareTray.setAttribute('aria-label', 'Design comparison');
+  const compareTitle = element('h2', '', 'Compare designs');
+  compareTitle.id = 'compare-title';
+  const compareTable = element('div', 'compare-content');
+  compareTable.tabIndex = 0;
+  compareTable.setAttribute('role', 'region');
+  compareTable.setAttribute('aria-label', 'Side-by-side comparison');
+  const compareDialog = element('dialog', 'compare-dialog',
+    element('header', '', compareTitle, button('Close', 'secondary', () => compareDialog.close())),
+    compareTable);
+  compareDialog.setAttribute('aria-labelledby', compareTitle.id);
+  document.body.append(compareTray, compareDialog);
 
-  function syncComparison() {
-    const list = [...compared].map(id => byId.get(id));
-    comparisonBar.hidden = !list.length;
-    document.body.classList.toggle('has-comparison', Boolean(list.length));
-    compareCount.textContent = list.length + ' of ' + comparisonLimit + ' selected';
-    compareOpen.disabled = list.length < 2;
-    document.querySelectorAll('[data-compare-id]').forEach(control => {
-      const active = compared.has(control.dataset.compareId);
-      control.setAttribute('aria-pressed', String(active));
-      control.textContent = active ? 'Added to compare' : 'Compare';
+  function updateCompare() {
+    const selected = [...compare].map(id => byId.get(id));
+    compareTray.hidden = !selected.length;
+    document.body.classList.toggle('has-compare', selected.length > 0);
+    compareOpen.textContent = 'Compare (' + selected.length + ')';
+    compareOpen.disabled = selected.length < 2;
+    compareItems.replaceChildren(element('span', 'compare-label', selected.length < 2 ? 'Select one more design' : 'Your comparison'),
+      ...selected.map(item => {
+        const remove = button('×', 'compare-remove', () => toggleCompare(item));
+        remove.setAttribute('aria-label', 'Remove ' + item.name + ' from comparison');
+        return element('span', 'compare-chip', element('span', '', item.name), remove);
+      }));
+    document.querySelectorAll('[data-compare]').forEach(control => {
+      control.setAttribute('aria-pressed', String(compare.has(control.dataset.compare)));
     });
-    writeIds(compareKey, compared);
-
-    const columns = element('tr', '', element('th', '', 'Design'));
-    for (const item of list) {
-      const header = element('th', '', link(detailUrl(item.id), item.name));
-      header.scope = 'col';
-      columns.append(header);
-    }
+    if (selected.length < 2) return;
     const rows = [
-      ['Starting estimate', price],
-      ['Scope', item => item.studioDeliverable || 'Design adaptation and setup, with scope agreed in writing.'],
-      ['Recorded license', item => item.license || 'Review publisher terms'],
-      ['Preview', kindLabel],
+      ['Category', item => item.category],
+      ['Starting quote', price],
+      ['Preview', sourceLabel],
       ['Motion', item => item.motion || 'To be scoped'],
+      ['Recorded license', item => item.license || 'See source'],
     ];
-    const body = element('tbody');
-    for (const [label, value] of rows) {
-      const name = element('th', '', label);
-      name.scope = 'row';
-      body.append(element('tr', '', name, ...list.map(item => element('td', '', value(item)))));
-    }
-    const table = element('table', '', element('thead', '', columns), body);
-    comparisonBody.replaceChildren(table);
+    const heading = item => {
+      const cell = element('th', '', link(detail(item.id), artwork(item, { showLabel: false })),
+        link(detail(item.id), item.name));
+      cell.scope = 'col';
+      return cell;
+    };
+    const table = element('table', '',
+      element('thead', '', element('tr', '', element('th', '', 'Design'), ...selected.map(heading))),
+      element('tbody', '', ...rows.map(([label, value]) => {
+        const rowTitle = element('th', '', label);
+        rowTitle.scope = 'row';
+        return element('tr', '', rowTitle, ...selected.map(item => element('td', '', value(item))));
+      }), element('tr', '', element('td', ''), ...selected.map(item =>
+        element('td', '', link(preview(item.id), sourceAction(item), 'secondary'))))));
+    compareTable.replaceChildren(table);
   }
 
-  function comparisonButton(item) {
-    const control = button('Compare', 'compare-toggle', () => {
-      if (compared.has(item.id)) compared.delete(item.id);
-      else if (compared.size >= comparisonLimit) {
-        comparisonFeedback.textContent = 'Remove a design before adding another.';
-        return;
-      } else compared.add(item.id);
-      comparisonFeedback.textContent = '';
-      syncComparison();
-    });
-    control.dataset.compareId = item.id;
+  function toggleCompare(item) {
+    if (compare.has(item.id)) compare.delete(item.id);
+    else if (compare.size < compareLimit) compare.add(item.id);
+    else {
+      announcement.textContent = 'You can compare up to three designs. Remove one from your comparison first.';
+      compareItems.querySelector('.compare-label').textContent = 'Remove a design to add another';
+      return;
+    }
+    storeSelection('veloryz-market-compare', compare);
+    const focusedRemove = document.activeElement?.classList.contains('compare-remove');
+    updateCompare();
+    if (focusedRemove) (compareItems.querySelector('.compare-remove') || app.querySelector('[data-compare]'))?.focus();
+  }
+
+  function compareButton(item) {
+    const control = button('Compare', 'secondary compare-button', () => toggleCompare(item));
     control.setAttribute('aria-label', 'Compare ' + item.name);
+    control.dataset.compare = item.id;
     return control;
   }
 
   function card(item) {
-    const artLink = link(detailUrl(item.id), '', 'product-image');
-    artLink.setAttribute('aria-label', 'View ' + item.name);
-    artLink.replaceChildren(artwork(item));
-    const copy = element('div', 'product-copy',
-      element('div', 'card-meta', element('span', 'meta', item.category), badge(item)),
-      element('h3', '', link(detailUrl(item.id), item.name)),
-      element('p', 'byline', 'By ' + (item.author || 'the publisher')),
-      element('p', 'product-description', item.description),
-      element('div', 'card-bottom', priceLabel(item), comparisonButton(item)),
-      link(previewUrl(item.id), previewLabel(item), 'secondary card-preview'),
-    );
-    return element('article', 'product', artLink, favorite(item), copy);
+    const cover = link(detail(item.id), artwork(item, { showLabel: true }), 'product-cover');
+    cover.setAttribute('aria-label', 'View ' + item.name);
+    const action = link(preview(item.id), sourceAction(item, true), 'primary');
+    action.setAttribute('aria-label', sourceAction(item) + ': ' + item.name);
+    return element('article', 'product', cover, saveButton(item),
+      element('div', 'product-copy', element('span', 'meta', item.category),
+        element('h3', '', link(detail(item.id), item.name)),
+        element('p', 'product-description', item.description),
+        element('div', 'product-price', cost(item), badge(item)),
+        element('div', 'card-actions', action, compareButton(item))));
   }
 
-  const grid = records => element('div', 'grid', ...records.map(card));
-  const label = (text, control) => element('label', '', text, control);
-  const select = options => {
-    const node = element('select');
-    options.forEach(([value, text]) => node.add(new Option(text, value)));
-    return node;
-  };
+  const grid = list => element('div', 'grid', ...list.map(card));
 
-  function marketplaceHeading() {
-    const featured = byId.get('os-template-libraries-start-bootstrap-agency');
-    const intro = element('div', '', element('h1', '', 'Design Market'),
-      element('p', '', 'Explore original design references and find a starting point for your project.'));
-    const section = element('section', 'market-heading', intro);
-    if (featured) {
-      const image = artwork(featured, true);
-      section.append(element('aside', 'featured-spot', image,
-        element('div', '', element('span', 'meta', 'Featured archive'),
-          element('strong', '', featured.name),
-          link(previewUrl(featured.id), 'Preview design', 'text-link'))));
-    }
-    return section;
+  function feature(item) {
+    return link(detail(item.id), element('div', 'feature-content',
+      artwork(item, { eager: true, showLabel: false }),
+      element('span', 'feature-caption', element('strong', '', item.name), element('span', '', item.category))),
+    'feature-card');
   }
 
-  const form = document.getElementById('header-search');
-  form.elements.q.value = params.get('q') || '';
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    location.href = url('design/index.html?q=' + encodeURIComponent(form.elements.q.value.trim()));
-  });
-
-  savedToggle.addEventListener('click', () => {
-    if (document.body.dataset.market !== 'catalog') {
-      location.href = url('design/index.html?saved=1');
-      return;
-    }
-    onlySaved = !onlySaved;
-    renderResults();
-    syncSaved();
-  });
-
-  function renderCatalogue() {
-    const categories = element('div', 'category-band');
-    const categoryControls = new Map();
-    const collection = select([['core', 'Core collection · ' + core.size], ['all', 'Expanded catalogue · ' + items.length]]);
-    const filter = select([['', 'Any preview type'], ...Object.entries(kinds).map(([kind, [name]]) => [kind, name])]);
-    const motionOptions = [...new Set(items.map(item => item.motion).filter(Boolean))].sort();
-    const motion = select([['', 'Any motion level'], ...motionOptions.map(value => [value, value])]);
-    const sort = select([['featured', 'Recommended'], ['low', 'Price: low to high'], ['high', 'Price: high to low'], ['az', 'Name: A–Z']]);
-    sort.setAttribute('aria-label', 'Sort designs');
-    const max = element('input');
-    max.type = 'range';
-    max.min = '6000';
-    max.max = '29900';
-    max.step = '100';
-    max.value = max.max;
-    const budget = element('output', 'filter-budget');
-    const resultsHeading = element('h2');
-    resultsHeading.setAttribute('aria-live', 'polite');
-    const list = element('div');
-    let category = '';
-    let limit = 24;
-    const query = form.elements.q.value.trim().toLocaleLowerCase();
-    if (query) collection.value = 'all';
-
-    const rerender = () => { limit = 24; renderResults(); };
-    for (const value of ['', ...categoryNames]) {
-      const chip = button(value || 'All designs', 'category-chip', () => { category = value; rerender(); });
-      categoryControls.set(value, chip);
-      categories.append(chip);
-    }
-    categories.setAttribute('role', 'group');
-    categories.setAttribute('aria-label', 'Design categories');
-
-    const clearFilters = button('Clear filters', 'text-link', () => {
-      if (query) { location.href = url('design/index.html'); return; }
-      category = '';
-      collection.value = 'core';
-      sort.value = 'featured';
-      filter.value = '';
-      motion.value = '';
-      max.value = max.max;
-      onlySaved = false;
-      syncSaved();
-      rerender();
+  function catalogue() {
+    const quickCategories = [
+      ['Ecommerce & B2B', 'Storefronts'],
+      ['SaaS & Dashboards', 'Dashboards'],
+      ['Portfolio & Agency', 'Portfolios'],
+      ['Editorial & Publishing', 'Editorial'],
+      ['Motion & Components', 'UI components'],
+    ];
+    const heroIds = ['os-portfolio-and-agencies-8b-architecture', 'os-dashboards-and-saas-tabler',
+      'os-grocery-and-delivery-nextorders-food'];
+    const selected = heroIds.map(id => byId.get(id)).filter(item => item && localImages.has(item.id));
+    const featureRail = element('div', 'feature-wall', ...selected.map(feature));
+    const form = element('form', 'search-form');
+    form.id = 'header-search';
+    form.setAttribute('role', 'search');
+    const search = element('input', '');
+    search.type = 'search';
+    search.name = 'q';
+    search.placeholder = 'Search designs';
+    search.setAttribute('aria-label', 'Search design marketplace');
+    search.value = params.get('q') || '';
+    const searchButton = element('button', '', 'Search');
+    searchButton.type = 'submit';
+    form.append(search, searchButton);
+    const copy = element('div', 'market-heading-copy', element('h1', '', 'Design marketplace'),
+      element('p', 'market-description', items.length + ' website and UI design references.'));
+    const heading = element('section', 'market-heading', copy, form);
+    const featuredTitle = element('h2', '', 'Featured designs');
+    featuredTitle.id = 'market-featured-title';
+    const featuredStrip = element('section', 'market-featured', featuredTitle, featureRail);
+    featuredStrip.setAttribute('aria-labelledby', featuredTitle.id);
+    const category = assignOptions(element('select', ''), [['', 'All categories'], ...categories.map(name => [name, name])]);
+    category.value = categories.includes(params.get('category')) ? params.get('category') : '';
+    const budget = assignOptions(element('select', ''), [[29900, 'Any budget'], [10000, 'Up to ₹10,000'],
+      [15000, 'Up to ₹15,000'], [20000, 'Up to ₹20,000'], [25000, 'Up to ₹25,000']]);
+    if ([10000, 15000, 20000, 25000].includes(Number(params.get('budget')))) budget.value = params.get('budget');
+    const collection = assignOptions(element('select', ''), [['core', 'Core collection (' + core.size + ')'],
+      ['all', 'Full catalogue (' + items.length + ')']]);
+    collection.value = params.get('collection') === 'all' ? 'all' : 'core';
+    const source = assignOptions(element('select', ''), [['', 'All design sources'], ['demo', 'With original demo'],
+      ['collection', 'Collections'], ['image', 'With source image']]);
+    source.value = ['demo', 'collection', 'image'].includes(params.get('source')) ? params.get('source') : '';
+    const sort = assignOptions(element('select', ''), [['featured', 'Recommended'], ['low', 'Price, low to high'],
+      ['high', 'Price, high to low'], ['az', 'Name, A–Z']]);
+    sort.value = ['low', 'high', 'az'].includes(params.get('sort')) ? params.get('sort') : 'featured';
+    const resultsHeading = element('h2', '');
+    resultsHeading.tabIndex = -1;
+    const resultContent = element('div', '');
+    const more = button('Show more designs', 'secondary more', () => {
+      const firstNew = limit;
+      limit += 24;
+      render();
+      resultContent.querySelectorAll('.product-cover')[firstNew]?.focus({ preventScroll: true });
     });
-    const filters = element('details', 'filters',
-      element('summary', '', 'Filters'),
-      element('div', 'filter-panel', label('Collection', collection), label('Preview type', filter),
-        label('Motion level', motion), element('label', '', element('span', '', 'Maximum estimate ', budget), max), clearFilters));
-    const compact = matchMedia('(max-width: 740px)');
-    filters.open = !compact.matches;
-    compact.addEventListener('change', event => { filters.open = !event.matches; });
-    const more = button('Show more designs', 'more secondary', () => { limit += 24; renderResults(); });
+    const filterToggle = element('summary', '', 'Filters', element('span', 'filter-count'));
+    const filters = element('details', 'filters', filterToggle,
+      element('div', 'filter-fields', selectField('Category', category), selectField('Collection', collection),
+        selectField('Starting budget', budget), selectField('Preview type', source),
+        button('Done', 'secondary filter-done', () => {
+          filters.open = false;
+          filterToggle.focus();
+        })));
+    document.addEventListener('click', event => {
+      if (filters.open && !filters.contains(event.target)) filters.open = false;
+    });
+    filters.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !filters.open) return;
+      filters.open = false;
+      filterToggle.focus();
+    });
+    const categoryStrip = element('nav', 'category-strip');
+    categoryStrip.setAttribute('aria-label', 'Popular design categories');
+    const quickButtons = [['', 'All designs'], ...quickCategories].map(([value, label]) => {
+      const control = button(label, 'category-chip', () => {
+        category.value = value;
+        onlySaved = false;
+        resetPage();
+      });
+      control.dataset.category = value;
+      return control;
+    });
+    categoryStrip.append(...quickButtons);
+    const clear = button('Clear filters', 'text-link clear', reset);
+    const results = element('section', 'shopping', categoryStrip,
+      element('div', 'results-bar', resultsHeading,
+        element('div', 'results-controls', filters, selectField('Sort by', sort, 'sort-control'), clear)),
+      resultContent, more);
+    results.id = 'browse-designs';
+    app.replaceChildren(heading, featuredStrip, results);
 
-    app.replaceChildren(marketplaceHeading(), categories, element('section', 'shopping',
-      element('div', 'results-bar', resultsHeading, sort),
-      element('div', 'results-layout', filters, element('div', 'results', list, more)),
-    ));
+    let limit = 24;
+    let onlySaved = params.get('saved') === '1';
 
-    renderResults = () => {
-      budget.value = currency.format(Number(max.value));
-      for (const [value, control] of categoryControls) control.setAttribute('aria-pressed', String(category === value));
-      const visible = items.filter(item =>
-        (collection.value === 'all' || core.has(item.id) || onlySaved) &&
-        (!onlySaved || saved.has(item.id)) && (!category || item.category === category) &&
-        (!filter.value || previewKind(item) === filter.value) && (!motion.value || item.motion === motion.value) &&
-        item.price <= Number(max.value) &&
-        [item.name, item.category, item.author, item.description].join(' ').toLocaleLowerCase().includes(query));
-      visible.sort((a, b) => {
+    function reset() {
+      category.value = source.value = search.value = '';
+      collection.value = 'core';
+      budget.value = '29900';
+      sort.value = 'featured';
+      onlySaved = false;
+      resetPage();
+    }
+
+    function resetPage() {
+      limit = 24;
+      render();
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const searchFull = collection.value === 'all' || onlySaved;
+      const pool = items.filter(item => (searchFull || core.has(item.id))
+        && (!onlySaved || saved.has(item.id))
+        && (!category.value || item.category === category.value)
+        && item.price <= Number(budget.value)
+        && (source.value !== 'demo' || hasSource(item))
+        && (source.value !== 'collection' || hasChildren(item))
+        && (source.value !== 'image' || localImages.has(item.id) || item.referenceScreenshot || item.previewImageKind === 'upstream-screenshot')
+        && [item.name, item.category, item.author, item.description].join(' ').toLowerCase().includes(query));
+      pool.sort((a, b) => {
         if (sort.value === 'low') return a.price - b.price;
         if (sort.value === 'high') return b.price - a.price;
         if (sort.value === 'az') return a.name.localeCompare(b.name);
-        return Number(featuredIds.has(b.id)) - Number(featuredIds.has(a.id));
+        return Number(featured.has(b.id)) - Number(featured.has(a.id)) ||
+          Number(localImages.has(b.id)) - Number(localImages.has(a.id));
       });
-      resultsHeading.textContent = (onlySaved ? 'Saved · ' : '') + visible.length + ' designs';
-      list.replaceChildren(visible.length ? grid(visible.slice(0, limit)) :
-        element('p', 'empty-results', 'No designs match. Try changing your filters.'));
-      more.hidden = visible.length <= limit;
-      syncSaved();
-      syncComparison();
-    };
-
-    for (const control of [collection, filter, motion, sort, max]) {
-      control.addEventListener(control === max ? 'input' : 'change', rerender);
+      const count = pool.length + (pool.length === 1 ? ' design' : ' designs');
+      resultsHeading.textContent = (onlySaved ? 'Saved · ' : '') + count;
+      announcement.textContent = resultsHeading.textContent;
+      resultContent.replaceChildren(pool.length ? grid(pool.slice(0, limit)) : element('div', 'empty',
+        element('h3', '', onlySaved && !saved.size ? 'Your shortlist is empty' : 'No matching designs'),
+        element('p', '', onlySaved && !saved.size ? 'Save a design to find it here later.' : 'Try another search or clear your filters.'),
+        button('Browse all designs', 'secondary', reset)));
+      more.hidden = pool.length <= limit;
+      const activeCount = Number(Boolean(category.value)) + Number(collection.value === 'all') +
+        Number(budget.value !== '29900') + Number(Boolean(source.value));
+      filters.querySelector('.filter-count').textContent = activeCount ? ' (' + activeCount + ')' : '';
+      clear.hidden = !activeCount && !onlySaved && !query && sort.value === 'featured';
+      savedToggle.setAttribute('aria-pressed', String(onlySaved));
+      quickButtons.forEach(control => control.setAttribute('aria-pressed', String(!onlySaved && control.dataset.category === category.value)));
+      const nextUrl = new URL(location.href);
+      for (const [key, value] of Object.entries({
+        q: search.value.trim(), category: category.value, collection: collection.value === 'all' ? 'all' : '',
+        budget: budget.value !== '29900' ? budget.value : '', source: source.value,
+        sort: sort.value !== 'featured' ? sort.value : '', saved: onlySaved ? '1' : '',
+      })) {
+        if (value) nextUrl.searchParams.set(key, value);
+        else nextUrl.searchParams.delete(key);
+      }
+      if (nextUrl.href !== location.href) history.replaceState(null, '', nextUrl);
+      updateSaved();
+      updateCompare();
     }
-    renderResults();
+
+    for (const control of [category, budget, collection, source, sort]) control.addEventListener('change', resetPage);
+    search.addEventListener('input', resetPage);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      resetPage();
+      results.scrollIntoView();
+      resultsHeading.focus({ preventScroll: true });
+    });
+    savedToggle.addEventListener('click', () => {
+      if (onlySaved) reset();
+      else {
+        category.value = source.value = search.value = '';
+        budget.value = '29900';
+        onlySaved = true;
+        resetPage();
+      }
+      results.scrollIntoView();
+    });
+    renderSaved = () => {
+      if (onlySaved) resetPage();
+      return onlySaved;
+    };
+    render();
   }
 
-  function renderProduct() {
+  function product() {
     const item = byId.get(document.body.dataset.design);
     if (!item) {
-      app.replaceChildren(element('h1', '', 'Design unavailable'), link(url('design/index.html'), 'Back to Design Market', 'primary'));
+      app.replaceChildren(element('h1', '', 'Design not found'), link(url(catalogueUrl), 'Browse designs', 'primary'));
       return;
     }
-    document.title = item.name + ' · VELORYZ Design Market';
-    const source = https(item.originalLicenseUrl) || https(item.source);
+    savedToggle.removeAttribute('aria-pressed');
+    savedToggle.addEventListener('click', () => location.assign(url(catalogueUrl + '?saved=1#browse-designs')));
+    const categoryHref = url(catalogueUrl + '?category=' + encodeURIComponent(item.category) + '#browse-designs');
+    const breadcrumbs = element('nav', 'breadcrumb', link(url(catalogueUrl), 'Marketplace'),
+      link(categoryHref, item.category), element('span', '', item.name));
+    breadcrumbs.setAttribute('aria-label', 'Breadcrumb');
+    const info = element('section', 'info', element('p', 'eyebrow', item.category),
+      element('h1', '', item.name),
+      element('div', 'detail-byline', element('p', 'detail-author', 'By ' + (item.author || 'upstream creator')), badge(item)),
+      element('p', 'detail-description', item.description));
+    const media = element('section', 'media-panel', artwork(item, { eager: true }),
+      element('div', 'media-actions', link(preview(item.id), sourceAction(item), 'primary'),
+        link(preview(item.id) + '&review=1', 'Review and take notes', 'secondary')));
+    const specs = element('dl', 'specs', ...[
+      ['Category', item.category], ['Motion', item.motion || 'To be scoped'],
+      ['Recorded license', item.license || 'See source'], ['Preview option', sourceLabel(item)],
+    ].map(([term, value]) => element('div', '', element('dt', '', term), element('dd', '', value))));
+    const sourceLinks = element('div', 'source-links');
+    for (const [label, value] of [['Publisher demo', item.liveDemo], ['Original source and license', item.source]]) {
+      const href = safeExternal(value);
+      if (href) sourceLinks.append(link(href, label, 'text-link'));
+    }
+    const scope = element('section', 'details-box', element('h2', '', 'Project scope'),
+      element('p', '', item.studioDeliverable || 'Design adaptation, setup and the customization agreed in your brief.'),
+      element('p', '', 'Confirm responsive layouts, integrations and asset rights during scoping.'),
+      element('h2', '', 'Design and source'), specs);
+    if (item.sourceAvailabilityNote || item.caution) scope.append(element('p', '', item.sourceAvailabilityNote || item.caution));
+    if (item.studioLicense) scope.append(element('p', '', item.studioLicense));
+    scope.append(sourceLinks);
+    const quote = element('aside', 'buybox', element('p', 'eyebrow', 'STUDIO CUSTOMIZATION'),
+      cost(item), element('p', '', 'Estimated starting price. Your quote depends on scope, integrations and asset costs.'),
+      link(brief(item.id), 'Use in my project brief', 'primary'),
+      element('div', 'buy-actions', saveButton(item, true), compareButton(item)),
+      link(url('payments/index.html'), 'Payments and milestones', 'text-link'),
+      link(url('client-workspace/index.html'), 'Client workspace', 'text-link'));
     const children = (item.originalChildren || []).map(id => byId.get(id)).filter(Boolean);
-    const info = element('section', 'info',
-      element('p', 'meta', item.category), element('h1', '', item.name),
-      element('p', 'byline', 'By ' + (item.author || 'the publisher')),
-      element('p', 'intro-description', item.description), badge(item),
-    );
-    const media = element('section', 'media-panel',
-      artwork(item, true),
-      element('div', 'media-actions',
-        link(previewUrl(item.id), previewLabel(item), 'primary'),
-        favorite(item), comparisonButton(item),
-      ),
-      item.sourceAvailabilityNote ? element('p', 'source-note', item.sourceAvailabilityNote) : '',
-    );
-    const quote = element('aside', 'buybox',
-      priceLabel(item), element('p', 'quote-label', 'Starting estimate for studio customization'),
-      link(briefUrl(item.id), 'Request a quote', 'primary'),
-      element('h2', '', 'Starting scope'),
-      element('ul', 'included',
-        element('li', '', 'Review the chosen reference and the relevant source rights.'),
-        element('li', '', item.studioDeliverable || 'Adapt the agreed design and set up the project.'),
-        element('li', '', 'Confirm responsive requirements, deliverables and exclusions in writing.'),
-      ),
-      element('p', 'fine-print', 'Integrations, hosting, paid assets and maintenance are quoted separately when required. Payment follows an agreed scope and studio invoice.'),
-      element('div', 'buy-links',
-        source ? link(source, 'Original source and license', 'text-link') : '',
-        link(url('payments/index.html'), 'Payment and milestones', 'text-link'),
-        link(url('refunds/index.html'), 'Refunds and cancellations', 'text-link'),
-      ),
-    );
-    const specifications = element('dl', 'specs');
-    for (const [name, value] of [
-      ['Recorded license', item.license || 'Review publisher terms'],
-      ['Motion', item.motion || 'To be scoped'],
-      ['Preview', kindLabel(item)],
-    ]) specifications.append(element('div', '', element('dt', '', name), element('dd', '', value)));
-    const details = element('section', 'details-box',
-      element('h2', '', 'Source and usage'), specifications,
-      element('p', '', item.studioLicense || 'Third-party code and assets retain the original publisher’s terms.'),
-      item.caution ? element('p', '', item.caution) : '',
-      link(previewUrl(item.id) + '&review=1', 'Review this design', 'text-link'),
-    );
-    const related = [...children, ...items.filter(candidate =>
-      candidate.id !== item.id && candidate.category === item.category && !children.includes(candidate))].slice(0, 8);
-    const mobileQuote = element('aside', 'mobile-quote', priceLabel(item),
-      link(briefUrl(item.id), 'Request a quote', 'primary'));
-    app.replaceChildren(
-      element('nav', 'breadcrumb', link(url('design/index.html'), 'Design Market'), ' / ' + item.category),
-      element('div', 'detail', info, media, quote, details),
-      related.length ? element('section', 'related', element('h2', '', children.length ? 'Individual designs' : 'Related designs'), grid(related)) : '',
-      mobileQuote,
-    );
-    syncSaved();
-    syncComparison();
+    const recommendations = [...children, ...items.filter(candidate => candidate.id !== item.id
+      && candidate.category === item.category && core.has(candidate.id) && !children.includes(candidate))]
+      .slice(0, children.length ? Math.max(8, Math.min(children.length, 24)) : 6);
+    const layout = element('div', 'detail', info, media, quote, scope);
+    app.replaceChildren(breadcrumbs, layout);
+    if (recommendations.length) app.append(element('section', 'related',
+      element('div', 'related-head', element('h2', '', children.length ? 'Explore the collection' : 'More in this category'),
+        link(categoryHref, 'View category', 'text-link')), grid(recommendations)));
+    updateSaved();
+    updateCompare();
   }
 
-  if (document.body.dataset.market === 'catalog') renderCatalogue();
-  else renderProduct();
+  if (document.body.dataset.market === 'catalog') catalogue();
+  else product();
 })();
