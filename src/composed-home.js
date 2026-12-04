@@ -1,12 +1,11 @@
 import { canRunHeavyMotion } from './motion-budget.js';
 import './scarf-sequence.js';
-import { motionPermitted, expandCover, transitionLayout, magneticLinks, titleScramble, depthPreview, presentContentStack } from './section-techniques.js';
+import { motionPermitted, expandCover, transitionLayout, magneticLinks, titleScramble, depthPreview } from './section-techniques.js';
 import { posterTimeline } from './upstream/crafex/poster-timeline.js';
 import { createReel } from './gallery-reel.js';
 import { circular } from './circular-gallery.js';
 import { TypeTransition } from './upstream/kinetic/typeTransition.js';
 import { Overlay } from './upstream/pixel/overlay.js';
-import { generateSplinePath } from './upstream/asad/generateSplinePath.js';
 import { keepTap } from './touch-gesture.js';
 import { mountCarousel } from './home-carousel.js';
 import { revealEditorialPhotos } from './upstream/vault/image-clip-reveal.js';
@@ -54,22 +53,13 @@ VeloryzMotionClock.subscribeScroll(readProgress);
 window.addEventListener('scroll',()=>{if(!VeloryzScroll?.engine)readProgress();},{passive:true});
 const hero=$('#hero');
 const heroArt=$('[data-hero-art]');
-const mark=$('.hero-mark');
 const heroMedia=$('.hero-media',hero);
 const loadHomeEffects=()=>loadModule('home-effects.js').then(()=>window.VeloryzHomeEffects);
-const loadMark=()=>loadHomeEffects().then(effects=>effects.mark(mark)).catch(()=>{});
-mark.addEventListener('focus',loadMark,{once:true});
-mark.addEventListener('pointerenter',loadMark,{once:true,passive:true});
-mark.addEventListener('pointerdown',loadMark,{once:true,passive:true});
 if(motionPermitted()) {
   posterTimeline(gsap,hero,heroMedia,$('.hero-image',hero));
   magneticLinks($$('.hero-actions .primary,.hero-link'));
   titleScramble($('.home-motion h2'));
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !navigator.connection?.saveData) {
-    heroMedia.addEventListener('pointerenter',()=>{
-      if (motionPermitted()) loadHomeEffects().then(effects=>effects.field(heroMedia,true)).catch(()=>{});
-    },{once:true,passive:true});
-  }
+
 }
 
 const gallery=$('[data-home-gallery]');
@@ -303,7 +293,7 @@ const opened=new Set();
 const pictures=[records[0],records[3],records[1]];
 const roomData={
   corridor:{file:'corridor.js',label:'Enter the room'},
-  drive:{file:'drive.js',label:'Start driving'},
+  scarf:{label:'Open the scarf timeline'},
   field:{label:'Open the field'},
 };
 function room(index,focus=false){
@@ -338,7 +328,7 @@ roomButtons.forEach((button,i)=>{
 roomLaunch.addEventListener('click',async ()=>{
   const key=roomButtons[roomIndex].dataset.homeRoom;
   const pane=$('[data-room-panel="'+key+'"]',workbench);
-  if (key!=='corridor' && !canRunHeavyMotion()) {
+  if (key==='scarf' || (key==='field' && !canRunHeavyMotion())) {
     location.assign(roomButtons[roomIndex].dataset.destination);
     return;
   }
@@ -360,9 +350,6 @@ roomLaunch.addEventListener('click',async ()=>{
 });
 room(0);
 
-const path=$('[data-home-spline]');
-const displayCurve=progress=>path.setAttribute('d',generateSplinePath(440,116,100,progress*4,17,.25));
-displayCurve(0);
 if(motionPermitted()){
   revealEditorialPhotos($$('.studio-note-photo'),gsap,ScrollTrigger);
   gsap.matchMedia().add('(min-width:760px)',()=>{
@@ -373,11 +360,6 @@ if(motionPermitted()){
         scrollTrigger:{trigger:card,start:'top 98%',end:'top 64%',scrub:.42},
       });
     });
-  });
-  ScrollTrigger.create({trigger:$('.process-curve'),start:'top 95%',end:'bottom 20%',onUpdate:self=>displayCurve(self.progress)});
-  near($('.process-grid'),(_entry,watch)=>{
-    watch.disconnect();
-    presentContentStack($$('.process-grid li'));
   });
   near(fileList,(_entry,watch)=>{
     watch.disconnect();
