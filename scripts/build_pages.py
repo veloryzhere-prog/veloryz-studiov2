@@ -34,6 +34,7 @@ def save(path, html):
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
             'atlas.css', 'trust-pages.js'), 'trust-v2')
+        updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'studio-signal'))
         updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
         def versioned(match):
             url = urlsplit(match.group(2))
@@ -385,7 +386,8 @@ def scene_page(r):
             for name,copy,url,asset in entries)+'</section>'
     if mode == 'process':
         art = '<svg class="process-art" role="img" aria-label="A looping outline representing the studio process" viewBox="0 0 640 400"><path data-spline fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
-        sections = f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
+        sections = '<section class="atlas-band process-table">'+''.join(f'<details><summary>{h(name)}</summary><p>{h(copy)}</p></details>' for name,copy in STAGES)+'</section>'
+        sections += f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
     if mode == 'field':
         art = f'<div class="shader-deck" data-cursor-tone="ink">{img(page,asset(COVERS["field"][0]),"Refine source preview")}<canvas data-field aria-label="Pointer-responsive shader"></canvas></div>'
         sections = f'<section class="atlas-band atlas-callout"><h2>Shift the field</h2><label for="field-strength">Intensity</label><input type="range" id="field-strength" min="0" max="100" value="44"></section>'

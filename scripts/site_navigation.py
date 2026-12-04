@@ -2,7 +2,7 @@ from html import escape
 from pathlib import Path
 from studio_desk import WA, EMAIL, SUPPORT
 from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, STUDIO_SUMMARY
-from trust_pages import CONFIG, clean_url
+from trust_pages import social_bar
 
 PRIMARY = (
     ('work/index.html', 'Work'),
@@ -76,28 +76,21 @@ def menu(page, relative):
 
 
 def footer(page, relative):
+    groups = ''.join(f'<section><h2>{escape(title)}</h2>'+''.join(link(page,path,label,relative) for path,label in entries)+'</section>' for title,entries in GROUPS)
     directory = ''.join('<li>'+link(page,path,label,relative)+'</li>' for _,path,_,_,_,label,_ in PUBLIC_ROUTES)
-    groups = (
-        ('Explore', (('work/index.html','Selected work'),('design/index.html','Design library'),('motion-hub/index.html','Motion Hub'),('process/index.html','Project process'))),
-        ('Studio', (('studio/index.html','About the studio'),('trust-centre/index.html','Trust centre'),('client-workspace/index.html','Client workspace'),('support/index.html','Support'),(CONFIG['githubUrl'],'Source on GitHub'))),
-    )
-    columns = ''.join(f'<nav aria-label="{title}"><h3>{title}</h3>'+''.join(link(page,path,label,relative) for path,label in entries if path)+'</nav>' for title,entries in groups)
-    for key,label in (('xUrl','Studio log on X'),('instagramUrl','Studio on Instagram')):
-        if url := clean_url(CONFIG[key]):
-            columns = columns.replace('</nav>',link(page,url,label,relative)+'</nav>',1)
-    contacts = (f'<section><h3>Contact</h3>{link(page,WA,"WhatsApp",relative," target=_blank rel=noopener")}'
-        f'<span class="footer-channel-label">Projects</span>{link(page,EMAIL,CONTACT_EMAIL,relative)}'
-        f'<span class="footer-channel-label">Existing project support</span>{link(page,SUPPORT,SUPPORT_EMAIL,relative)}</section>')
-    policies = ''.join(link(page,path,label,relative) for path,label in (
-        ('privacy/index.html','Privacy'),('terms/index.html','Terms'),('refunds/index.html','Refunds'),
-        ('cookies/index.html','Cookies'),('source-credits/index.html','Source credits')))
-    create = link(page,'create/index.html','Start a project',relative,' class="footer-project"')
-    book = link(page,'book/index.html','Book a discovery call',relative,' class="footer-book"')
-    return f"""<footer class="studio-footer studio-footer-v2" data-cursor-tone="ink"><div class="studio-footer-inner">
-<div class="studio-footer-lead"><div><h2>Let’s build<span>.</span></h2><p>{escape(STUDIO_SUMMARY)}</p></div><div class="footer-next">{create}{book}</div></div>
-<div class="studio-footer-core"><section><a href="{relative(page,'index.html')}" aria-label="VELORYZ Studio home"><img class="studio-footer-brand-mark" src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53" loading="lazy"></a>{link(page,'index.html#main','Back to home',relative)}</section>{columns}{contacts}</div>
-<div class="studio-footer-baseline"><details class="studio-footer-index"><summary>All public pages</summary><ul>{directory}</ul></details><div class="studio-footer-legal"><p>© 2026 VELORYZ Studio</p><nav aria-label="Policies and credits">{policies}</nav></div></div>
-</div></footer>"""
+    contacts = ('<div class="studio-footer-contact"><span>Projects &amp; collaborations</span>'+link(page,EMAIL,CONTACT_EMAIL,relative)+'</div>'
+        +'<div class="studio-footer-contact"><span>Support &amp; existing projects</span>'+link(page,SUPPORT,SUPPORT_EMAIL,relative)+'</div>'
+        +link(page,WA,'WhatsApp',relative,' target="_blank" rel="noopener noreferrer"'))
+    legal = ''.join(link(page,path,label,relative) for path,label in (
+        ('sitemap/index.html','Site map'),('source-credits/index.html','Source credits'),('trust-centre/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('refunds/index.html','Refunds'),('cookies/index.html','Cookies')))
+    return f'''<footer class="studio-footer" data-cursor-tone="ink"><div class="studio-footer-inner">
+<div class="studio-footer-brand"><div class="studio-footer-identity"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><p>{escape(STUDIO_SUMMARY)}</p></div><div class="studio-footer-contact-list">{contacts}</div></div>
+{social_bar(page,relative)}
+<nav class="studio-footer-groups" aria-label="Footer">{groups}</nav>
+<details class="studio-footer-index"><summary>All public pages</summary><ul>{directory}</ul></details>
+<div class="studio-footer-legal"><p>© 2026 VELORYZ Studio</p><nav aria-label="Site information">{legal}</nav></div>
+{policy_highlights(page,relative)}
+</div></footer>'''
 
 
 def policy_highlights(page, relative):
@@ -111,8 +104,8 @@ def policy_highlights(page, relative):
 
 
 def menu_assets(page, relative):
-    return f'<script src="{relative(page,"motion-settings.js?v=trust-v2")}"></script><link rel="stylesheet" href="{relative(page,"trust-pages.css?v=1")}"><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=trust-v2")}"><script src="{relative(page,"studio-direction.js?v=1")}"></script><link rel="stylesheet" href="{relative(page,"studio-direction.css?v=1")}">'
+    return f'<script src="{relative(page,"motion-settings.js?v=trust-v2")}"></script><link rel="stylesheet" href="{relative(page,"trust-pages.css?v=studio-signal")}"><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=trust-v2")}">'
 
 
 def menu_script(page, relative):
-    return f'<script src="{relative(page,"site-navigation.js?v=legal-editorial-20261204")}" defer></script><script src="{relative(page,"studio-review.js?v=1")}" defer></script>'
+    return f'<script src="{relative(page,"site-navigation.js?v=legal-editorial-20261204")}" defer></script>'

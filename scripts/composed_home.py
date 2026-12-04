@@ -1,5 +1,5 @@
 from html import escape
-from studio_desk import desk
+from studio_desk import channels, desk
 from trust_pages import STUDIO_SUMMARY, project_tour
 from site_navigation import header, menu, menu_assets, menu_script, footer
 
@@ -132,28 +132,21 @@ def composed_home(records, relative):
 {header('index.html',relative)}
 <main id="main" tabindex="-1">
   <section id="hero" class="home-hero">
-    <nav class="wrap design-review-switch" data-review-switch hidden aria-label="Compare design directions">
-      <span>Compare directions</span><a href="?direction=saffron">Saffron Workshop</a><a href="?direction=paper">Paper &amp; Vermilion</a><a href="?direction=foundry">Foundry</a>
-    </nav>
     <div class="wrap home-hero-grid">
       <div class="hero-editorial">
         <p class="eyebrow">{STUDIO_SUMMARY}</p>
         <h1 class="hero-word">Design and<br> engineering<br> for the web<span>.</span></h1>
-        <p class="hero-description">Websites, digital products and brand experiences built in India. Design, development and motion in one studio.</p>
+        <p class="hero-description">Websites, digital products and brand experiences for businesses and creative teams. Clear scope, considered design and thoughtful engineering, from the first brief to handover.</p>
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="text-link hero-link">Selected work {arrow()}</a></div>
       </div>
       <div class="hero-art" data-hero-art>
-        <figure class="hero-card hero-card-main" data-hero-scarf>
-          <div class="hero-media" data-scarf-stage>
-            <img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ scarf suspended in a fold" width="1440" height="810" fetchpriority="high">
-            <video class="scarf-film" muted loop playsinline preload="none" aria-hidden="true" data-scarf-mp4="assets/frame-cut/scarf-700.mp4" data-scarf-webm="assets/frame-cut/scarf-hero.webm"></video>
-            <canvas data-scarf-orbit aria-label="Rotatable scarf study" role="img" hidden></canvas>
-          </div>
-          <figcaption><div><span>VELORYZ textile study</span><a href="#scarf">Open the frame timeline</a></div>
-          <div class="hero-scarf-tools" aria-label="Scarf controls">
-            <button type="button" data-hero-play>Play film</button>
-            <button type="button" data-hero-rotate aria-pressed="false">Rotate scarf</button>
-            <label data-hero-angle hidden>Angle<input type="range" min="-180" max="180" value="-18" aria-label="Scarf rotation angle"></label>
+        <figure class="hero-card hero-card-main" data-cursor-tone="ink">
+          <div class="hero-media"><video class="hero-film" data-studio-film="assets/signal/studio-film.mp4" poster="assets/signal/studio-film.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="VELORYZ Signal, a short film about the studio’s design, engineering and motion work"></video></div>
+          <figcaption><div><span>VELORYZ Signal</span><div class="hero-film-controls" data-film-controls hidden>
+            <button type="button" data-film-play>Play film</button><button type="button" data-film-sound aria-label="Film sound" aria-pressed="false">Sound off</button>
+          </div></div>
+          <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
+            <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
           </div></figcaption>
         </figure>
       </div>
@@ -213,6 +206,14 @@ def composed_home(records, relative):
 
   <section id="studio" class="home-process">
     <div class="wrap">
+      <header class="chapter-heading"><div><p class="eyebrow">The studio</p><h2>How we work<span>.</span></h2></div><p>Clear decisions from the first conversation through launch.</p></header>
+      <figure class="process-curve" aria-hidden="true"><svg viewBox="0 0 880 230"><path data-home-spline fill="none" stroke="currentColor" stroke-width="1.2"/></svg></figure>
+      <ol class="process-grid">
+        <li><h3>Discover</h3><p>Clarify your audience, goals, deliverables, budget and timing before kickoff.</p></li>
+        <li><h3>Design</h3><p>Review the visual direction, layouts and key interactions with consolidated feedback.</p></li>
+        <li><h3>Build</h3><p>Develop and review the agreed features on staging, across devices and input methods.</p></li>
+        <li><h3>Deliver</h3><p>Confirm launch, agreed files, account access, documentation and the support included in your scope.</p></li>
+      </ol>
       {project_tour("index.html", relative)}
       <a href="studio/index.html" class="text-link">More about the studio {arrow()}</a>
     </div>
@@ -237,7 +238,12 @@ def composed_home(records, relative):
     </div>
   </section>
 
-  <span id="contact" class="route-anchor"></span>
+  <section id="contact" class="home-contact" data-cursor-tone="ink">
+    <div class="wrap home-contact-grid" data-sillage-desks>
+      <div><p class="eyebrow">Start a conversation</p><h2>Let’s talk<span>.</span></h2><p>Share what you want to build, who it is for and what matters to your business. For new projects and collaborations, write to <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
+      <div class="contact-channels">{channels('index.html',relative)}<button type="button" data-desk-open="assistant" class="text-link">Ask the studio guide {arrow()}</button></div>
+    </div>
+  </section>
 </main>
 {footer('index.html',relative)}
 

@@ -18,6 +18,9 @@
 .trust-tour{margin:clamp(1.5rem,5vw,4rem) 0 1.75rem;text-align:left}
 .trust-tour-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .trust-tour summary{font-weight:700;cursor:pointer}
+.trust-tour-controls{display:flex;align-items:center;gap:.8rem;max-width:24rem;margin:.75rem 0}
+.trust-tour-controls button{min-height:44px;padding:.4rem .75rem;border:1px solid #724997;border-radius:.5rem;background:#f6effa;color:#2b1e35;font:inherit;cursor:pointer}
+.trust-tour-controls progress{flex:1;min-width:0;accent-color:#724997}
 .trust-tour details[open]{border-color:#724997}
 .trust-tour .atlas-button{color:#362044;font-size:.94rem;min-height:2.7rem;white-space:normal}
 .trust-concept dl{margin:1.5rem 0;display:grid;gap:.4rem}
