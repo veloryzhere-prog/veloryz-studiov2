@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from bs4 import BeautifulSoup
 from urllib.parse import urlsplit, unquote
@@ -12,10 +13,13 @@ for key in keys:
     p = root / key / 'index.html'
     s = soup(p)
     options = [x.get('value') for x in s.select('#policy-language option')]
-    assert len(options) == 112 and len(set(options)) == 112, (key,len(options))
-    assert {'en','hinglish','hi','bho','bn','de','awa','ja','ar'} <= set(options)
+    catalog = json.loads((root/'legal/locales/catalog.json').read_text(encoding='utf-8'))
+    assert options == [x['id'] for x in catalog['available']] and len(options)==len(set(options))
+    assert len(options)>1 and 'en' in options
     assert not any('kota' in str(x).lower() for x in options)
-    assert s.select_one('[data-hinglish-panel][hidden]') and s.select_one('#english-policy')
+    assert not s.select_one('#policy-language-search,[data-legal-translate],[data-hinglish-panel]')
+    assert s.select_one('[data-legal-language-notice][hidden]') and s.select_one('#english-policy')
+    assert s.html.get('data-legal-revision')==catalog['revision']
     assert len(s.select('nav.legal-tabs a')) == 4
     assert len(s.select('[data-legal-section]')) >= 8
     assert not re.search(r'\[(?:verified|insert actual|publication date|name, designation)', s.get_text(), re.I)
@@ -32,4 +36,4 @@ assert len(list((root/'docs/technical').glob('chapter-*.html'))) == 12
 assert 'customer-handbook.html' in (root/'guide-index.js').read_text()
 assert 'technical-handbook.html' in (root/'guide-index.js').read_text()
 assert 'V5' not in (root/'guide-index.js').read_text()
-print('Legal and documentation release checks passed: 4 pages, 112 unique language options, 24 chapters, downloads and local legal links.')
+print('Legal and documentation release checks passed: 4 pages, validated local language packs, 24 chapters, downloads and local legal links.')

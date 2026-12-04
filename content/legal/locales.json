@@ -1,0 +1,866 @@
+[
+  {
+    "id": "en",
+    "label": "English",
+    "lang": "en",
+    "dir": "ltr",
+    "engine": "original",
+    "target": "en"
+  },
+  {
+    "id": "hinglish",
+    "label": "Hinglish",
+    "lang": "hi-Latn",
+    "dir": "ltr",
+    "engine": "roman",
+    "target": "hi"
+  },
+  {
+    "id": "hi",
+    "label": "हिन्दी",
+    "lang": "hi",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "hi"
+  },
+  {
+    "id": "bn",
+    "label": "বাংলা",
+    "lang": "bn",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "bn"
+  },
+  {
+    "id": "bho",
+    "label": "भोजपुरी",
+    "lang": "bho",
+    "dir": "ltr",
+    "engine": "indic",
+    "target": "bho"
+  },
+  {
+    "id": "mai",
+    "label": "मैथिली",
+    "lang": "mai",
+    "dir": "ltr",
+    "engine": "indic",
+    "target": "mai"
+  },
+  {
+    "id": "awa",
+    "label": "अवधी",
+    "lang": "awa",
+    "dir": "ltr",
+    "engine": "indic",
+    "target": "awa"
+  },
+  {
+    "id": "as",
+    "label": "অসমীয়া",
+    "lang": "as",
+    "dir": "ltr",
+    "engine": "indic",
+    "target": "asm"
+  },
+  {
+    "id": "gom",
+    "label": "कोंकणी",
+    "lang": "gom",
+    "dir": "ltr",
+    "engine": "indic",
+    "target": "gom"
+  },
+  {
+    "id": "sa",
+    "label": "संस्कृतम्",
+    "lang": "sa",
+    "dir": "ltr",
+    "engine": "indic",
+    "target": "san_Deva"
+  },
+  {
+    "id": "gu",
+    "label": "ગુજરાતી",
+    "lang": "gu",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "gu"
+  },
+  {
+    "id": "mr",
+    "label": "मराठी",
+    "lang": "mr",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "mr"
+  },
+  {
+    "id": "or",
+    "label": "ଓଡ଼ିଆ",
+    "lang": "or",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "or"
+  },
+  {
+    "id": "pa",
+    "label": "ਪੰਜਾਬੀ",
+    "lang": "pa",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "pa"
+  },
+  {
+    "id": "ur",
+    "label": "اردو",
+    "lang": "ur",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "ur"
+  },
+  {
+    "id": "ta",
+    "label": "தமிழ்",
+    "lang": "ta",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ta"
+  },
+  {
+    "id": "te",
+    "label": "తెలుగు",
+    "lang": "te",
+    "dir": "ltr",
+    "engine": "dravidian",
+    "target": "tel"
+  },
+  {
+    "id": "kn",
+    "label": "ಕನ್ನಡ",
+    "lang": "kn",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "kn"
+  },
+  {
+    "id": "ml",
+    "label": "മലയാളം",
+    "lang": "ml",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ml"
+  },
+  {
+    "id": "ne",
+    "label": "नेपाली",
+    "lang": "ne",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ne"
+  },
+  {
+    "id": "si",
+    "label": "සිංහල",
+    "lang": "si",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "si"
+  },
+  {
+    "id": "sd",
+    "label": "سنڌي",
+    "lang": "sd",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "sd"
+  },
+  {
+    "id": "my",
+    "label": "မြန်မာ",
+    "lang": "my",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "my"
+  },
+  {
+    "id": "ps",
+    "label": "پښتو",
+    "lang": "ps",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "ps"
+  },
+  {
+    "id": "fa",
+    "label": "فارسی",
+    "lang": "fa",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "fa"
+  },
+  {
+    "id": "de",
+    "label": "Deutsch",
+    "lang": "de",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "de"
+  },
+  {
+    "id": "fr",
+    "label": "Français",
+    "lang": "fr",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "fr"
+  },
+  {
+    "id": "es",
+    "label": "Español",
+    "lang": "es",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "es"
+  },
+  {
+    "id": "pt",
+    "label": "Português",
+    "lang": "pt",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "pt"
+  },
+  {
+    "id": "it",
+    "label": "Italiano",
+    "lang": "it",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "it"
+  },
+  {
+    "id": "nl",
+    "label": "Nederlands",
+    "lang": "nl",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "nl"
+  },
+  {
+    "id": "ar",
+    "label": "العربية",
+    "lang": "ar",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "ar"
+  },
+  {
+    "id": "ru",
+    "label": "Русский",
+    "lang": "ru",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ru"
+  },
+  {
+    "id": "zh",
+    "label": "中文",
+    "lang": "zh",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "zh"
+  },
+  {
+    "id": "ja",
+    "label": "日本語",
+    "lang": "ja",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ja"
+  },
+  {
+    "id": "ko",
+    "label": "한국어",
+    "lang": "ko",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ko"
+  },
+  {
+    "id": "id",
+    "label": "Bahasa Indonesia",
+    "lang": "id",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "id"
+  },
+  {
+    "id": "ms",
+    "label": "Bahasa Melayu",
+    "lang": "ms",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ms"
+  },
+  {
+    "id": "tr",
+    "label": "Türkçe",
+    "lang": "tr",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "tr"
+  },
+  {
+    "id": "vi",
+    "label": "Tiếng Việt",
+    "lang": "vi",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "vi"
+  },
+  {
+    "id": "th",
+    "label": "ไทย",
+    "lang": "th",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "th"
+  },
+  {
+    "id": "tl",
+    "label": "Filipino",
+    "lang": "tl",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "tl"
+  },
+  {
+    "id": "km",
+    "label": "ខ្មែរ",
+    "lang": "km",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "km"
+  },
+  {
+    "id": "lo",
+    "label": "ລາວ",
+    "lang": "lo",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "lo"
+  },
+  {
+    "id": "mn",
+    "label": "Монгол",
+    "lang": "mn",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "mn"
+  },
+  {
+    "id": "he",
+    "label": "עברית",
+    "lang": "he",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "he"
+  },
+  {
+    "id": "el",
+    "label": "Ελληνικά",
+    "lang": "el",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "el"
+  },
+  {
+    "id": "pl",
+    "label": "Polski",
+    "lang": "pl",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "pl"
+  },
+  {
+    "id": "cs",
+    "label": "Čeština",
+    "lang": "cs",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "cs"
+  },
+  {
+    "id": "sk",
+    "label": "Slovenčina",
+    "lang": "sk",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "sk"
+  },
+  {
+    "id": "sl",
+    "label": "Slovenščina",
+    "lang": "sl",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "sl"
+  },
+  {
+    "id": "hr",
+    "label": "Hrvatski",
+    "lang": "hr",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "hr"
+  },
+  {
+    "id": "sr",
+    "label": "Српски",
+    "lang": "sr",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "sr"
+  },
+  {
+    "id": "bs",
+    "label": "Bosanski",
+    "lang": "bs",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "bs"
+  },
+  {
+    "id": "bg",
+    "label": "Български",
+    "lang": "bg",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "bg"
+  },
+  {
+    "id": "ro",
+    "label": "Română",
+    "lang": "ro",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ro"
+  },
+  {
+    "id": "hu",
+    "label": "Magyar",
+    "lang": "hu",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "hu"
+  },
+  {
+    "id": "uk",
+    "label": "Українська",
+    "lang": "uk",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "uk"
+  },
+  {
+    "id": "be",
+    "label": "Беларуская",
+    "lang": "be",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "be"
+  },
+  {
+    "id": "sv",
+    "label": "Svenska",
+    "lang": "sv",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "sv"
+  },
+  {
+    "id": "da",
+    "label": "Dansk",
+    "lang": "da",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "da"
+  },
+  {
+    "id": "no",
+    "label": "Norsk",
+    "lang": "no",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "no"
+  },
+  {
+    "id": "fi",
+    "label": "Suomi",
+    "lang": "fi",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "fi"
+  },
+  {
+    "id": "is",
+    "label": "Íslenska",
+    "lang": "is",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "is"
+  },
+  {
+    "id": "et",
+    "label": "Eesti",
+    "lang": "et",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "et"
+  },
+  {
+    "id": "lv",
+    "label": "Latviešu",
+    "lang": "lv",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "lv"
+  },
+  {
+    "id": "lt",
+    "label": "Lietuvių",
+    "lang": "lt",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "lt"
+  },
+  {
+    "id": "ga",
+    "label": "Gaeilge",
+    "lang": "ga",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ga"
+  },
+  {
+    "id": "cy",
+    "label": "Cymraeg",
+    "lang": "cy",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "cy"
+  },
+  {
+    "id": "gd",
+    "label": "Gàidhlig",
+    "lang": "gd",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "gd"
+  },
+  {
+    "id": "ca",
+    "label": "Català",
+    "lang": "ca",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ca"
+  },
+  {
+    "id": "gl",
+    "label": "Galego",
+    "lang": "gl",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "gl"
+  },
+  {
+    "id": "sq",
+    "label": "Shqip",
+    "lang": "sq",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "sq"
+  },
+  {
+    "id": "mk",
+    "label": "Македонски",
+    "lang": "mk",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "mk"
+  },
+  {
+    "id": "hy",
+    "label": "Հայերեն",
+    "lang": "hy",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "hy"
+  },
+  {
+    "id": "ka",
+    "label": "ქართული",
+    "lang": "ka",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ka"
+  },
+  {
+    "id": "az",
+    "label": "Azərbaycanca",
+    "lang": "az",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "az"
+  },
+  {
+    "id": "kk",
+    "label": "Қазақша",
+    "lang": "kk",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "kk"
+  },
+  {
+    "id": "uz",
+    "label": "O‘zbekcha",
+    "lang": "uz",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "uz"
+  },
+  {
+    "id": "af",
+    "label": "Afrikaans",
+    "lang": "af",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "af"
+  },
+  {
+    "id": "sw",
+    "label": "Kiswahili",
+    "lang": "sw",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "sw"
+  },
+  {
+    "id": "am",
+    "label": "አማርኛ",
+    "lang": "am",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "am"
+  },
+  {
+    "id": "so",
+    "label": "Soomaali",
+    "lang": "so",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "so"
+  },
+  {
+    "id": "ha",
+    "label": "Hausa",
+    "lang": "ha",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ha"
+  },
+  {
+    "id": "yo",
+    "label": "Yorùbá",
+    "lang": "yo",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "yo"
+  },
+  {
+    "id": "ig",
+    "label": "Igbo",
+    "lang": "ig",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ig"
+  },
+  {
+    "id": "zu",
+    "label": "isiZulu",
+    "lang": "zu",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "zu"
+  },
+  {
+    "id": "xh",
+    "label": "isiXhosa",
+    "lang": "xh",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "xh"
+  },
+  {
+    "id": "mg",
+    "label": "Malagasy",
+    "lang": "mg",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "mg"
+  },
+  {
+    "id": "ht",
+    "label": "Kreyòl ayisyen",
+    "lang": "ht",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ht"
+  },
+  {
+    "id": "jv",
+    "label": "Basa Jawa",
+    "lang": "jv",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "jv"
+  },
+  {
+    "id": "su",
+    "label": "Basa Sunda",
+    "lang": "su",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "su"
+  },
+  {
+    "id": "ceb",
+    "label": "Cebuano",
+    "lang": "ceb",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ceb"
+  },
+  {
+    "id": "ast",
+    "label": "Asturianu",
+    "lang": "ast",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ast"
+  },
+  {
+    "id": "ba",
+    "label": "Башҡортса",
+    "lang": "ba",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ba"
+  },
+  {
+    "id": "br",
+    "label": "Brezhoneg",
+    "lang": "br",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "br"
+  },
+  {
+    "id": "ff",
+    "label": "Fulfulde",
+    "lang": "ff",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ff"
+  },
+  {
+    "id": "fy",
+    "label": "Frysk",
+    "lang": "fy",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "fy"
+  },
+  {
+    "id": "ilo",
+    "label": "Ilokano",
+    "lang": "ilo",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ilo"
+  },
+  {
+    "id": "lb",
+    "label": "Lëtzebuergesch",
+    "lang": "lb",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "lb"
+  },
+  {
+    "id": "lg",
+    "label": "Luganda",
+    "lang": "lg",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "lg"
+  },
+  {
+    "id": "ln",
+    "label": "Lingála",
+    "lang": "ln",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ln"
+  },
+  {
+    "id": "ns",
+    "label": "Sesotho sa Leboa",
+    "lang": "ns",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ns"
+  },
+  {
+    "id": "oc",
+    "label": "Occitan",
+    "lang": "oc",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "oc"
+  },
+  {
+    "id": "ss",
+    "label": "SiSwati",
+    "lang": "ss",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "ss"
+  },
+  {
+    "id": "tn",
+    "label": "Setswana",
+    "lang": "tn",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "tn"
+  },
+  {
+    "id": "wo",
+    "label": "Wolof",
+    "lang": "wo",
+    "dir": "ltr",
+    "engine": "m2m",
+    "target": "wo"
+  },
+  {
+    "id": "yi",
+    "label": "ייִדיש",
+    "lang": "yi",
+    "dir": "rtl",
+    "engine": "m2m",
+    "target": "yi"
+  }
+]

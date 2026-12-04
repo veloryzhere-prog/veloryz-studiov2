@@ -18,7 +18,7 @@
       item.hidden = !visible;
       if (visible) matches++;
     });
-    status.textContent = query ? (matches ? `${matches} matching ${matches === 1 ? 'section' : 'sections'}.` : 'No section title matches. Try a different word.') : '';
+    status.textContent = query ? String(matches) : '';
   });
   reader.querySelector('[data-legal-print]')?.addEventListener('click', () => window.print());
   document.addEventListener('keydown', event => {

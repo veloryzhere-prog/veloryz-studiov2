@@ -635,7 +635,7 @@ def main():
         elif mode=='create': html=project_page(r)
         elif mode=='policy':
             key=page.split('/')[0]
-            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=3'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=3'),main_class='legal-page')
+            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=4'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=4'),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode=='credits': html=doc_shell(r,source_credits(r))
         elif mode=='concept': html=doc_shell(r,intro(r)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))

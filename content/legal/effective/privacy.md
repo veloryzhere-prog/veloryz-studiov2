@@ -90,6 +90,6 @@ We publish a version and effective date so you can identify the notice in use. A
 Indian data-protection requirements, including applicable Information Technology Act requirements and the phased Digital Personal Data Protection framework, are considered according to their scope and commencement. This policy does not claim that every provision is already in force or that VELORYZ holds a government privacy certification. Other mandatory laws may apply to particular projects or people.
 
 
-## Optional policy translation
+## Policy language preference
 
-Choosing an external translation opens Google Translate in a separate browser tab with the public policy URL (without query parameters or fragments). No translation service is contacted by the language selector until you request it. Google may process technical information under its own [privacy notice](https://policies.google.com/privacy). The Hinglish reading guide is hosted with the website and does not send a translation request. Machine translations and the Hinglish guide are reading aids; the original text and applicable mandatory rights remain available. Do not enter personal or confidential information into an external translation page.
+Selecting a language loads a static translation file hosted with this website. No external translation API is contacted when you change language. Your selected language is remembered in session storage for navigation between legal pages. The translations are generated offline from the English policy before deployment; they have not been independently legally reviewed. English remains available, and mandatory legal rights are unaffected. Clearing browser data removes the remembered language preference.
