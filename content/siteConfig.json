@@ -1,0 +1,13 @@
+{
+  "contactEmail": "contact@veloryz.online",
+  "supportEmail": "help@veloryz.online",
+  "whatsAppNumber": "919955326740",
+  "githubUrl": "https://github.com/veloryzhere-prog/veloryz-studiov2",
+  "xUrl": null,
+  "instagramUrl": null,
+  "bookingUrl": null,
+  "clientWorkspaceUrl": "https://veloryz.online/client/",
+  "configurationNotes": {
+    "TODO": "Add verified studio social profiles and the 15-minute booking page. Empty URLs are omitted from public links."
+  }
+}

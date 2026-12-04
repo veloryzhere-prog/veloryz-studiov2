@@ -1,28 +1,25 @@
 ## Who this policy covers
 
-This policy explains how VELORYZ Studio handles personal information in connection with this website, project enquiries, studio communications and agreed design or development services. VELORYZ is an independent digital studio based in India. For a commissioned project, the service provider's legal identity, contact details and any applicable registration details are identified in the written project agreement and invoice.
+This policy explains how VELORYZ Studio handles personal information in connection with this website, project enquiries, studio communications and agreed design or development services. VELORYZ Studio is an independent creative and software studio operating out of India. For a commissioned project, the service provider's legal identity, contact details and any applicable registration details are identified in the written project agreement and invoice.
 
-For privacy requests or concerns, contact **help@veloryz.online**. For a new project or collaboration, use **contact@veloryz.online**. These channels are different from a third-party demo, a local guide assistant or a saved browser draft.
+For privacy requests or concerns, contact **help@veloryz.online**. For a new project or collaboration, use **contact@veloryz.online**. These channels are different from a third-party demo, a local guide assistant or an unsent brief.
 
-This notice describes the Studio V2 website and related studio communications. A linked service, production client platform or external provider may have an additional notice for its own processing. We identify the relevant service when you move to it.
+This notice describes the Studio V2 website and related studio communications. The private client workspace stays on veloryz.online and handles sign-in and project access there. A linked service or external provider may have an additional notice for its own processing. We identify the relevant service when you move to it.
 
 ## Information you choose to share
 
-An enquiry may contain your name, business name, email or phone number, project description, audience, references, budget preferences and proposed timing. You decide what to include. We use relevant information to understand the request and discuss the next steps.
+The brief asks for a name or alias, work email, project type, optional reference design ID, target timeline and budget range. We use the information you choose to send to discuss your project and reply. A message sent through WhatsApp may also reveal the sender’s account details to the studio.
 
 Once a project is agreed, we may receive authorised contact details, brand and content assets, specifications, approvals, billing details, payment references and support messages. We use these to carry out the agreement and manage the project.
 
 Do not include passwords, private API keys, OTPs, UPI PINs, full payment-card details, government identity documents or confidential customer records in an ordinary enquiry, preview or guide conversation. If restricted information is genuinely needed for agreed work, we arrange a suitable access or transfer method first.
 
-## Browser drafts and motion preferences
+## Brief handoff and motion preferences
 
-The project creator uses local storage and session storage to keep planning information available in your browser. The stored information may include project answers, selected references, estimates and the saved state of your brief. The motion control can remember your Full, Reduced or Device setting locally.
+Your answers remain in the open page while you prepare the brief. This website does not store brief answers in browser storage or send them to a studio server. Choose email or WhatsApp, then send the prepared message in that app to deliver it. Copying a brief puts the text on your device clipboard.
 
-**A saved draft is not a submitted project.** A downloadable brief remains a file on your device unless you choose to share it. Where an action opens your email app or WhatsApp, you must send the message there for it to reach the studio. Moving to a separately hosted creator or client service is a separate step, with its own submission behaviour.
+The motion control can remember your selected setting locally. Browser controls can clear that preference and any data retained by an older version of the site. Clearing website data does not affect messages you have already sent.
 
-Local storage can remain until cleared; session storage normally lasts for the browser session, subject to browser behaviour. We do not promise an automatic expiry that the feature does not implement. People using the same browser profile may be able to access saved information. Use your browser's site-data controls to remove drafts and preferences, especially on a shared device. This does not delete messages already sent to us.
-
-**Connected project submission.** Selecting Submit project brief sends the reviewed project and contact details to VELORYZ’s existing private V1 backend in Supabase. The full brief is saved in the studio project inbox, where authorised administrators can review and accept it into the existing client-workspace process. A registration email is attempted through the configured Gmail service. Submitting does not itself grant workspace access or confirm a paid booking. A retry snapshot and receipt can remain in this browser session to avoid duplicate submissions. Admin and client authentication stay on veloryz.online; their private session cookies are not shared with the GitHub Pages site.
 
 ## Technical information and infrastructure
 
@@ -33,7 +30,8 @@ Serving a website involves processing technical information such as IP addresses
 | GitHub Pages | Hosts this Studio V2 edition | Web requests and provider security logs; GitHub documents IP logging for Pages visitors |
 | Cloudflare email routing | Routes messages for configured studio-domain addresses | Email routing and message information needed to deliver mail |
 | Studio email mailbox | Receives and manages communications; configured forwarding can deliver to a Google/Gmail mailbox | Message contents, attachments, sender/recipient details and delivery metadata |
-| Browser storage | Saves project planning state and motion preferences on your device | Information stored by the relevant feature |
+| Browser storage | Remembers the motion preference on your device | Selected motion setting |
+| External payment providers | Handle invoice and payment details when you use a verified external payment link | Details you provide to the provider and transaction information needed for reconciliation |
 | External images, sources and previews | Displays reference material or opens a creator's service | Requests, device/network details and any information you enter there |
 
 This list describes the features and providers identified for this edition. It is not a claim that every service on the wider VELORYZ domain has the same architecture. Provider practices and legal retention obligations can differ from ours.
@@ -68,7 +66,7 @@ Financial records, agreements and evidence of approvals or disputes can need lon
 
 Temporary access should be removed when no longer needed. Client-owned accounts and delegated access are preferred to sharing a permanent password. At handover, review collaborators, revoke unnecessary access and rotate temporary credentials.
 
-For a deletion request, write to help@veloryz.online and identify the enquiry or project where possible. Do not send excessive identity documents. Clearing browser storage removes local drafts and preferences; it does not erase an email or studio record already received.
+For a deletion request, write to help@veloryz.online and identify the enquiry or project where possible. Do not send excessive identity documents. Clearing browser storage removes site preferences; it does not erase an email or studio record already received.
 
 ## Security and project data
 

@@ -8,6 +8,7 @@ import { createGridTransition } from './upstream/carousel/gridTransition.js';
 import glass from './upstream/lookbook/effects/glass.js';
 import { vertex, wakeFragment } from './shaders/veloryz-field.js';
 import { motionPermitted, depthPreview, orbitGlyphs, expandCover } from './section-techniques.js';
+import { canRunHeavyMotion } from './motion-budget.js';
 
 const { gsap, ScrollTrigger, Flip, SplitText, VeloryzScroll } = window;
 if (SplitText) gsap.registerPlugin(SplitText);
@@ -103,7 +104,7 @@ if (field) {
     draw();
   });
   try {
-    const gl = field.getContext('webgl2',{ alpha:false });
+    const gl = canRunHeavyMotion() && field.getContext('webgl2',{ alpha:false, powerPreference:'low-power' });
     if (gl) {
       const render = new THREE.WebGLRenderer({ canvas:field,context:gl });
       render.setPixelRatio(Math.min(devicePixelRatio,1.5));

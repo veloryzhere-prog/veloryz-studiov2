@@ -1,6 +1,10 @@
 # V2 interface connected to the existing V1 workflow
 
-## Plan
+## Current V2 public enquiry
+
+The V2 trust refactor uses email or WhatsApp for its six-field brief. The existing intake below remains available for the previously connected full-brief client and keeps its existing server schema. The public V2 form does not call that endpoint or persist a submission payload. Authenticated client and admin handoffs remain at veloryz.online.
+
+## Connected full-brief implementation
 
 1. Keep Supabase project `vgxdfjlqstpbtezxmxtq` and the private `veloryz_studio` schema.
 2. Keep owner/client authentication, invitation redemption and HttpOnly cookies on `https://veloryz.online`.

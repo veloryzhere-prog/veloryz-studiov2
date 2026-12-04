@@ -1,8 +1,8 @@
 ## The studio and the agreement
 
-These terms explain the use of this website and the basis on which VELORYZ Studio discusses and supplies design, development and related digital services. The studio is based in India. **contact@veloryz.online** is the main address for new work; **help@veloryz.online** handles existing-project support and concerns.
+These terms explain the use of this website and the basis on which VELORYZ Studio discusses and supplies design, development and related digital services. VELORYZ Studio is an independent creative and software studio operating out of India. **contact@veloryz.online** is the main address for new work; **help@veloryz.online** handles existing-project support and concerns.
 
-A paid project requires a written scope accepted by the client and the service provider. That document identifies the contracting parties, deliverables, fees and other project-specific conditions. Browsing, saving a brief, opening a demo or asking the guide assistant a question does not by itself create a paid booking or a signed agreement.
+A paid project requires a written scope accepted by the client and the service provider. That document identifies the contracting parties, deliverables, fees and other project-specific conditions. Browsing, preparing a brief, opening a demo or asking the guide assistant a question does not by itself create a paid booking or a signed agreement.
 
 Read these terms with the Refund Policy and the project documents supplied before acceptance. A specific signed agreement can vary these general terms where it clearly says so and the variation is lawful. Mandatory legal rights prevail. Later website edits do not silently change a previously agreed project's fees or cancellation treatment.
 
@@ -12,7 +12,7 @@ Published starting prices, creator estimates, feature suggestions and reference 
 
 Before kickoff, the agreed scope should identify pages/screens, functionality, integrations, content responsibilities, supported environments, review points, revisions, target dates, deliverables and exclusions. Material recurring costs and third-party dependencies should be made clear before you commit.
 
-Email and WhatsApp actions prepare or open a message in another application. You must send the message there. A local draft or generated reference is not proof of receipt by the studio; contact us if you are unsure whether an enquiry arrived.
+Email and WhatsApp actions prepare or open a message in another application. You must send the message there. If you are unsure whether an enquiry arrived, contact the studio directly.
 
 ## Scope and changes
 
@@ -30,11 +30,11 @@ If the studio expects to miss an agreed stage, we explain the issue and a propos
 
 ## Fees, milestones and payment safety
 
-The agreed proposal and invoices state the total fees, milestone triggers, due dates, applicable tax treatment and approved expenses. Where a proposal uses a 30 / 40 / 30 structure, it must also define what the kickoff, staging and handover payments cover. The written project schedule controls; that ratio is not automatically imposed on every service.
+The written proposal and external invoice state the total fees, milestone triggers, due dates and approved expenses. VELORYZ Studio never asks for 100% upfront payment. The schedule is 30% at kickoff, 35% at interactive staging approval and 35% before final code and agreed domain or deployment handover.
 
-Payments are reconciled against bank or provider records. A screenshot is not the sole evidence of cleared funds. Verify changed banking instructions through an established studio contact before paying. We do not ask for your OTP, UPI PIN, card security code or banking password.
+Invoices and payments are handled externally through the verified provider identified on your invoice. This website does not collect card numbers, and VELORYZ Studio does not process or store raw credit or debit card numbers on its own servers. Verify a change to payment instructions through an established studio contact.
 
-Taxes are charged only as applicable and lawfully permitted. No GST registration, exemption, tax rate or Udyam status is implied by the studio name or these terms. Relevant supplier details belong on the actual agreement and invoice. Where lawful withholding applies, provide the relevant reference or certificate for reconciliation.
+Any applicable taxes or withholding must be handled according to the written agreement and applicable law. Relevant supplier details appear on the actual agreement and invoice.
 
 ## Reviews, acceptance and defects
 
@@ -46,7 +46,7 @@ Launch and handover follow the agreed acceptance and payment conditions. Any kno
 
 ## Ownership and third-party licences
 
-You retain rights in your pre-existing materials and accounts. Ownership or licensing of custom deliverables is documented in the signed project agreement, including the work identified, rights granted, territory, duration, consideration and payment conditions.
+You retain rights in your pre-existing materials and accounts. After final milestone payment, the client receives 100% ownership of the custom code and assets listed in the signed assignment and control of the agreed deployment repositories. The signed agreement identifies the work, assigned rights, duration, territory and consideration.
 
 Pre-existing studio tools, general techniques and third-party components do not automatically become the client's exclusive property. Open-source code retains its licence, including required notices. Photographs, logos, fonts, audio, illustrations and 3D assets may have separate rights even when repository code is openly licensed.
 

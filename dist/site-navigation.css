@@ -55,8 +55,7 @@ html:has(.studio-menu[open]){overflow:hidden}
   .studio-menu-trigger svg{width:15px}
   .studio-menu-groups a{font-size:.94rem}
 }
-@media(max-width:351px){.studio-header-actions .studio-header-project{display:none!important}}
-@view-transition{navigation:auto}
+@media(max-width:351px){.studio-primary-nav{display:none}.studio-header-actions .studio-header-project{display:inline-flex;padding-inline:6px}.studio-header-inner{gap:5px}}
 ::view-transition-old(root){animation:studio-page-out .19s ease both}
 ::view-transition-new(root){animation:studio-page-in .30s cubic-bezier(.23,.72,.3,1) both}
 @keyframes studio-page-out{to{opacity:0;transform:translateY(-4px)}}

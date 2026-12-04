@@ -45,7 +45,12 @@ function makeCard(item) {
   content.append(element('strong', '', item.name), element('small', '', item.category),
     element('small', 'library-preview-label', format));
   card.append(drawArt(item), content);
-  return card;
+  const entry = element('article', 'library-entry');
+  const credit = element('a', 'reference-credit', item.referenceBadge);
+  credit.href = base + 'source-credits/index.html#' + encodeURIComponent(item.id);
+  credit.setAttribute('aria-label', item.referenceBadge + ' credits for ' + item.name);
+  entry.append(card, credit);
+  return entry;
 }
 
 function formatPage(animate = false) {

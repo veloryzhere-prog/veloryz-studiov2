@@ -23,14 +23,14 @@ p{color:#d0c6df;margin:12px 0 20px}
 button[aria-pressed=true]{background:#7750df}button:focus-visible{outline:2px solid #ceb6ff;outline-offset:3px}
 @media(max-width:540px){header{margin-bottom:28px}.controls{display:grid}button{font-size:.83rem}.control-direction{gap:4px}}
 </style>
-<script src="drive.js" defer></script>
+<script src="track-entry.js" defer></script>
 </head>
 <body>
 <main>
 <header><a class="brand" href="index.html">VELORYZ<span class="dot">.</span></a><a href="index.html#motion">Back to playground</a></header>
 <h1>Test track<span class="dot">.</span></h1>
 <p>Use the arrow keys or hold the controls to drive. Shift boosts and Space brakes.</p>
-<div class="track-wrap"><canvas id="track" tabindex="0" aria-label="Test track. Use arrows to drive, Shift to boost and Space to brake."></canvas><output id="status" aria-live="polite">Loading vehicle physics…</output></div>
+<div class="track-wrap" data-track-host><div class="track-static" role="img" aria-label="Plan view of the test track with a loop and central obstacles."></div><canvas id="track" tabindex="0" aria-label="Test track. Use arrows to drive, Shift to boost and Space to brake."></canvas><output id="status" aria-live="polite">Loading vehicle physics…</output></div>
 <div class="controls">
   <div class="control-direction" role="group" aria-label="Drive controls">
     <button type="button" data-key="ArrowUp" aria-pressed="false">Forward</button><button type="button" data-key="ArrowDown" aria-pressed="false">Reverse</button>

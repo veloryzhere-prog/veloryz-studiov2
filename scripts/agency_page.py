@@ -1,6 +1,7 @@
 from pathlib import Path
 from bs4 import BeautifulSoup
 from studio_desk import desk, EMAIL, WA
+from trust_pages import STUDIO_SUMMARY
 
 
 def agency_page(content: Path, reference_source, home_reel, relative):
@@ -75,7 +76,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
     for node,line in zip(document.select('.manifesto__line'),('Built to','be explored.','Made to','be remembered.')):
         node.string=line
         node['style']=f'--len:{len(line)}'
-    set_text('.manifesto__lead','We’re VELORYZ, an independent creative and technology studio.')
+    set_text('.manifesto__lead',STUDIO_SUMMARY)
     for node,line in zip(document.select('.manifesto__copy p'),('We design websites, digital products and identities with a point of view.','Design, development and motion share one process, from the first prototype to the final release.')):
         node.string=line
     for node,line in zip(document.select('.manifesto__verbs span'),('Research','Design','Build','Animate','Test','Release')):
@@ -83,7 +84,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
 
     works=document.select_one('#works')
     set_text('.works__head h2','Design library')
-    set_text('.works__head p','Eight real projects selected from the VELORYZ open-source catalog.')
+    set_text('.works__head p','Eight credited design references selected from the VELORYZ library.')
     filters=document.select('.works__bar .m-btn-3__label')
     for node,label in zip(filters,('All','Sites','Product','Motion','Editorial','Commerce')):
         node.string=label
@@ -117,7 +118,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
     works.insert(0,work_anchor)
     feature=document.select_one('#feature')
     media(feature.img,'assets/library/os-portfolio-and-agencies-svelte-gsap-site.webp','Svelte GSAP site source preview')
-    set_text('.feature__tags','Creative development · Open-source reference')
+    set_text('.feature__tags','Creative development · Source reference')
     set_text('.feature__title','Svelte GSAP')
     document.select_one('.feature__title')['style']='--len:11'
     set_text('.feature__client','Scroll-linked scenes, animated typography, and page transitions.')
@@ -197,8 +198,8 @@ def agency_page(content: Path, reference_source, home_reel, relative):
     set_text('.contact h2','Let’s talk')
     route(document.select_one('.contact__mail'),EMAIL,'contact@veloryz.online')
     document.select_one('.contact__mail')['style']='--len:22'
-    contacts=[('New projects','Create and save your brief.','create/index.html','Start a project'),('Studio contact','Speak directly with the studio.',WA,'WhatsApp'),
-              ('Project support','Find guides and get help.','support/index.html','Support centre'),('Client workspace','Continue with an existing project.','client/index.html','Open workspace')]
+    contacts=[('New projects','Prepare a project enquiry.','create/index.html','Start a project'),('Studio contact','Speak directly with the studio.',WA,'WhatsApp'),
+              ('Project support','Find guides and get help.','support/index.html','Support centre'),('Client workspace','Continue with an existing project.','client-workspace/index.html','Open workspace')]
     for block,(title,copy,path,label) in zip(document.select('.contact__desk'),contacts):
         heading=block.h3
         heading.string=title

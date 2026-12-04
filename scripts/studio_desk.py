@@ -1,10 +1,8 @@
-from urllib.parse import urlencode
-from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL
+from trust_pages import CONTACT_EMAIL, SUPPORT_EMAIL, WA
 
 LIVE_CHAT = 'https://veloryz.online/help/assistant/'
 EMAIL = 'mailto:' + CONTACT_EMAIL
 SUPPORT = 'mailto:' + SUPPORT_EMAIL
-WA = 'https://wa.me/919955326740?' + urlencode({'text': 'Hi VELORYZ Studio! I would like to discuss a project.'})
 
 ICONS = {
     'chat': '<path d="M20 11.4a7.7 7.7 0 0 1-7.9 7.6 8 8 0 0 1-2.9-.5l-4.2 1 1.1-3.8a7.1 7.1 0 0 1-1.8-4.7 7.9 7.9 0 0 1 15.7.4Z"/><path d="m8.4 10 6.8.1M8.4 13.5h4.5"/>',
@@ -19,7 +17,7 @@ def icon(name):
 
 def channels(page, relative):
     return f'''<div class="studio-channels" aria-label="Studio contact options">
-<a class="studio-channel studio-channel-wa" href="{WA}" target="_blank" rel="noopener noreferrer">{icon("wa")}<span><strong>WhatsApp the studio</strong><small>Message the VELORYZ team</small></span></a>
+<a class="studio-channel studio-channel-wa" href="{WA}" target="_blank" rel="noopener noreferrer">{icon("wa")}<span><strong>WhatsApp the studio</strong><small>Message the studio</small></span></a>
 <a class="studio-channel" href="{EMAIL}">{icon("mail")}<span><strong>Projects &amp; collaborations</strong><small>{CONTACT_EMAIL}</small></span></a>
 <a class="studio-channel" href="{SUPPORT}">{icon("mail")}<span><strong>Existing project support</strong><small>{SUPPORT_EMAIL}</small></span></a>
 <a class="studio-channel" href="{relative(page,"help/studio/index.html")}">{icon("book")}<span><strong>Help centre</strong><small>Guides and answers</small></span></a>

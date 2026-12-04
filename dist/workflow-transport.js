@@ -33,4 +33,3 @@ async function send(data){
 async function retry(){const record=pending();if(!record)throw Error('There is no unconfirmed submission.');if(active)return active;active=post(record);try{return await active}finally{active=null}}
 window.VeloryzWorkflow={send,retry,pending,clientUrl:'https://veloryz.online/client/',adminUrl:'https://veloryz.online/admin/'};
 })();
-

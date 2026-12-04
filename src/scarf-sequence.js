@@ -1,3 +1,5 @@
+import { canRunHeavyMotion } from './motion-budget.js';
+
 (() => {
   const frameCount = 1000;
   const lastFrame = frameCount - 1;
@@ -11,7 +13,7 @@
   const clock = window.VeloryzMotionClock;
   const motion = window.StudioMotion;
   const pageRoot = document.body.dataset.root || './';
-  const canAnimate = () => !connection?.saveData && !window.StudioMotion?.onboardingActive &&
+  const canAnimate = () => canRunHeavyMotion() && !window.StudioMotion?.onboardingActive &&
     (window.StudioMotion?.level ? window.StudioMotion.level === 'full' :
       !reduced.matches && !['reduced', 'paused'].includes(document.documentElement.dataset.motion));
   const clamp = (value, max = 1) => Math.max(0, Math.min(max, value));
@@ -56,6 +58,10 @@
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', {alpha: false});
     if (!context) return;
+    if (!canRunHeavyMotion()) {
+      mountSample(track, fabric, slider, counter, canvas, context);
+      return;
+    }
     canvas.width = frameWidth;
     canvas.height = frameHeight;
     canvas.className = 'scarf-sequence-canvas';
@@ -257,6 +263,40 @@
     clock?.subscribeScroll(schedule);
     watchMotion(sync);
     sync();
+  }
+
+  function mountSample(track, fabric, slider, counter, canvas, context) {
+    track.dataset.scarfMounted = 'sample';
+    canvas.width = frameWidth / 2;
+    canvas.height = frameHeight / 2;
+    canvas.className = 'scarf-sequence-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    fabric.append(canvas);
+    fabric.removeAttribute('data-pointer-mode');
+    slider.max = String(cells - 1);
+    if (counter) counter.textContent = '1 / ' + cells;
+    slider.setAttribute('aria-valuetext', 'Sample 1 of ' + cells);
+    const label = track.querySelector('label[for="' + slider.id + '"]');
+    if (label) label.textContent = 'Scarf stills';
+    let sprite;
+    slider.addEventListener('input', async () => {
+      if (!sprite) {
+        const image = new Image();
+        const root = new URL(track.dataset.scarfScroll || pageRoot + 'assets/scarf1000/', document.baseURI);
+        image.src = new URL('preview.webp', root);
+        sprite = image.decode().then(() => image).catch(() => null);
+      }
+      const image = await sprite;
+      if (!image) return;
+      const cell = Number(slider.value);
+      const width = canvas.width;
+      const height = canvas.height;
+      context.drawImage(image, cell % columns * width, Math.floor(cell / columns) * height,
+        width, height, 0, 0, width, height);
+      fabric.classList.add('sequence-ready');
+      if (counter) counter.textContent = (cell + 1) + ' / ' + cells;
+      slider.setAttribute('aria-valuetext', 'Sample ' + (cell + 1) + ' of ' + cells);
+    });
   }
 
   document.querySelectorAll('[data-scarf-scroll]').forEach(mountScroll);

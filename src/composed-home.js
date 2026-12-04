@@ -1,3 +1,4 @@
+import { canRunHeavyMotion } from './motion-budget.js';
 import './scarf-sequence.js';
 import { motionPermitted, expandCover, transitionLayout, magneticLinks, titleScramble, depthPreview, presentContentStack } from './section-techniques.js';
 import { posterTimeline } from './upstream/crafex/poster-timeline.js';
@@ -213,6 +214,9 @@ function renderPreview(index, opener, origin, kind){
   underlyingTitle.textContent=record.title;
   $('[data-preview-category]',preview).textContent=record.category;
   $('[data-preview-description]',preview).textContent=record.description;
+  const credit = $('[data-preview-credit]',preview);
+  credit.href = 'source-credits/index.html#' + encodeURIComponent(record.id);
+  credit.textContent = fileCards[index].dataset.referenceBadge;
   $('[data-preview-record]',preview).href=record.href;
   $('[data-preview-brief]',preview).href='create/index.html?reference='+encodeURIComponent(record.id);
   preview.showModal();
@@ -334,6 +338,10 @@ roomButtons.forEach((button,i)=>{
 roomLaunch.addEventListener('click',async ()=>{
   const key=roomButtons[roomIndex].dataset.homeRoom;
   const pane=$('[data-room-panel="'+key+'"]',workbench);
+  if (key!=='corridor' && !canRunHeavyMotion()) {
+    location.assign(roomButtons[roomIndex].dataset.destination);
+    return;
+  }
   roomLaunch.disabled=true;
   roomLaunch.firstChild.textContent='Opening… ';
   try {
