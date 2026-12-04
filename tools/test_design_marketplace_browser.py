@@ -1,7 +1,7 @@
 """Real Chromium UI regression. External frames are intercepted ONLY for the deterministic UI test."""
 import contextlib, json, os, pathlib, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 DIST=ROOT/'dist'
 CAT=json.loads((DIST/'assets/library/catalog.json').read_text())
@@ -101,7 +101,7 @@ with sync_playwright() as pw:
     assert titles[0]!=titles[1],titles
     page.locator('#use-design').click()
     page.wait_for_url('**/create/index.html?reference=os-template-libraries-start-bootstrap-freelancer')
-    assert page.get_by_text('Start Bootstrap Freelancer',exact=True).first.is_visible()
+    expect(page.locator('#bp-catalog-details summary')).to_contain_text('Start Bootstrap Freelancer')
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
     page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
     page.wait_for_selector('#review-dialog[open]')
