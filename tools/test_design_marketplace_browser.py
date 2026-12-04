@@ -1,0 +1,84 @@
+"""Real Chromium UI regression. External frames are intercepted ONLY for the deterministic UI test."""
+import contextlib, json, os, pathlib, threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+DIST=ROOT/'dist'
+CAT=json.loads((DIST/'assets/library/catalog.json').read_text())
+CORE=[x for x in CAT['items'] if x['marketCore']]
+OUT=ROOT/'marketplace-qa'
+OUT.mkdir(exist_ok=True)
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(DIST),**kwargs)
+    def log_message(self,*args): pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}/'
+def mock(route):
+    if route.request.url.startswith(base): route.continue_()
+    elif route.request.resource_type=='document':
+        route.fulfill(status=200,content_type='text/html',body='<title>QA fixture — not original source</title><main>Sandbox fixture</main>')
+    else: route.abort()
+def width(page):
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Horizontal overflow: '+page.url
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+    ctx=browser.new_context(viewport={'width':1440,'height':1000},reduced_motion='reduce')
+    ctx.route('**/*',mock)
+    page=ctx.new_page()
+    errors=[]
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.goto(base+'design/index.html')
+    page.wait_for_selector('.product')
+    assert page.locator('.results-bar h2').inner_text()=='110 designs'
+    assert page.locator('.product').count()==24
+    page.screenshot(path=str(OUT/'catalogue-desktop.png'),full_page=True)
+    page.get_by_role('button',name='Show more designs').click()
+    assert page.locator('.product').count()==48
+    page.locator('.product .save').first.click()
+    assert page.locator('#saved-count').inner_text()=='1'
+    page.locator('#saved-toggle').click()
+    assert page.locator('.product').count()==1
+    page.locator('#saved-toggle').click()
+    for item in CORE:
+        page.goto(base+'design/'+item['id']+'/index.html',wait_until='domcontentloaded')
+        page.wait_for_selector('.info h1')
+        assert page.locator('.info h1').inner_text()==item['name'],item['id']
+        assert page.locator('.buybox a.primary').get_attribute('href').endswith('reference='+item['id'])
+        assert page.locator('.media-panel a.primary').get_attribute('href').find('design='+item['id'])>=0
+        assert '₹' in page.locator('.buybox .price').inner_text()
+        width(page)
+        page.goto(base+'design/preview/index.html?design='+item['id'],wait_until='domcontentloaded')
+        page.wait_for_function('(name) => document.querySelector("#current-name").textContent===name',arg=item['name'])
+        mapped=bool(item.get('localSource') or item.get('originalHtmlPath') or item.get('liveDemo') or item.get('originalChildren'))
+        if mapped:
+            page.wait_for_selector('#device iframe',state='attached')
+            assert 'veloryz-studios' in page.locator('#preview-address').input_value()
+        else:
+            assert page.locator('#device').get_attribute('data-state')=='unavailable'
+    sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
+    page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
+    page.wait_for_selector('#review-dialog[open]')
+    page.locator('#review-notes').fill('Local QA review')
+    page.locator('#review-save').click()
+    assert 'saved' in page.locator('#review-status').inner_text().lower()
+    page.locator('#review-dialog form button').click()
+    page.locator('button[data-device=phone]').click()
+    assert page.locator('#device').get_attribute('data-device')=='phone'
+    page.locator('#url-tag').click()
+    assert 'veloryz-studios' not in page.locator('#preview-address').input_value()
+    page.screenshot(path=str(OUT/'preview-controls-desktop.png'))
+    for w,h in [(768,1024),(390,844)]:
+        page.set_viewport_size({'width':w,'height':h})
+        page.goto(base+'design/index.html')
+        page.wait_for_selector('.product')
+        width(page)
+        page.screenshot(path=str(OUT/f'catalogue-{w}.png'),full_page=True)
+        page.goto(base+'design/'+sample['id']+'/index.html')
+        page.wait_for_selector('.info h1')
+        width(page)
+        page.screenshot(path=str(OUT/f'detail-{w}.png'),full_page=True)
+    assert not errors,errors
+    browser.close()
+server.shutdown()
+print('PASS: 110 exact product/preview routes, selection, quote handoff, saving, URL tag, review, desktop/tablet/mobile layout; external content was mocked, NOT verified.')
