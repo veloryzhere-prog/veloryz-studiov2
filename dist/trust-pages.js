@@ -40,12 +40,12 @@
         try {
           if(!window.VeloryzWorkflow?.sendQuick)throw Error('The submission connection did not load. Reload; keep a copy of your brief.');
           const result=await window.VeloryzWorkflow.sendQuick({name:data.get('name').trim(),email:data.get('email').trim(),projectName:data.get('projectName').trim(),projectType:data.get('projectType'),reference:data.get('reference'),timeline:data.get('timeline'),budget:data.get('budget'),goal:data.get('goal').trim(),consent:data.get('consent')==='on'});
-          status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review; no payment is due. '+(result.receipt==='queued'?'A registration email attempt is queued. Check Inbox and Spam.':'Automatic email is not configured; keep your reference and contact the studio.');
-          open.href='https://veloryz.online/client/';open.textContent='Open client workspace';open.removeAttribute('target');actions.hidden=false;open.focus();
+          status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review; no payment is due. '+(result.receipt==='queued'?'One email will include your client login code and PDF brief summary. Check Inbox and Spam.':'Automatic email is not configured; keep your reference and contact the studio.');
+          open.href='https://veloryz.online/client/';open.textContent='Open client workspace';open.removeAttribute('target');actions.hidden=false;window.VeloryzWorkflow.showReceipt(result);
         } catch(error) {
           status.textContent=error.message||'Submission was not confirmed. Your details remain here.';
           if(window.VeloryzWorkflow?.pending()&&!form.querySelector('[data-brief-retry]')){
-            const retry=document.createElement('button');retry.type='button';retry.className='atlas-button';retry.dataset.briefRetry='';retry.textContent='Retry saved original submission';retry.onclick=async()=>{retry.disabled=true;try{const result=await window.VeloryzWorkflow.retry();status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review.';retry.remove()}catch(error){status.textContent=error.message}finally{retry.disabled=false}};status.after(retry);
+            const retry=document.createElement('button');retry.type='button';retry.className='atlas-button';retry.dataset.briefRetry='';retry.textContent='Retry saved original submission';retry.onclick=async()=>{retry.disabled=true;try{const result=await window.VeloryzWorkflow.retry();status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review.';retry.remove();window.VeloryzWorkflow.showReceipt(result)}catch(error){status.textContent=error.message}finally{retry.disabled=false}};status.after(retry);
           }
         } finally {controls.forEach((node,index)=>node.disabled=states[index]);form.removeAttribute('aria-busy');}
         return;

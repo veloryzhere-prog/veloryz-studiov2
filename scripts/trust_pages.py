@@ -125,7 +125,7 @@ def brief_form(page, relative, references):
 </div>
 <label>What would you like to build?<textarea name="goal" minlength="10" maxlength="1000" rows="5" required></textarea></label>
 <label><input type="checkbox" name="consent" style="width:18px;height:18px;min-height:0;display:inline-block;vertical-align:middle;padding:0" required> I want VELORYZ to review this enquiry and contact me. I understand the {policy}. This is not a paid booking.</label>
-<p>Submit sends your answers to the existing private studio project inbox and queues a registration email attempt. Workspace access follows studio review. WhatsApp opens a message for you to send.</p>
+<p>Submit registers your project and automatically prepares a private workspace. One email will include your client login code, project reference and PDF brief summary. Scope, quote and schedule remain subject to studio review. WhatsApp opens a message for you to send.</p>
 <div class="atlas-actions"><button type="submit" class="atlas-button solid">Submit project enquiry</button><button type="submit" name="channel" value="whatsapp" class="atlas-button">Prepare WhatsApp message</button></div>
 <p data-brief-status role="status" aria-live="polite"></p><div class="atlas-actions" data-brief-actions hidden><a data-brief-open class="atlas-button solid" rel="noopener noreferrer">Open message</a><button type="button" class="atlas-button" data-brief-copy>Copy brief</button></div>
 </form><aside class="trust-card"><h2>Contact the studio directly</h2><p>Email {direct} for a project or collaboration. For a short audio or screen-share conversation, {link(page, relative, 'book/index.html', 'request a discovery call')}.</p>

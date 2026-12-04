@@ -37,7 +37,7 @@ def save(path, html):
             'atlas.css', 'trust-pages.js'), 'trust-v2')
         updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'production-film'))
         updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
-        updated_assets['trust-pages.js']='connected-20261204-2'
+        updated_assets['trust-pages.js']='onboarding-20261204-3'
         def versioned(match):
             url = urlsplit(match.group(2))
             version = updated_assets.get(url.path.rsplit('/',1)[-1])
@@ -430,7 +430,7 @@ def legacy_assets(page, markup):
 
 def project_page(r):
     planner='<section class="atlas-band"><div class="trust-card"><h2>Build a complete project brief</h2><p>Use the seven-stage planner for business context, design, scope, budget and contact details. Submit the full brief to the same studio inbox.</p>'+a(r['path'],'create/planner/index.html','Open detailed project planner','atlas-button solid')+'</div></section>'
-    return doc_shell(r, intro(r) + planner + brief_form(r['path'], relative, active), scripts=('workflow-transport.js?v=2','trust-pages.js',))
+    return doc_shell(r, intro(r) + planner + brief_form(r['path'], relative, active), scripts=('workflow-transport.js?v=3','trust-pages.js',))
 
 def article_url(page, raw):
     url = urlsplit(raw)
@@ -683,5 +683,6 @@ def main():
     print(f'Generated {len(routes)} public pages, {len(docs)} guide pages and {len(active)} design records.')
 
 if __name__ == '__main__': main()
+
 
 
