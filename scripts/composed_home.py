@@ -53,10 +53,11 @@ def asset(key):
 
 def feature_cards(records):
     cards=[]
-    for key,category,desc in FEATURED[1:4]:
+    for index,(key,category,desc) in enumerate(FEATURED):
         record=records[key]
         name=e(record['name'])
-        cards.append(f'''<li class="project-file" data-project data-title="{name}" data-category="{e(category)}" data-description="{e(desc)}" data-id="{e(key)}" data-reference-badge="{e(record["referenceBadge"])}">
+        hidden='' if 1 <= index <= 3 else ' hidden'
+        cards.append(f'''<li class="project-file"{hidden} data-project data-title="{name}" data-category="{e(category)}" data-description="{e(desc)}" data-id="{e(key)}" data-reference-badge="{e(record["referenceBadge"])}">
   <a href="{e(record['path'])}" data-project-open><span class="project-thumb library-art"><img src="{asset(key)}" alt="" loading="lazy" width="500" height="315"></span>
   <span class="project-file-copy"><strong>{name}</strong><small>{e(category)}</small></span></a><a class="reference-credit" href="source-credits/index.html#{e(key)}">{e(record["referenceBadge"])}</a>
 </li>''')
