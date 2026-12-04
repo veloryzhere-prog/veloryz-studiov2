@@ -9,7 +9,7 @@ function art(x,large=false){
  const missing=()=>{p.dataset.kind="missing";p.replaceChildren(add(e("div","empty-art"),e("span","empty-mark","↗"),e("strong","",x.name),e("small","","Original screenshot not supplied")))};
  const windowBar=add(e("div","art-chrome"),add(e("span","chrome-dots"),e("i"),e("i"),e("i")),e("span","chrome-label",kind==="screenshot"?"SOURCE VIEW":"PUBLISHER COVER"),e("span","","↗"));
  if(!image){missing();return p}
- const im=e("img");im.src=image;im.alt=x.name+(kind==="screenshot"?" — source screenshot":" — publisher cover");im.loading=large?"eager":"lazy";im.decoding="async";im.referrerPolicy="no-referrer";im.onerror=missing;p.append(windowBar,im);
+ const im=e("img");im.src=image;im.alt=x.name+(kind==="screenshot"?" — source screenshot":" — publisher cover");im.loading=large?"eager":"lazy";im.decoding="async";im.referrerPolicy="no-referrer";im.onerror=()=>{const backup=url('assets/library/'+x.id+'.webp');if(isLocal&&im.src!==backup){im.src=backup;return}missing()};p.append(windowBar,im);
  return p
 }
 function badge(x){return e("span","state"+(available(x)?"":" reference"),state(x))}

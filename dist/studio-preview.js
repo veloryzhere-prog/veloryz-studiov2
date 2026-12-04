@@ -141,9 +141,9 @@
     return safeExternal(record.referenceScreenshot)||(local?new URL('assets/library/'+record.id+'.webp',root).href:safeExternal(record.previewImageKind==='upstream-screenshot'?record.previewImage:''));
   }
   function unavailable(reason, tryLive) {
-    frame?.remove();frame=null;showMessage(reason,true);device.dataset.state='unavailable';
+    frame?.remove();frame=null;showMessage(reason,Boolean(sources(current).length));device.dataset.state='unavailable';$('blank-preview').hidden=true;
     const screenshot=sourceImage(current);
-    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>img.remove();message.append(img,node('p','reference-screenshot-label','Original-source image · not interactive'));}
+    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(current.id);const backup=new URL('assets/library/'+current.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove()};message.append(img,node('p','reference-screenshot-label','Original-source image · not interactive'));}
     const actions=node('div','preview-fallback-actions','');
     const original=safeExternal(current.source);if(original){const a=node('a','','Open original source ↗');a.href=original;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
     if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>load(true));actions.append(button)}
