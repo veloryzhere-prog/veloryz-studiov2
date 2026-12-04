@@ -1,184 +1,226 @@
-/* The poster stays available while the sandboxed demo starts. */
 (() => {
- 'use strict';
- const data = document.getElementById('vz-design-data');
- const content = document.getElementById('vz-concept');
- const stage = document.getElementById('vz-stage');
- if (!data || !content || !stage) return;
+  const records = window.VELORYZ_CATALOG.items.filter(item => item.enabled);
+  const byId = new Map(records.map(record => [record.id, record]));
+  const installed = JSON.parse(document.getElementById('studio-installed-previews').textContent);
+  const root = new URL(document.body.dataset.root, location.href);
+  const $ = id => document.getElementById(id);
+  const search = $('design-search');
+  const category = $('category');
+  const list = $('design-list');
+  const device = $('device');
+  const status = $('status');
+  const message = $('frame-message');
+  const stage = $('canvas');
+  const rail = $('catalog');
+  const browse = $('browse');
+  const credits = $('credits');
+  const sourceSwitch = $('switch-demo');
+  const presets = [...document.querySelectorAll('[data-device]')].filter(control => control.tagName === 'BUTTON');
+  const narrow = matchMedia('(max-width: 550px)');
+  let current, frame, timer, mode;
 
- let design;
- try { design = JSON.parse(data.textContent); } catch { return; }
- const poster = content.querySelector('[data-vz-poster]');
- const posterImage = poster.querySelector('img');
- const caption = document.getElementById('vz-preview-caption');
- const widthOutput = document.getElementById('vz-preview-width');
- const zoom = document.querySelector('[data-vz-zoom]');
- const restart = document.querySelector('[data-vz-restart]');
- const progress = document.getElementById('vz-progress-fill');
- const overflow = document.querySelector('.vz-market-immersive-app') || stage;
- const devices = [...document.querySelectorAll('[data-vz-device]')].filter(el => el.tagName === 'BUTTON');
- const dialog = document.getElementById('vz-studio-about');
- const credits = document.getElementById('vz-made-with');
- const referenceLabel = design.previewKind === 'studio-demo' ? 'Studio demo screenshot' :
-  design.previewKind === 'github-repository-cover' ? 'Repository cover' :
-  design.previewKind === 'upstream-screenshot' ? 'Source screenshot' : 'Design reference';
- let frame, timer;
+  for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
- function setStatus(value) {
-  if (caption && caption.textContent !== value) caption.textContent = value;
- }
+  function safeExternal(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+    } catch { return ''; }
+  }
+  function link(id, href) {
+    const node = $(id);
+    node.hidden = !href;
+    if (href) node.href = href;
+    else node.removeAttribute('href');
+  }
+  function cardUrl(id) {
+    const url = new URL(location.href);
+    url.searchParams.set('design',id);
+    url.searchParams.delete('mode');
+    return url;
+  }
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+  function renderList() {
+    const query = search.value.trim().toLocaleLowerCase();
+    const selected = category.value;
+    const filtered = records.filter(item => (!selected || item.category === selected) &&
+      `${item.name} ${item.category} ${item.author || ''}`.toLocaleLowerCase().includes(query));
+    $('result-count').value = `${filtered.length} of ${records.length} designs`;
+    list.replaceChildren(...filtered.map(item => {
+      const anchor = node('a','design-link','');
+      anchor.href = cardUrl(item.id);
+      anchor.dataset.id = item.id;
+      if (item.id === current?.id) anchor.setAttribute('aria-current','true');
+      const tile = node('span','design-tile',item.name.split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase());
+      tile.setAttribute('aria-hidden','true');
+      const index = records.indexOf(item);
+      tile.style.setProperty('--tile',['#eadfec','#e6e8ce','#f1dbcd','#e0e9f0'][index % 4]);
+      const label = node('span','', '');
+      label.append(node('strong','',item.name),node('small','',item.category));
+      anchor.append(tile,label);
+      return anchor;
+    }));
+    if (!filtered.length) list.append(node('p','','No designs match your search.'));
+  }
 
- function updateProgress(percent) {
-  if (progress) progress.style.transform = 'scaleX(' + (percent / 100) + ')';
- }
+  function selectDevice(value, updateUrl = false) {
+    device.dataset.device = value;
+    presets.forEach(control => control.setAttribute('aria-pressed',String(control.dataset.device === value)));
+    if (updateUrl) {
+      const url = new URL(location.href);
+      url.searchParams.set('viewport',value);
+      history.replaceState(null,'',url);
+    }
+  }
+  new ResizeObserver(() => { $('width').textContent = `${device.clientWidth} px`; }).observe(device);
 
- function syncWidth() {
-  if (widthOutput) widthOutput.value = Math.round(content.clientWidth) + ' px';
- }
+  function showMessage(text, failed = false) {
+    device.dataset.state = failed ? 'failed' : 'loading';
+    message.hidden = false;
+    message.replaceChildren(node('p','',text));
+    if (failed) {
+      const retry = node('button','','Try again');
+      retry.type = 'button';
+      retry.addEventListener('click',() => load(mode));
+      message.append(retry);
+    }
+  }
 
- function setPoster(state, message) {
-  poster.hidden = false;
-  stage.dataset.previewState = state;
-  if (frame) frame.tabIndex = -1;
-  if (zoom) zoom.hidden = !posterImage || posterImage.hidden;
-  if (restart) restart.disabled = true;
-  setStatus(message);
- }
+  function command(action) {
+    frame?.contentWindow?.postMessage({type:'veloryz:preview-command',id:current.id,command:action},'*');
+  }
 
- function showLive(event) {
-  clearTimeout(timer);
-  const focusedPoster = poster.contains(document.activeElement);
-  const wasReady = stage.dataset.previewState === 'ready';
-  poster.hidden = true;
-  frame.tabIndex = 0;
-  stage.dataset.previewState = 'ready';
-  if (zoom) zoom.hidden = true;
-  if (restart) restart.disabled = false;
-  setStatus(event.degraded ? 'Live demo · some media may be unavailable' : 'Live demo');
-  if (focusedPoster && !wasReady) content.focus({preventScroll:true});
- }
+  function load(nextMode, switchedForFailure = false) {
+    clearTimeout(timer);
+    frame?.remove();
+    mode = nextMode;
+    const source = mode === 'source';
+    const url = new URL((source ? 'design-source-previews/' : 'design/live/') + current.id + '/index.html',root);
+    if (source) url.pathname = url.pathname.replace(/index\.html$/,'');
+    else url.searchParams.set('v','1');
+    let preference;
+    try { preference = localStorage.getItem('veloryz-motion-preference'); } catch {}
+    if (preference === 'paused' || preference !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      url.searchParams.set('motion','reduced');
+    }
+    link('open-demo',source ? '' : url.href);
+    showMessage(switchedForFailure ? 'Opening the Veloryz HTML demo…' : 'Opening the HTML demo…');
+    $('top').hidden = true;
+    status.textContent = source ? 'Loading source demo…' : 'Loading Veloryz demo…';
+    sourceSwitch.hidden = !Object.hasOwn(installed,current.id);
+    sourceSwitch.textContent = source ? 'Try Veloryz demo' : 'Try source demo';
+    const next = document.createElement('iframe');
+    next.title = current.name + ' interactive HTML demo';
+    next.setAttribute('sandbox','allow-scripts');
+    next.referrerPolicy = 'no-referrer';
+    next.tabIndex = -1;
+    next.src = url.href;
+    next.addEventListener('load',() => { if (next === frame) command('report'); });
+    frame = next;
+    device.append(frame);
+    timer = setTimeout(() => {
+      if (frame !== next || device.dataset.state === 'ready') return;
+      if (source) load('concept',true);
+      else { showMessage('The HTML demo could not load.',true); status.textContent = 'Demo unavailable'; }
+    },source ? 5500 : 8000);
+  }
 
- function command(name) {
-  // The sandboxed document has an opaque origin. These commands contain no user data.
-  frame?.contentWindow?.postMessage({type:'veloryz:preview-command',id:design.id,command:name}, '*');
- }
-
- function loadSite() {
-  if (!design.isRunnable || !design.localSource) return;
-  clearTimeout(timer);
-  if (document.activeElement === frame) content.focus({preventScroll:true});
-  frame?.remove();
-  const iframe = document.createElement('iframe');
-  iframe.className = 'vz-market-live-iframe';
-  iframe.title = design.name + ' interactive demo';
-  iframe.setAttribute('sandbox', 'allow-scripts');
-  iframe.referrerPolicy = 'no-referrer';
-  iframe.addEventListener('load', () => {
-   if (frame !== iframe) return;
-   command('report');
+  window.addEventListener('message',event => {
+    if (event.source !== frame?.contentWindow || event.origin !== 'null' ||
+        event.data?.id !== current?.id || event.data.type !== 'veloryz:preview-ready' || event.data.ok !== true) return;
+    clearTimeout(timer);
+    device.dataset.state = 'ready';
+    message.hidden = true;
+    frame.tabIndex = 0;
+    $('top').hidden = false;
+    status.textContent = mode === 'source' ? 'Source HTML demo' + (event.data.degraded ? ' · some media may be unavailable' : '') : 'Original Veloryz HTML demo';
   });
-  // Workers Static Assets canonicalizes an index.html request to its directory.
-  const source = new URL(design.localSource.replace(/index\.html$/, ''), location.href);
-  source.searchParams.set('v', '1');
-  let choice;
-  try { choice = localStorage.getItem('veloryz-motion-preference'); } catch {}
-  if (choice === 'paused' || choice !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-   source.searchParams.set('motion', 'reduced');
+
+  function openRecord(item, sourceMode, updateUrl = true) {
+    if (!item) return;
+    current = item;
+    $('current-name').textContent = item.name;
+    $('current-category').textContent = item.category;
+    document.title = item.name + ' · Live Design Gallery · Veloryz Studio V2';
+    const original = Object.hasOwn(installed,item.id);
+    const nextMode = original && sourceMode !== 'concept' ? 'source' : 'concept';
+    const url = cardUrl(item.id);
+    if (original && nextMode === 'concept') url.searchParams.set('mode','concept');
+    if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
+    link('use-design',new URL('create/index.html?reference='+encodeURIComponent(item.id),root).href);
+    $('use-design').firstChild.textContent = item.rights === 'restricted' ? 'Use as inspiration ' : 'Use this design ';
+    $('credits-name').textContent = item.name;
+    $('credits-author').textContent = item.author || 'See source';
+    $('credits-license').textContent = item.license || 'See publisher terms';
+    $('credits-note').textContent = 'The Veloryz demo uses an original interface and fictional data. The listed source retains its own terms.';
+    link('source-site',safeExternal(item.source));
+    link('publisher-site',safeExternal(item.liveDemo));
+    const bundle = 'design-source-previews/'+item.id+'/';
+    link('source-license',original ? new URL(bundle+'LICENSE',root).href : '');
+    link('source-assets',original && installed[item.id].credits ? new URL(bundle+'CREDITS.md',root).href : '');
+    for (const anchor of list.querySelectorAll('[data-id]')) {
+      if (anchor.dataset.id === item.id) anchor.setAttribute('aria-current','true');
+      else anchor.removeAttribute('aria-current');
+    }
+    load(nextMode);
   }
-  iframe.src = source.href;
-  frame = iframe;
-  setPoster('loading', 'Loading live demo…');
-  updateProgress(0);
-  content.append(iframe);
-  timer = setTimeout(() => {
-   if (frame === iframe && stage.dataset.previewState === 'loading') {
-    setPoster('fallback', 'Live demo is taking longer · ' + referenceLabel + ' shown');
-   }
-  }, 7000);
- }
 
- window.addEventListener('message', event => {
-  if (!frame || event.source !== frame.contentWindow || event.origin !== 'null') return;
-  const msg = event.data;
-  if (msg?.id !== design.id) return;
-  if (msg.type === 'veloryz:preview-ready' && msg.ok === true) showLive(msg);
-  if (msg.type === 'veloryz:preview-progress' && stage.dataset.previewState === 'ready' &&
-      Number.isFinite(msg.percent) && msg.percent >= 0 && msg.percent <= 100) updateProgress(msg.percent);
- });
-
- function fallbackImage(image) {
-  const fallback = image.dataset.fallbackSrc;
-  if (fallback && !image.dataset.fallbackTried && image.src !== fallback) {
-   image.dataset.fallbackTried = '1';
-   image.src = fallback;
-   return;
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    const selectedDevice = params.get('viewport');
+    selectDevice(presets.some(control => control.dataset.device === selectedDevice) ? selectedDevice : narrow.matches ? 'phone' : 'desktop');
+    openRecord(byId.get(params.get('design')) || records[0],params.get('mode'),false);
   }
-  image.hidden = true;
-  if (image === posterImage) {
-   poster.querySelector('.vz-view-empty').hidden = false;
-   if (zoom) zoom.hidden = true;
-   if (!design.isRunnable) setStatus(design.demo ? 'Publisher demo available' : 'Source information');
-  }
- }
-
- document.addEventListener('error', event => {
-  if (event.target instanceof HTMLImageElement && event.target.hasAttribute('data-fallback-src')) fallbackImage(event.target);
- }, true);
- for (const image of document.querySelectorAll('img[data-fallback-src]')) {
-  if (image.complete && !image.naturalWidth) fallbackImage(image);
- }
-
- function selectDevice(value) {
-  stage.dataset.vzDevice = value;
-  devices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.vzDevice === value)));
-  syncWidth();
- }
-
- const initialDevice = new URL(location.href).searchParams.get('viewport');
- selectDevice(devices.some(button => button.dataset.vzDevice === initialDevice) ? initialDevice :
-  (matchMedia('(max-width: 550px)').matches ? 'mobile' : 'desktop'));
- for (const button of devices) button.addEventListener('click', () => {
-  selectDevice(button.dataset.vzDevice);
-  if (design.mode === 'immersive') {
-   const url = new URL(location.href);
-   url.searchParams.set('viewport', button.dataset.vzDevice);
-   history.replaceState(history.state, '', url);
-  }
- });
- if (typeof ResizeObserver === 'function') new ResizeObserver(syncWidth).observe(content);
-
- for (const button of document.querySelectorAll('[data-vz-reload]')) {
-  button.hidden = !design.isRunnable;
-  button.addEventListener('click', loadSite);
- }
- restart?.addEventListener('click', () => command('top'));
- zoom?.addEventListener('click', () => {
-  const active = poster.classList.toggle('vz-view-actual');
-  zoom.setAttribute('aria-pressed', String(active));
-  zoom.textContent = active ? 'Fit artwork' : 'Actual size';
-  poster.scrollTo({top:0,left:0,behavior:'instant'});
- });
- const fullscreen = document.querySelector('[data-vz-fullscreen]');
- if (fullscreen) {
-  fullscreen.hidden = !document.fullscreenEnabled || !overflow.requestFullscreen;
-  fullscreen.addEventListener('click', async () => {
-   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await overflow.requestFullscreen();
-   } catch { setStatus('This browser could not open fullscreen'); }
+  window.addEventListener('popstate',restore);
+  search.addEventListener('input',renderList);
+  category.addEventListener('change',renderList);
+  list.addEventListener('click',event => {
+    const anchor = event.target.closest('a[data-id]');
+    if (!anchor || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openRecord(byId.get(anchor.dataset.id));
+    if (rail.hasAttribute('data-open')) { closeRail(); stage.focus(); }
   });
-  document.addEventListener('fullscreenchange', () => {
-   fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
-   syncWidth();
+  function closeRail() { rail.removeAttribute('data-open'); browse.setAttribute('aria-expanded','false'); }
+  browse.addEventListener('click',() => {
+    const open = rail.toggleAttribute('data-open');
+    browse.setAttribute('aria-expanded',String(open));
+    if (open) search.focus();
   });
- }
- credits?.addEventListener('click', () => dialog?.showModal());
- dialog?.addEventListener('close', () => credits?.focus());
- if (design.isRunnable && design.mode === 'detail' && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-   if (entry.isIntersecting) { observer.disconnect(); loadSite(); }
-  }, {rootMargin:'160px'});
-  observer.observe(stage);
- } else if (design.isRunnable) loadSite();
- else setPoster('reference', design.demo ? referenceLabel + ' · publisher demo available' : referenceLabel);
+  $('close-browse').addEventListener('click',() => { closeRail(); browse.focus(); });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && rail.hasAttribute('data-open')) { closeRail(); browse.focus(); }
+  });
+  const step = delta => {
+    const idx = (records.indexOf(current) + delta + records.length) % records.length;
+    openRecord(records[idx]);
+    list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+  };
+  $('previous').addEventListener('click',() => step(-1));
+  $('next').addEventListener('click',() => step(1));
+  for (const button of presets) button.addEventListener('click',() => selectDevice(button.dataset.device,true));
+  $('reload').addEventListener('click',() => load(mode));
+  $('top').addEventListener('click',() => command('top'));
+  sourceSwitch.addEventListener('click',() => openRecord(current,mode === 'source' ? 'concept' : 'source'));
+  $('credits-button').addEventListener('click',() => credits.showModal());
+  credits.addEventListener('close',() => $('credits-button').focus());
+  const fullscreen = $('fullscreen');
+  fullscreen.hidden = !document.fullscreenEnabled || !stage.requestFullscreen;
+  fullscreen.addEventListener('click',async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch { status.textContent = 'Fullscreen is unavailable in this browser.'; }
+  });
+  document.addEventListener('fullscreenchange',() => {
+    fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+  });
+  renderList();
+  restore();
+  list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
 })();

@@ -4,70 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<title>Design Preview · VELORYZ Studio V2</title>
+<title>Live Design Gallery · Veloryz Studio V2</title>
 <link rel="icon" href="../../assets/brand/veloryz-mark.svg">
-<link rel="stylesheet" href="../../studio-preview.css?v=1">
+<link rel="stylesheet" href="../../studio-preview.css?v=2">
 <script src="../../assets/library/catalog.js" defer></script>
-<script src="../../studio-preview-page.js?v=1" defer></script>
-<script src="../../studio-preview.js?v=1" defer></script>
+<script src="../../studio-preview.js?v=2" defer></script>
 </head>
-<body class="vz-market-body vz-market-immersive" data-root="../../">
-<a class="vz-market-skip" href="#vz-concept">Skip to design preview</a>
-<main class="vz-market-immersive-app">
- <header class="vz-market-immersive-head">
-  <a class="vz-view-back" href="../index.html">← Library</a>
-  <div class="vz-market-immersive-title"><p data-preview-category>VELORYZ Studio V2</p><h1 data-preview-name>Design preview</h1></div>
-  <nav aria-label="Project actions">
-   <a class="vz-view-details" data-preview-details hidden>Details</a>
-   <a class="vz-market-preview-start" data-preview-project hidden>Use this design ↗</a>
-  </nav>
+<body data-root="../../">
+<a href="#canvas" class="skip">Skip to live demo</a>
+<div class="preview-app">
+ <header class="mast">
+  <a class="studio" href="../index.html" aria-label="Back to the design library"><img src="../../assets/brand/veloryz-mark.svg" width="32" height="32" alt=""><span>Veloryz <small>Studio V2</small></span></a>
+  <div class="mast-title"><h1>Live Design Gallery</h1></div>
+  <a class="library-link" href="../index.html">Design library</a>
  </header>
- <div class="vz-market-immersive-tools">
-  <div class="vz-market-devices" role="group" aria-label="Preview viewport">
-   <button type="button" data-vz-device="desktop" aria-pressed="true">Desktop</button>
-   <button type="button" data-vz-device="tablet" aria-pressed="false">Tablet</button>
-   <button type="button" data-vz-device="mobile" aria-pressed="false">Phone</button>
-  </div>
-  <div class="vz-market-actions">
-   <output id="vz-preview-width" aria-label="Preview width"></output>
-   <button data-vz-restart type="button" hidden>Back to top</button>
-   <button data-vz-reload type="button" hidden>Reload</button>
-   <button data-vz-zoom type="button" aria-pressed="false" hidden>Actual size</button>
-   <button data-vz-fullscreen type="button">Fullscreen</button>
-  </div>
- </div>
- <div class="vz-market-immersive-canvas">
-  <div class="vz-market-device-shell" id="vz-stage" data-vz-device="desktop" data-preview-state="reference">
-   <div class="vz-market-display" id="vz-concept" role="region" aria-label="Design canvas" tabindex="0">
-    <div class="vz-view-poster" data-vz-poster>
-     <div class="vz-view-empty">
-      <h2 data-empty-heading>Choose a design to preview</h2>
-      <p data-empty-description>The library includes hosted demos and visual references.</p>
-      <a data-empty-link href="../index.html">Browse designs ↗</a>
-     </div>
+ <div class="workspace">
+  <aside class="catalog" id="catalog" aria-label="Designs">
+   <div class="catalog-head">
+    <div class="catalog-title"><label for="design-search">Find a design</label><button id="close-browse" type="button" aria-label="Close design list">×</button></div>
+    <input id="design-search" type="search" placeholder="Search by name or category">
+    <label class="sr-only" for="category">Category</label>
+    <select id="category"><option value="">All categories</option></select>
+    <output id="result-count"></output>
+   </div>
+   <nav id="design-list" aria-label="Choose a demo"></nav>
+  </aside>
+  <main class="stage" id="canvas" tabindex="-1">
+   <div class="current">
+    <div class="current-name"><span id="current-category">Design catalogue</span><h2 id="current-name">Choose a design</h2></div>
+    <div class="current-actions">
+     <button type="button" id="browse" aria-controls="catalog" aria-expanded="false">Browse designs</button>
+     <div class="stepper" role="group" aria-label="Switch design"><button type="button" id="previous" aria-label="Previous design">←</button><button type="button" id="next" aria-label="Next design">→</button></div>
+     <a class="use-design" id="use-design" hidden>Use this design</a>
     </div>
    </div>
-  </div>
+   <div id="preview-tools" class="tools">
+    <div class="devices" role="group" aria-label="Demo size">
+     <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+     <button type="button" data-device="tablet" aria-pressed="false">Tablet</button>
+     <button type="button" data-device="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="utility">
+     <span id="width" aria-label="Viewport width"></span>
+     <button type="button" id="reload">Reset demo</button>
+     <button type="button" id="top" hidden>Back to top</button>
+     <button type="button" id="fullscreen">Fullscreen</button>
+    </div>
+   </div>
+   <div class="preview-field" id="field">
+    <div class="device" id="device" data-device="desktop" data-state="loading">
+     <div class="placeholder" id="frame-message"><p>Opening the HTML demo…</p></div>
+    </div>
+   </div>
+   <footer class="stage-footer">
+    <p id="status" role="status">Opening demo</p>
+    <div class="source-actions">
+     <button type="button" id="switch-demo" hidden>Switch demo</button>
+     <a id="open-demo" target="_blank" rel="noopener noreferrer" hidden>Open demo</a>
+     <button type="button" id="credits-button">Credits &amp; source</button>
+    </div>
+   </footer>
+  </main>
  </div>
- <footer class="vz-market-immersive-bottom">
-  <p id="vz-preview-caption" role="status">Design preview</p>
-  <div class="vz-market-progress" aria-hidden="true"><span id="vz-progress-fill"></span></div>
-  <nav aria-label="Preview source and credits">
-   <a data-preview-publisher target="_blank" rel="noopener noreferrer" hidden>Publisher demo ↗</a>
-   <button id="vz-made-with" type="button" aria-haspopup="dialog" aria-controls="vz-studio-about" hidden>Credits &amp; license</button>
-   <details class="vz-view-next" hidden><summary>Explore more</summary><ul></ul></details>
-  </nav>
- </footer>
-</main>
-<dialog id="vz-studio-about" class="vz-market-dialog" aria-labelledby="vz-studio-about-title">
- <form method="dialog"><button class="vz-market-close" aria-label="Close credits">×</button></form>
- <h2 id="vz-studio-about-title">Credits &amp; license</h2>
- <dl class="vz-view-credits"><dt>Design</dt><dd data-credit-design></dd><dt>Creator</dt><dd data-credit-author></dd><dt>Recorded license</dt><dd data-credit-license></dd></dl>
- <p data-credit-notice></p>
- <div class="vz-market-dialog-actions">
-  <a data-credit-source target="_blank" rel="noopener noreferrer" hidden>Original source ↗</a>
-  <a data-credit-license-file target="_blank" rel="noopener noreferrer" hidden>Bundled license ↗</a>
-  <a data-credit-assets target="_blank" rel="noopener noreferrer" hidden>Demo asset credits ↗</a>
+</div>
+<dialog id="credits" aria-labelledby="credits-title">
+ <form method="dialog"><button type="submit" aria-label="Close credits">×</button></form>
+ <h2 id="credits-title">Credits &amp; source</h2>
+ <p id="credits-note"></p>
+ <dl><dt>Reference</dt><dd id="credits-name"></dd><dt>Source creator</dt><dd id="credits-author"></dd><dt>Recorded license</dt><dd id="credits-license"></dd></dl>
+ <div class="credit-links">
+  <a id="source-site" target="_blank" rel="noopener noreferrer" hidden>Source</a>
+  <a id="publisher-site" target="_blank" rel="noopener noreferrer" hidden>Publisher demo</a>
+  <a id="source-license" target="_blank" rel="noopener noreferrer" hidden>Bundled license</a>
+  <a id="source-assets" target="_blank" rel="noopener noreferrer" hidden>Asset credits</a>
  </div>
 </dialog>
 <!-- installed-previews -->
