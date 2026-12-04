@@ -41,7 +41,7 @@ function makeCard(item) {
   const card = element('a', 'library-card');
   card.href = previewUrl(item.id);
   const content = element('span', 'library-copy');
-  const format = 'Open live demo ↗';
+  const format = (item.localSource || item.originalHtmlPath || item.liveDemo ? 'Open original preview ↗' : item.originalChildren?.length ? 'Browse original collection ↗' : 'Source reference ↗');
   content.append(element('strong', '', item.name), element('small', '', item.category),
     element('small', 'library-preview-label', format));
   card.append(drawArt(item), content);
