@@ -115,7 +115,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css','scarf-scroll.css')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -142,7 +142,10 @@ def composed_home(records, relative):
       <div class="hero-art" data-hero-art>
         <figure class="hero-card hero-card-main" data-cursor-tone="paper">
           <div class="hero-media">
-            <video class="hero-film" data-studio-film="assets/production/VELORYZ-Illustrated-30s.mp4" poster="assets/production/illustrated-poster.webp" width="1080" height="1920" muted loop playsinline preload="none" aria-label="VELORYZ Studio illustrated film"></video>
+            <video class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
+          </div>
+          <figcaption>
+            <span>VELORYZ Studio film</span>
             <div class="hero-film-controls" data-film-controls role="group" aria-label="Film controls" hidden>
               <button type="button" data-film-play aria-label="Play film" title="Play film">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path data-play-icon d="m9 5 11 7-11 7z"/><path data-pause-icon d="M9 5v14m6-14v14" stroke-linecap="round" hidden/></svg>
@@ -151,11 +154,10 @@ def composed_home(records, relative):
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 5 9H2v6h3l5 4z"/><path data-sound-on d="M14 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" hidden/><path data-sound-off d="m15 9 6 6m0-6-6 6"/></svg>
               </button>
             </div>
-          </div>
-          <figcaption><div><span>VELORYZ Studio film</span></div>
-          <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
-            <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
-          </div></figcaption>
+            <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
+              <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
+            </div>
+          </figcaption>
         </figure>
       </div>
     </div>
