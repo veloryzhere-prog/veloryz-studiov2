@@ -1,0 +1,5 @@
+# Marketplace release audit
+
+V2 only. 85 of 110 core entries now map to original or publisher demo sources; 9 are collections with named individual examples. The remaining 16 require original runnable builds. Two missing projects returned repository 404; no fake substitutes. Actual source screenshots are labelled visual-only. Publisher page retrieval does not prove iframe rendering. Collection default frames explicitly name the selected child. The quote CTA carries the selected design to the existing V2 detailed planner and the existing invoice workflow; real payment processing is not configured.
+
+The new CI workflow runs a complete build, static assertions, Chromium regression of all 110 exact-ID product and preview routes with mocked external frames, and a separate read-only real-source frame audit with screenshots and a JSON report. The real-source probe is heuristic, not a full functionality or visual certification. Review the evidence before merge. No production release or payment credentials were added.
