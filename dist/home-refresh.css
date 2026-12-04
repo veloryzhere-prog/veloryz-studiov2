@@ -341,3 +341,52 @@ html[data-motion="full"] .footer-policies a:is(:hover,:focus-visible) .home-arro
 html[data-motion="full"] .composition-page :is(.hero-directory,.service-card,.capability-grid) .home-arrow {transition:translate .24s cubic-bezier(.2,.7,.25,1)}
 html[data-motion="full"] .composition-page :is(.hero-directory,.service-card,.capability-grid) a:hover .home-arrow {translate:3px -3px}
 }
+
+/* Keep the hero's approved composition. Add detail below the fold. */
+.composition-page .home-directory .hero-directory a{position:relative;isolation:isolate}
+.composition-page .home-directory .hero-directory a::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--studio-accent);scale:0 1;transform-origin:left;pointer-events:none}
+.composition-page .home-capabilities .capability-grid article{align-items:center}
+.composition-page .home-capabilities .capability-grid h3{letter-spacing:-.035em}
+.composition-page .home-contact-grid{gap:clamp(20px,4vw,64px)}
+.composition-page .motion-footer-links a{min-height:44px}
+.composition-page .project-index-head{gap:clamp(12px,2vw,24px)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+html[data-motion=full] .composition-page .hero-directory a::after{transition:scale .45s cubic-bezier(.16,1,.3,1)}
+html[data-motion=full] .composition-page .hero-directory a:is(:hover,:focus-visible)::after{scale:1 1}
+html[data-motion=full] .composition-page .service-card-copy .text-link{transition:color .22s}
+html[data-motion=full] .composition-page .service-card-copy .text-link:hover{color:var(--studio-accent)}
+html[data-motion=full] .composition-page .trust-grid article{transition:background-color .32s}
+}
+@media(max-width:540px){.composition-page .home-capabilities .capability-grid article{align-items:start}.composition-page .home-contact-grid{gap:24px}}
+
+/* Studio editorial system — below the approved hero only. */
+.composition-page .home-directory{padding-block:0 clamp(28px,4vw,54px)}
+.composition-page .hero-directory{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fffdf9}
+.composition-page .hero-directory a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(9px,1.2vw,16px);padding:clamp(15px,2vw,24px);min-height:104px;border-color:var(--line)}
+.composition-page .hero-directory a:not(.vm-decorated){grid-template-columns:minmax(0,1fr) auto}
+.composition-page .hero-directory a:first-child{padding-inline-start:clamp(15px,2vw,24px)}
+.composition-page .hero-directory a:last-child{border-inline-end:0}
+.composition-page .hero-directory a>span:not(.home-arrow){display:grid;gap:5px;min-width:0}
+.composition-page .hero-directory strong{font-size:clamp(1rem,1.35vw,1.16rem);letter-spacing:-.02em}
+.composition-page .hero-directory small{font-size:.85rem;line-height:1.4}
+.composition-page .hero-directory a:is(:hover,:focus-visible){background:#f4eeeb}
+.composition-page .hero-directory a:focus-visible{outline-offset:-4px}
+.composition-page .home-services{background:#f0ebe5}
+.composition-page .home-services-grid{gap:clamp(30px,5vw,74px)}
+.composition-page .service-heading{display:block;min-width:0}
+.composition-page .service-heading h2{max-width:10ch;text-wrap:initial}
+.composition-page .service-heading>p:not(.eyebrow){margin-top:20px;max-width:29ch;line-height:1.6}
+.composition-page .service-heading>a{display:inline-flex;align-items:center;gap:8px;margin-top:14px}
+.composition-page .service-card{border-radius:12px;border-color:#d9d1c9;background:#fffdf9}
+.composition-page .service-card-copy{padding:clamp(17px,2.1vw,30px)}
+.composition-page .service-card h3{font-size:clamp(1.22rem,2.05vw,1.8rem);line-height:1.12;overflow-wrap:anywhere}
+.composition-page .service-card-copy p{font-size:.95rem;margin-top:10px}
+.composition-page .service-card-copy .text-link{display:inline-flex;align-items:center;gap:5px;margin-top:13px}
+.composition-page .home-capabilities .capability-grid article{padding-inline:clamp(8px,1.4vw,20px);column-gap:clamp(10px,1.9vw,28px)}
+.composition-page .home-process .process-grid li{border-radius:12px}
+.composition-page .home-process .process-grid li h3{line-height:1.2}
+.composition-page .home-process .process-grid li p{font-size:.96rem;line-height:1.65}
+.composition-page .home-contact h2{max-width:16ch;text-wrap:balance}
+.composition-page .home-contact-grid>div{min-width:0}
+@media(max-width:760px){.composition-page .hero-directory{grid-template-columns:1fr}.composition-page .hero-directory a{min-height:76px;border-inline-end:0;border-bottom:1px solid var(--line)}.composition-page .hero-directory a:last-child{border-bottom:0}.composition-page .service-heading h2{max-width:12ch}.composition-page .service-heading>p:not(.eyebrow){margin-top:12px}.composition-page .home-capabilities .capability-grid article{column-gap:9px}}
+@media(max-width:440px){.composition-page .service-card-copy{padding:18px}.composition-page .service-card h3{font-size:1.35rem}.composition-page .hero-directory a>span:not(.home-arrow){gap:3px}}

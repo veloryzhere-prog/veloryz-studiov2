@@ -32,13 +32,13 @@ def group(records):
                     try:
                         fr=page.locator('#device iframe').element_handle(timeout=5000).content_frame()
                         fr.wait_for_load_state('domcontentloaded',timeout=12000)
-                        fr.wait_for_timeout(1200)
+                        fr.wait_for_timeout(2200)
                         title=fr.title()
                         body=fr.locator('body').inner_text(timeout=3000)
                         size=fr.locator('body').evaluate('(b) => ({w:b.scrollWidth,h:b.scrollHeight,children:b.children.length})')
                         attempt.update(title=title,body_chars=len(body.strip()),size=size,final_url=fr.url)
                         bad=re.search(r'(404|403|access denied|refused to connect|site can.t be reached|domain for sale|sign in to continue|deployment not found|vercel authentication)',(title+' '+body[:500]),re.I)
-                        if fr.url.startswith('http') and not bad and size['children']>1 and (len(body.strip())>60 or size['h']>400):
+                        if (fr.url.startswith('http') or fr.url=='about:srcdoc') and not bad and size['children']>1 and (len(body.strip())>60 or size['h']>400):
                             attempt['status']='render_candidate'
                             page.locator('#device').screenshot(path=str(OUT/(x['id']+'.png')),timeout=5000)
                             result['status']='render_candidate'

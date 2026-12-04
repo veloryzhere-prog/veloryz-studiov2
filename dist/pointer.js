@@ -136,3 +136,7 @@
     for (const [id, hit] of presses) if (!hit.target.isConnected) release(id);
   }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-motion'] });
 })();
+
+
+/* Shared button effects; same-origin asset, also on nested routes. */
+(()=>{const src=document.currentScript?.src;if(!src||window.VeloryzButtonEffects||document.querySelector('script[data-ve-runtime]'))return;const s=document.createElement('script');s.dataset.veRuntime='1';s.src=new URL('button-effects.js?v=1',src).href;s.async=true;document.head.append(s)})();

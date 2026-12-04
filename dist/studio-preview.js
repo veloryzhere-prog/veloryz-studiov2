@@ -15,7 +15,7 @@
   const credits = $('credits');
   const presets = [...document.querySelectorAll('[data-device]')].filter(control => control.tagName === 'BUTTON');
   const narrow = matchMedia('(max-width: 550px)');
-  let current, frame, timer, sourceMode = '', tagged = true;
+  let current, frame, timer, sourceMode = '', tagged = true, generation=0, controller, renderToken='';
   const sourceSelect = $('source-mode');
   const tagButton = $('url-tag');
   const address = $('preview-address');
@@ -94,19 +94,21 @@
   }
 
   function command(action) {
-    frame?.contentWindow?.postMessage({type:'veloryz:preview-command',id:current.id,command:action},'*');
+    if(renderToken&&action==='top')frame?.contentWindow?.postMessage({type:'vz-archive-top',token:renderToken},'*');
   }
 
   // The existing V1 backend provides the pinned HTML relay; the viewer and catalogue live in V2.
   const relay = 'https://veloryz.online';
   function sources(item) {
     const result = [];
-    if (item.localSource && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource))
-      result.push({kind:'original',label:'Archived original HTML',url:new URL(item.localSource,relay).href});
-    if (item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath) && !item.originalHtmlPath.split('/').some(x=>x==='.'||x==='..'))
-      result.push({kind:'original',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href});
+    if(item.v2Archive && /^assets\/original-html\/[a-z0-9-]+\.txt$/.test(item.v2Archive)) result.push({kind:'archive',label:'V2 archived original HTML',url:new URL(item.v2Archive,root).href,base:new URL(item.localSource||item.originalHtmlPath,relay).href});
+    if (item.localSource && !item.v2Archive && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource))
+      result.push({kind:'relay',label:'Archived original HTML',url:new URL(item.localSource,relay).href,base:new URL(item.localSource,relay).href});
+    if (!item.v2Archive && item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath) && !item.originalHtmlPath.split('/').some(x=>x==='.'||x==='..'))
+      result.push({kind:'relay',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href,base:new URL(item.originalHtmlPath,relay).href});
     const live = safeExternal(item.liveDemo);
-    if(live) result.push({kind:'live',label:'Publisher live website',url:live});
+    const retiredHost = live && new URL(live).hostname.toLowerCase().replace(/\.$/,'') === 'demo.nextorders.space';
+    if(live && !retiredHost && !item.retiredDemo) result.push({kind:'live',label:'Publisher live website',url:live});
     if (!result.length && item.originalChildren?.length) {
       const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
       if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name});
@@ -135,47 +137,84 @@
     }
     children.hidden = !children.childElementCount;
   }
-  function load() {
-    clearTimeout(timer);
-    frame?.remove(); frame = null;
-    const source = sources(current).find(s=>s.kind===sourceMode);
-    $('top').hidden = true;
-    $('reload').disabled = !source;
-    tagButton.textContent = tagged ? 'Retry without tag' : 'Add URL tag';
-    address.value = source ? taggedUrl(source.url) : '';
-    link('open-demo',source ? address.value : '');
-    if(!source) {
-      showMessage(current.sourceAvailabilityNote || 'No verified original HTML or publisher demo is recorded. This is a source reference only.');
-      const screenshot=safeExternal(current.referenceScreenshot || (current.previewImageKind==='upstream-screenshot' ? current.previewImage : ''));
-      if(screenshot){const img=node('img','reference-screenshot','');img.src=screenshot;img.alt=current.name+' — original source screenshot';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();message.append(img,node('p','reference-screenshot-label','Source screenshot only — not an interactive preview'));}
-      device.dataset.state = 'unavailable';
-      status.textContent = 'No original preview available';
+  function sourceImage(record) {
+    const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);
+    return safeExternal(record.referenceScreenshot)||(local?new URL('assets/library/'+record.id+'.webp',root).href:safeExternal(record.previewImageKind==='upstream-screenshot'?record.previewImage:''));
+  }
+  function unavailable(reason, tryLive) {
+    clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';showMessage(reason,Boolean(sources(current).length));device.dataset.state='unavailable';$('blank-preview').hidden=true;
+    const record=current;const screenshot=sourceImage(record);
+    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);const backup=new URL('assets/library/'+record.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove();label.remove()};const label=node('p','reference-screenshot-label','Original-source image · not interactive');message.append(img,label);}
+    const actions=node('div','preview-fallback-actions','');
+    const original=safeExternal(current.source);if(original){const a=node('a','','Open original source ↗');a.href=original;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
+    if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>{sourceMode='live';sourceSelect.value='live';load(true)});actions.append(button)}
+    message.append(actions);
+    status.textContent=current.retiredDemo?'Publisher demo unavailable · original source reference retained.':'Preview unavailable or network check inconclusive. Choose another source or open the original.';
+    for(const alternate of sources(record).filter(s=>s.kind!==sourceMode)){const button=node('button','','Try '+alternate.label);button.type='button';button.addEventListener('click',()=>{sourceMode=alternate.kind;sourceSelect.value=alternate.kind;load()});actions.append(button)}
+  }
+  function archiveDocument(html,base,token) {
+    if(typeof html!=='string'||html.length>5000000||!/<(?:!doctype\s+html|html\b)/i.test(html))throw Error('Not a complete original HTML document');
+    if(new URL(base).origin!=='https://veloryz.online')throw Error('Unexpected archive origin');
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    doc.querySelectorAll('base,meta[http-equiv],iframe,object,embed').forEach(n=>n.remove());
+    for(const n of doc.querySelectorAll('[src],[href],[poster]'))for(const key of ['src','href','poster']){
+      const val=n.getAttribute(key);if(!val||val.startsWith('#')||/^(data:|blob:|mailto:|tel:|javascript:)/i.test(val))continue;
+      try{
+        const relativeRoot=val.startsWith('/')&&!val.startsWith('//')&&!/^\/(studio-original|studio-preview-assets(?:-v2)?|veloryz-preview-motion-bridge)/.test(val)&&base.includes('/studio-original/');
+        const resolved=new URL(relativeRoot?val.slice(1):val,base);
+        if(resolved.protocol==='https:')n.setAttribute(key,resolved.href);
+      }catch{}
+    }
+    const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; script-src https: 'unsafe-inline' 'unsafe-eval'; style-src https: 'unsafe-inline'; img-src https: data: blob:; font-src https: data:; media-src https: blob: data:; connect-src https://veloryz.online https://raw.githubusercontent.com; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri https://veloryz.online; worker-src 'none'";
+    const b=doc.createElement('base');b.href=base;
+    const bridge=doc.createElement('script');
+    bridge.textContent="(()=>{const t="+JSON.stringify(token)+";function report(){const b=document.body;if(!b)return;parent.postMessage({type:'vz-archive-render',token:t,chars:(b.innerText||'').trim().length,children:b.children.length,height:b.scrollHeight},'*')}addEventListener('DOMContentLoaded',report);addEventListener('load',()=>{report();setTimeout(report,900)});addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='vz-archive-top'&&e.data.token===t)scrollTo(0,0)});})();";
+    doc.head.prepend(csp,b,bridge);
+    return '<!doctype html>\n'+doc.documentElement.outerHTML;
+  }
+  window.addEventListener('message',event=>{
+    if(event.source!==frame?.contentWindow||event.origin!=='null'||event.data?.type!=='vz-archive-render'||event.data.token!==renderToken)return;
+    const x=event.data;if(x.children>0&&(x.chars>30||x.height>240)){
+      clearTimeout(timer);device.dataset.state='ready';message.hidden=true;$('top').hidden=false;
+      status.textContent='Original HTML rendered in the isolated V2 browser · upstream assets and controls may vary.';$('blank-preview').hidden=false;
+    }
+  });
+  async function load(skipProbe = false) {
+    skipProbe=skipProbe===true;
+    const seq=++generation;clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';
+    const source=sources(current).find(s=>s.kind===sourceMode);
+    $('top').hidden=true;$('blank-preview').hidden=true;$('reload').disabled=!source;
+    tagButton.textContent=tagged?'Retry without tag':'Add URL tag';
+    address.value=source?taggedUrl(source.base||source.url):'';
+    link('open-demo',source?address.value:safeExternal(current.source));
+    $('open-demo').textContent=source?'Open original ↗':'Open source ↗';
+    if(!source){unavailable(current.sourceAvailabilityNote||'No runnable original HTML or publisher demo is recorded for this reference.');return}
+    showMessage('Opening '+(source.childName||current.name)+'…');status.textContent='Preparing original source · '+source.label;
+    const next=document.createElement('iframe');next.title=(source.childName||current.name)+' original website';next.referrerPolicy='no-referrer';next.allow='fullscreen';
+    const isArchive=source.kind==='archive'||source.kind==='relay';
+    const external=source.kind==='live'&&new URL(source.url).origin!==location.origin;
+    next.setAttribute('sandbox',external?'allow-scripts allow-same-origin allow-modals allow-pointer-lock':'allow-scripts allow-modals allow-pointer-lock');
+    if(isArchive){
+      try{
+        const request=new AbortController();controller=request;const ft=setTimeout(()=>request.abort(),12000);
+        let body;try{const res=await fetch(source.url,{credentials:'omit',signal:request.signal});if(!res.ok)throw Error('HTTP '+res.status);body=await res.text()}finally{clearTimeout(ft)}
+        if(seq!==generation)return;
+        renderToken=crypto.randomUUID();next.srcdoc=archiveDocument(body,source.base,renderToken);frame=next;device.append(next);
+        timer=setTimeout(()=>{if(seq!==generation)return;unavailable('Archived HTML did not report visible content in time. Choose another source or open the original.',sources(current).some(s=>s.kind==='live'))},12000);
+      }catch(error){if(seq!==generation)return;unavailable('Original HTML could not be loaded: '+error.message)}
       return;
     }
-    showMessage('Opening the original website…');
-    status.textContent = (source.childName ? 'Collection example: '+source.childName+' · ' : '')+'Loading original source; embedding is not verified';
-    const next = document.createElement('iframe');
-    next.title = (source.childName || current.name) + ' original website';
-    const externalPublisher = source.kind==='live' && new URL(address.value).origin !== location.origin;
-    next.setAttribute('sandbox',externalPublisher?'allow-scripts allow-same-origin allow-modals allow-pointer-lock':'allow-scripts allow-modals allow-pointer-lock');
-    next.referrerPolicy = 'no-referrer';
-    next.allow = 'fullscreen';
-    next.src = address.value;
-    next.addEventListener('load',() => {
-      if(next!==frame)return;
-      clearTimeout(timer);
-      device.dataset.state = 'ready';
-      message.hidden = true;
-      status.textContent = (source.childName ? 'Collection example: '+source.childName+' · ' : '')+(current.liveDemoEvidence ? current.liveDemoEvidence + ' · ' : '') + 'Frame load is not proof of rendering. If blank, try another source or open original.';
-    });
-    frame=next;
-    device.append(next);
-    timer=setTimeout(()=>{
-      if(next!==frame)return;
-      device.dataset.state='ready';
-      message.hidden=true;
-      status.textContent='No reliable load signal. The publisher may block embedding; try another source or open original.';
-    },10000);
+    if(!skipProbe){
+      status.textContent='Checking publisher connection…';
+      const probe=new AbortController();controller=probe;const timeout=setTimeout(()=>probe.abort(),6500);
+      try{await fetch(source.url,{method:'GET',mode:'no-cors',credentials:'omit',redirect:'follow',cache:'no-store',signal:probe.signal});}
+      catch(error){if(seq!==generation)return;unavailable('The publisher could not be reached or the browser blocked the network check. This may be a DNS, network, or publisher restriction.',true);return;}
+      finally{clearTimeout(timeout)}
+      if(seq!==generation)return;
+    }
+    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='unverified';message.hidden=true;$('blank-preview').hidden=false;status.textContent='Publisher frame navigation finished · rendering is not independently verified. Use Blank preview? if no content is visible.'});
+    frame=next;device.append(next);
+    timer=setTimeout(()=>{if(seq!==generation)return;unavailable('The publisher preview did not finish loading. Open the original or try another source.',true)},12000);
   }
   sourceSelect.addEventListener('change',()=>{sourceMode=sourceSelect.value;load();});
   tagButton.addEventListener('click',()=>{tagged=!tagged;load();});
@@ -191,6 +230,7 @@
     const url = cardUrl(item.id);
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
     link('use-design',new URL('create/planner/index.html?reference='+encodeURIComponent(item.id),root).href);
+    link('product-link',new URL('design/'+encodeURIComponent(item.id)+'/index.html',root).href);
     $('use-design').textContent = 'Use as reference';
     const credit = safeExternal(item.originalLicenseUrl || item.source) || new URL('source-credits/index.html', root).href;
     $('current-credit').textContent = item.referenceBadge || 'Source reference';
@@ -201,7 +241,7 @@
     $('credits-license').textContent = item.license || 'See publisher terms';
     $('credits-note').textContent = 'This gallery requests the actual upstream source, not a recreated interface. External embedding, availability and asset rights remain subject to the publisher.';
     link('source-site',safeExternal(item.source));
-    link('publisher-site',safeExternal(item.liveDemo));
+    link('publisher-site',sources(item).find(s=>s.kind==='live')?.url || '');
     for (const anchor of list.querySelectorAll('[data-id]')) {
       if (anchor.dataset.id === item.id) anchor.setAttribute('aria-current','true');
       else anchor.removeAttribute('aria-current');
@@ -243,7 +283,8 @@
   $('previous').addEventListener('click',() => step(-1));
   $('next').addEventListener('click',() => step(1));
   for (const button of presets) button.addEventListener('click',() => selectDevice(button.dataset.device,true));
-  $('reload').addEventListener('click',load);
+  $('reload').addEventListener('click',()=>load());
+  $('blank-preview').addEventListener('click',()=>unavailable('This publisher may block embedded websites. Use the original source or try another preview option.',sources(current).some(s=>s.kind==='live')));
   $('top').addEventListener('click',() => command('top'));
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());

@@ -112,3 +112,64 @@ if (motionEnabled() && 'IntersectionObserver' in window) {
   document.querySelectorAll('.chapter-heading,.atlas-intro:not(.docs-intro) .intro-text,.atlas-band .section-head').forEach(heading => observer.observe(heading));
 }
 
+
+
+/* Studio editorial motion — independent of scene renderers and existing scroll effects. */
+(() => {
+  const root = document.documentElement;
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const allowed = () => window.StudioMotion?.enabled?.() ?? (!preference.matches && !['paused','reduced'].includes(root.dataset.motion));
+  if (!allowed() || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const active = new Set();
+  const play = (node,frames,options) => {
+    if (!allowed()) return;
+    const animation = node.animate(frames,options);
+    active.add(animation);
+    animation.finished.then(() => active.delete(animation), () => active.delete(animation));
+  };
+  const easing = 'cubic-bezier(.16,1,.3,1)';
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      reveal.unobserve(entry.target);
+      const node=entry.target;
+      const delay=Number(node.dataset.editorialDelay||0);
+      play(node,[{opacity:.78,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:620,delay,easing,fill:'none'});
+    }
+  },{threshold:.1});
+  const selectors=[
+    '.atlas-page .service-row .section-head',
+    '.atlas-page .guide-tile',
+    '.atlas-page .trust-card:not(form)',
+    '.atlas-page .legal-overview',
+    '.atlas-page .legal-contact-panel',
+    '.composition-page .home-contact-grid',
+    '.composition-page .motion-footer-links a',
+    '.composition-page .project-index-head',
+    '.studio-footer-identity',
+    '.studio-footer-contact-list'
+  ];
+  document.querySelectorAll(selectors.join(',')).forEach((node,index)=>{
+    if (node.closest('dialog,[hidden],.home-hero') || node.getBoundingClientRect().height>innerHeight*2) return;
+    node.dataset.editorialDelay=String(index%4*45);
+    reveal.observe(node);
+  });
+  const header=document.querySelector('.studio-header');
+  if (header) {
+    let frame=0;
+    const update=()=>{frame=0;header.toggleAttribute('data-editorial-scrolled',scrollY>18)};
+    const queue=()=>{if(!frame)frame=requestAnimationFrame(update)};
+    update();addEventListener('scroll',queue,{passive:true});
+  }
+  const stop=()=>{if(!allowed()){reveal.disconnect();active.forEach(a=>a.cancel());active.clear()}};
+  preference.addEventListener?.('change',stop);
+  new MutationObserver(stop).observe(root,{attributes:true,attributeFilter:['data-motion']});
+})();
+
+
+/* Shared motion atlas; resolved relative to this deployed script (also on nested routes). */
+(()=>{const source=document.currentScript?.src;if(!source||document.querySelector('script[data-veloryz-vector]'))return;const s=document.createElement('script');s.dataset.veloryzVector='1';s.src=new URL('vector-motion.js?v=1',source).href;s.async=true;document.head.append(s)})();
+
+
+/* Shared button effects; same-origin asset, also on nested routes. */
+(()=>{const src=document.currentScript?.src;if(!src||window.VeloryzButtonEffects||document.querySelector('script[data-ve-runtime]'))return;const s=document.createElement('script');s.dataset.veRuntime='1';s.src=new URL('button-effects.js?v=1',src).href;s.async=true;document.head.append(s)})();
