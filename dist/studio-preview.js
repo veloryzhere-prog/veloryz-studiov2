@@ -107,7 +107,8 @@
     if (!item.v2Archive && item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath) && !item.originalHtmlPath.split('/').some(x=>x==='.'||x==='..'))
       result.push({kind:'relay',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href,base:new URL(item.originalHtmlPath,relay).href});
     const live = safeExternal(item.liveDemo);
-    if(live) result.push({kind:'live',label:'Publisher live website',url:live});
+    const retiredHost = live && new URL(live).hostname.toLowerCase().replace(/\.$/,'') === 'demo.nextorders.space';
+    if(live && !retiredHost && !item.retiredDemo) result.push({kind:'live',label:'Publisher live website',url:live});
     if (!result.length && item.originalChildren?.length) {
       const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
       if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name});
@@ -141,14 +142,15 @@
     return safeExternal(record.referenceScreenshot)||(local?new URL('assets/library/'+record.id+'.webp',root).href:safeExternal(record.previewImageKind==='upstream-screenshot'?record.previewImage:''));
   }
   function unavailable(reason, tryLive) {
-    frame?.remove();frame=null;showMessage(reason,Boolean(sources(current).length));device.dataset.state='unavailable';$('blank-preview').hidden=true;
-    const screenshot=sourceImage(current);
-    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(current.id);const backup=new URL('assets/library/'+current.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove()};message.append(img,node('p','reference-screenshot-label','Original-source image · not interactive'));}
+    clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';showMessage(reason,Boolean(sources(current).length));device.dataset.state='unavailable';$('blank-preview').hidden=true;
+    const record=current;const screenshot=sourceImage(record);
+    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);const backup=new URL('assets/library/'+record.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove();label.remove()};const label=node('p','reference-screenshot-label','Original-source image · not interactive');message.append(img,label);}
     const actions=node('div','preview-fallback-actions','');
     const original=safeExternal(current.source);if(original){const a=node('a','','Open original source ↗');a.href=original;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
-    if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>load(true));actions.append(button)}
+    if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>{sourceMode='live';sourceSelect.value='live';load(true)});actions.append(button)}
     message.append(actions);
     status.textContent=current.retiredDemo?'Publisher demo unavailable · original source reference retained.':'Preview unavailable or network check inconclusive. Choose another source or open the original.';
+    for(const alternate of sources(record).filter(s=>s.kind!==sourceMode)){const button=node('button','','Try '+alternate.label);button.type='button';button.addEventListener('click',()=>{sourceMode=alternate.kind;sourceSelect.value=alternate.kind;load()});actions.append(button)}
   }
   function archiveDocument(html,base,token) {
     if(typeof html!=='string'||html.length>5000000||!/<(?:!doctype\s+html|html\b)/i.test(html))throw Error('Not a complete original HTML document');
@@ -198,7 +200,7 @@
         let body;try{const res=await fetch(source.url,{credentials:'omit',signal:request.signal});if(!res.ok)throw Error('HTTP '+res.status);body=await res.text()}finally{clearTimeout(ft)}
         if(seq!==generation)return;
         renderToken=crypto.randomUUID();next.srcdoc=archiveDocument(body,source.base,renderToken);frame=next;device.append(next);
-        timer=setTimeout(()=>{if(seq!==generation)return;device.dataset.state='ready';message.hidden=true;status.textContent='HTML loaded, but visible content has not been verified. Try another source or open the original.'},12000);
+        timer=setTimeout(()=>{if(seq!==generation)return;unavailable('Archived HTML did not report visible content in time. Choose another source or open the original.',sources(current).some(s=>s.kind==='live'))},12000);
       }catch(error){if(seq!==generation)return;unavailable('Original HTML could not be loaded: '+error.message)}
       return;
     }
@@ -210,7 +212,7 @@
       finally{clearTimeout(timeout)}
       if(seq!==generation)return;
     }
-    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='ready';message.hidden=true;$('blank-preview').hidden=false;status.textContent='Publisher frame navigation finished · rendering is not independently verified. Use Blank preview? if no content is visible.'});
+    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='unverified';message.hidden=true;$('blank-preview').hidden=false;status.textContent='Publisher frame navigation finished · rendering is not independently verified. Use Blank preview? if no content is visible.'});
     frame=next;device.append(next);
     timer=setTimeout(()=>{if(seq!==generation)return;unavailable('The publisher preview did not finish loading. Open the original or try another source.',true)},12000);
   }
@@ -239,7 +241,7 @@
     $('credits-license').textContent = item.license || 'See publisher terms';
     $('credits-note').textContent = 'This gallery requests the actual upstream source, not a recreated interface. External embedding, availability and asset rights remain subject to the publisher.';
     link('source-site',safeExternal(item.source));
-    link('publisher-site',safeExternal(item.liveDemo));
+    link('publisher-site',sources(item).find(s=>s.kind==='live')?.url || '');
     for (const anchor of list.querySelectorAll('[data-id]')) {
       if (anchor.dataset.id === item.id) anchor.setAttribute('aria-current','true');
       else anchor.removeAttribute('aria-current');
