@@ -1,6 +1,6 @@
 # VELORYZ Studio V2 design review
 
-The build supports three directions. Open the homepage with `?direction=saffron`, `?direction=paper` or `?direction=foundry` to display the comparison controls. The selected direction follows navigation in the same tab. Saffron is the review default.
+Paper & Vermilion is the production direction. Open the homepage with `?direction=saffron`, `?direction=paper` or `?direction=foundry` to display the comparison controls for review. The review direction follows navigation in the same tab.
 
 | Direction | Visual approach |
 | --- | --- |
@@ -20,7 +20,7 @@ The Motion Hub source comes from Studio V1 at `57906858cdf3115464d1cf209977d7195
 python -m http.server 8080 --directory dist
 ```
 
-Open `http://localhost:8080/?direction=saffron` and switch directions through the comparison bar.
+Open `http://localhost:8080/` for Paper & Vermilion, or append `?direction=paper` to open the comparison bar.
 
 ## QA
 
