@@ -160,7 +160,7 @@
       clearTimeout(timer);
       device.dataset.state = 'ready';
       message.hidden = true;
-      status.textContent = 'Frame loaded; publisher embedding and assets are not independently verified. Use the original link if blank.';
+      status.textContent = (current.liveDemoEvidence ? current.liveDemoEvidence + ' · ' : '') + 'Frame load is not proof of rendering. If blank, try another source or open original.';
     });
     frame=next;
     device.append(next);
