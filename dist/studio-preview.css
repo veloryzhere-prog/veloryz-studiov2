@@ -106,3 +106,30 @@ dialog dd{margin:0;overflow-wrap:anywhere}
 #review-dialog{width:min(92vw,34rem);padding:1.2rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}#review-dialog form{float:right}#review-dialog textarea{display:block;width:100%;resize:vertical;margin:.5rem 0 1rem;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:6px;background:white}.review-actions{display:flex;gap:.5rem;flex-wrap:wrap}.review-actions button{padding:.5rem .8rem;background:white;border:1px solid var(--line);border-radius:6px}
 
 .reference-screenshot{display:block;max-width:100%;max-height:48vh;object-fit:contain;margin:12px auto}.reference-screenshot-label{font-size:12px;color:#56544d}
+
+/* Match the marketplace and give the source controls a stable place above the frame. */
+:root { --paper:#faf8f3; --line:#ded8cf; --ink:#201d1b; --muted:#625b52; --accent:#af2d1f; --wash:#ede6dc; }
+.mast { background:#fffefa; }
+.catalog { background:#f3eee6; }
+.design-link[aria-current=true] { background:#f2e2d9; border-color:#ddad9d; color:#842215; }
+.use-design:hover { background:#8d2418; }
+.source-toolbar { background:#fffefa; padding-inline:clamp(.7rem,2vw,1.6rem); }
+.source-toolbar :is(input,select,button,a) { min-height:36px; }
+.source-toolbar select { max-width:min(100%,24rem); }
+.source-toolbar #open-demo { display:inline-flex; align-items:center; color:var(--accent); font-weight:750; padding-inline:.35rem; }
+.source-toolbar #open-demo:hover, .placeholder-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.current-name h2 { white-space:normal; overflow-wrap:anywhere; }
+.preview-field { background-image:radial-gradient(#cfbfb2 1px,transparent 1px); }
+.placeholder { min-height:0; overflow:auto; align-content:safe center; }
+.placeholder:has(.reference-screenshot) { display:flex; flex-direction:column; align-items:center; justify-content:safe center; }
+.reference-screenshot { max-height:calc(100% - 3rem); margin:0; }
+.placeholder-link { color:var(--accent); font-weight:730; }
+#show-screenshot[aria-pressed=true] { background:#f2e2d9; border-color:#ddad9d; color:#842215; }
+@media (max-width:550px) {
+  .source-toolbar { gap:.35rem; font-size:.82rem; }
+  .source-toolbar input { min-height:32px; }
+  .source-actions { flex-wrap:wrap; }
+}
+@media (max-height:580px) {
+  .preview-app { min-height:680px; }
+}

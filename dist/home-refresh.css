@@ -390,3 +390,29 @@ html[data-motion=full] .composition-page .trust-grid article{transition:backgrou
 .composition-page .home-contact-grid>div{min-width:0}
 @media(max-width:760px){.composition-page .hero-directory{grid-template-columns:1fr}.composition-page .hero-directory a{min-height:76px;border-inline-end:0;border-bottom:1px solid var(--line)}.composition-page .hero-directory a:last-child{border-bottom:0}.composition-page .service-heading h2{max-width:12ch}.composition-page .service-heading>p:not(.eyebrow){margin-top:12px}.composition-page .home-capabilities .capability-grid article{column-gap:9px}}
 @media(max-width:440px){.composition-page .service-card-copy{padding:18px}.composition-page .service-card h3{font-size:1.35rem}.composition-page .hero-directory a>span:not(.home-arrow){gap:3px}}
+
+.composition-page .studio-header a.studio-header-project { background:#af2d1f; color:#fffefa; }
+.composition-page .studio-header a.studio-header-project:hover { background:#8d2418; }
+.home-market-categories {
+  margin-top:clamp(22px,4vw,44px);
+  padding:clamp(16px,3.5vw,34px);
+  border-radius:12px;
+  background:#f1e9df;
+  color:#201d1b;
+}
+.home-market-heading { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-bottom:14px; }
+.home-market-heading h3 { margin:0; font:730 clamp(1.25rem,2.5vw,1.8rem)/1.1 var(--display); letter-spacing:-.045em; }
+.home-market-heading a { display:inline-flex; align-items:center; min-height:44px; color:#8e251a; text-decoration:underline; text-underline-offset:4px; font-weight:720; }
+.home-market-categories nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.home-market-categories nav a { display:grid; align-content:start; gap:5px; padding:13px; border:1px solid #dfd4c8; border-radius:7px; background:#fffefa; color:#201d1b; }
+.home-market-categories nav a:hover { border-color:#bb7969; }
+.home-market-categories nav a strong { font-size:1.02rem; line-height:1.2; }
+.home-market-categories nav a span { color:#625b52; font-size:.9rem; line-height:1.35; }
+@media (min-width:521px) and (max-width:900px) {
+  .composition-page .studio-header-inner { grid-template-columns:minmax(0,1fr) auto auto; }
+  .composition-page .studio-primary-nav { display:flex; }
+  .composition-page .studio-primary-nav .studio-header-docs { display:none; }
+}
+@media (max-width:720px) {
+  .home-market-categories nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

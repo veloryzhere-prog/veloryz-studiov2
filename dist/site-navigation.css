@@ -217,3 +217,9 @@ html:not([data-motion=paused]):not([data-motion=reduced]) .studio-footer-groups 
 .studio-footer-contact-list a{overflow-wrap:anywhere}
 @media(max-width:900px){.studio-header-inner{padding-inline:16px}.studio-header a.studio-header-project{padding-inline:12px}}
 @media(max-width:400px){.studio-header-inner{padding-inline:10px;gap:5px}.studio-header-logo img{width:min(112px,100%)}.studio-header a.studio-header-project{padding-inline:9px;font-size:.82rem}.studio-footer-groups{gap:24px 14px}}
+
+.studio-header a.studio-header-project { background:#af2d1f; color:#fffefa; }
+.studio-header a.studio-header-project:hover { background:#8d2418; }
+@media (min-width:521px) and (max-width:900px) {
+  .studio-primary-nav a.studio-header-market { display:inline-flex; }
+}

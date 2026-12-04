@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<title>Live Design Gallery · Veloryz Studio V2</title>
+<title>Design Preview · Veloryz Studio V2</title>
 <link rel="icon" href="../../assets/brand/veloryz-mark.svg">
-<link rel="stylesheet" href="../../studio-preview.css?v=original-v2-3">
+<link rel="stylesheet" href="../../studio-preview.css?v=market-refresh">
 <script src="../../assets/library/catalog.js" defer></script>
-<script src="../../studio-preview.js?v=original-v2-3" defer></script>
+<script src="../../studio-preview.js?v=market-refresh" defer></script>
 </head>
 <body data-root="../../">
-<a href="#canvas" class="skip">Skip to live demo</a>
+<a href="#canvas" class="skip">Skip to preview</a>
 <div class="preview-app">
  <header class="mast">
   <a class="studio" href="../index.html" aria-label="Back to the design library"><img src="../../assets/brand/veloryz-mark.svg" width="32" height="32" alt=""><span>Veloryz <small>Studio V2</small></span></a>
-  <div class="mast-title"><h1>Live Design Gallery</h1></div>
-  <a class="library-link" href="../index.html">Design library</a>
+  <div class="mast-title"><h1>Design Preview</h1></div>
+  <a class="library-link" href="../index.html">Marketplace</a>
  </header>
  <div class="workspace">
   <aside class="catalog" id="catalog" aria-label="Designs">
@@ -35,7 +35,7 @@
     <div class="current-actions">
      <button type="button" id="browse" aria-controls="catalog" aria-expanded="false">Browse designs</button>
      <div class="stepper" role="group" aria-label="Switch design"><button type="button" id="previous" aria-label="Previous design">←</button><button type="button" id="next" aria-label="Next design">→</button></div>
-     <a class="use-design" id="use-design" hidden>Use as reference</a>
+     <a class="use-design" id="use-design" hidden>Use in brief</a>
     </div>
    </div>
    <div id="preview-tools" class="tools">
@@ -47,11 +47,16 @@
     <div class="utility">
      <span id="width" aria-label="Viewport width"></span>
      <button type="button" id="reload">Reset demo</button>
-     <button type="button" id="top" hidden>Back to top</button>
+     <button type="button" id="show-screenshot" aria-pressed="false" hidden>Source image</button>
      <button type="button" id="fullscreen">Fullscreen</button>
     </div>
    </div>
-   <div class="source-toolbar"><label for="source-mode">Original source</label><select id="source-mode" aria-label="Original source"></select><input id="preview-address" aria-label="Preview website address" readonly><button id="url-tag" type="button">Retry without tag</button></div>
+   <div class="source-toolbar">
+    <label class="sr-only" for="source-mode">Original source</label><select id="source-mode"></select>
+    <input id="preview-address" aria-label="Preview website address" readonly>
+    <button id="url-tag" type="button">Retry without tag</button>
+    <a id="open-demo" target="_blank" rel="noopener noreferrer" hidden>Open original</a>
+   </div>
    <div class="preview-field" id="field">
     <div class="device" id="device" data-device="desktop" data-state="loading">
      <div class="placeholder" id="frame-message"><p>Opening the original website…</p></div>
@@ -61,7 +66,7 @@
    <footer class="stage-footer">
     <p id="status" role="status">Opening demo</p>
     <div class="source-actions">
-     <a id="open-demo" target="_blank" rel="noopener noreferrer" hidden>Open demo</a>
+     <a id="design-details" hidden>Design details</a>
      <button type="button" id="review-button">Review &amp; brief</button><button type="button" id="credits-button">Credits &amp; source</button>
     </div>
    </footer>

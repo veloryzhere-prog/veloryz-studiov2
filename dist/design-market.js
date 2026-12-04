@@ -1,33 +1,464 @@
-(()=>{"use strict";
-const data=window.VELORYZ_CATALOG,root=new URL(document.body.dataset.root,location.href),app=document.getElementById("market-app"),items=data.items.filter(x=>x.enabled),byId=new Map(items.map(x=>[x.id,x])),core=new Set(data.marketCore||[]),locals=new Set(data.localPreviews||[]),q=new URLSearchParams(location.search),currency=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
-const e=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n},add=(p,...n)=>{p.append(...n);return p},a=(href,txt,cls)=>{const n=e("a",cls,txt);n.href=href;return n},url=p=>new URL(p,root).href,detail=id=>url("design/"+encodeURIComponent(id)+"/index.html"),preview=id=>url("design/preview/index.html?design="+encodeURIComponent(id)+"&veloryz-studios"),brief=id=>url("create/planner/index.html?reference="+encodeURIComponent(id)),safe=s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password?u.href:""}catch{return""}},price=x=>currency.format(x.price),available=x=>Boolean(x.localSource||x.originalHtmlPath||safe(x.liveDemo)),state=x=>available(x)?"Original source available":x.originalChildren?.length?"Original collection":"Source reference only";
-let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem("veloryz-market-saved")||"[]"))}catch{};const count=()=>document.getElementById("saved-count").textContent=saved.size;count();const persist=()=>{try{localStorage.setItem("veloryz-market-saved",JSON.stringify([...saved]))}catch{}count()};let onlySaved=q.get("saved")==="1",render=()=>{};
-function favorite(x){const b=e("button","save",saved.has(x.id)?"♥":"♡");b.type="button";b.setAttribute("aria-label","Save "+x.name);b.setAttribute("aria-pressed",String(saved.has(x.id)));b.onclick=()=>{saved.has(x.id)?saved.delete(x.id):saved.add(x.id);persist();b.textContent=saved.has(x.id)?"♥":"♡";b.setAttribute("aria-pressed",String(saved.has(x.id)));if(onlySaved)render()};return b}
-function art(x){const p=e("div","art"),image=locals.has(x.id)?url("assets/library/"+x.id+".webp"):safe(x.previewImage);const kind=locals.has(x.id)||x.previewImageKind==="upstream-screenshot"?"screenshot":image?"cover":"missing";p.dataset.kind=kind;const fallback=()=>{p.dataset.kind="missing";p.replaceChildren(e("span","","No verified screenshot available · "+x.name))};if(!image){fallback();return p}const im=e("img");im.src=image;im.alt=x.name+(kind==="screenshot"?" — source screenshot":" — publisher cover");im.loading="lazy";im.decoding="async";im.onerror=fallback;p.append(im,e("span","image-note",kind==="screenshot"?"Source screenshot":"Publisher cover · not a screenshot"));return p}
-function badge(x){return e("span","state"+(available(x)?"":" reference"),state(x))}
-function cost(x){return add(e("div","price"),document.createTextNode(price(x)+" "),e("small","","starting quote"))}
-function card(x){const p=e("article","product"),cover=a(detail(x.id),"");cover.setAttribute("aria-label","View "+x.name);cover.append(art(x));const c=e("div","product-copy");add(c,e("div","meta",x.category),add(e("h3"),a(detail(x.id),x.name)),e("p","",x.description),badge(x),cost(x),add(e("div","card-actions"),a(detail(x.id),"View details","secondary"),a(preview(x.id),available(x)?"Open preview":x.originalChildren?.length?"Browse collection":"Source details","primary")));return add(p,cover,favorite(x),c)}
+(() => {
+  const data = window.VELORYZ_CATALOG;
+  const root = new URL(document.body.dataset.root, location.href);
+  const app = document.getElementById('market-app');
+  const items = data.items.filter(item => item.enabled);
+  const byId = new Map(items.map(item => [item.id, item]));
+  const core = new Set(data.marketCore);
+  const localImages = new Set(data.localPreviews);
+  const featured = new Set(data.featured);
+  const categories = [...new Set(items.map(item => item.category))].sort();
+  const params = new URLSearchParams(location.search);
+  const currency = new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+  });
+  const compareLimit = 3;
+  const compare = readSelection('veloryz-market-compare', compareLimit);
+  const saved = readSelection('veloryz-market-saved');
+  const savedToggle = document.getElementById('saved-toggle');
+  const announcement = document.getElementById('market-announcement');
 
-const marketPreference=matchMedia("(prefers-reduced-motion: reduce)");
-const marketMotionAllowed=()=>{let saved;try{saved=localStorage.getItem("veloryz-motion-preference")}catch{};return saved==="full"||(saved!=="paused"&&!marketPreference.matches)};
-const marketAnimations=new Set();
-function marketAnimate(node,frames,options){if(!marketMotionAllowed()||!node.animate)return;const animation=node.animate(frames,options);marketAnimations.add(animation);animation.finished.then(()=>marketAnimations.delete(animation),()=>marketAnimations.delete(animation))}
-const marketObserver="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;marketObserver.unobserve(entry.target);if(!entry.target.isConnected)continue;marketAnimate(entry.target,[{opacity:.8,translate:"0 12px"},{opacity:1,translate:"0 0"}],{duration:530,delay:Number(entry.target.dataset.marketDelay||0),easing:"cubic-bezier(.16,1,.3,1)"})}},{threshold:.08}):null;
-marketPreference.addEventListener?.("change",()=>{if(!marketMotionAllowed()){marketAnimations.forEach(a=>a.cancel());marketAnimations.clear()}});
-function observeMarket(list){if(!marketMotionAllowed()||!marketObserver)return;list.forEach((node,index)=>{node.dataset.marketDelay=String(index%4*40);marketObserver.observe(node)})}
+  const url = path => new URL(path, root).href;
+  const catalogueUrl = 'design/index.html';
+  const detail = id => url('design/' + encodeURIComponent(id) + '/index.html');
+  const preview = id => url('design/preview/index.html?design=' + encodeURIComponent(id) + '&veloryz-studios');
+  const brief = id => url('create/planner/index.html?reference=' + encodeURIComponent(id));
+  const hasSource = item => Boolean(item.localSource || item.originalHtmlPath || safeExternal(item.liveDemo));
+  const hasChildren = item => Boolean(item.originalChildren?.some(id => byId.has(id)));
+  const sourceLabel = item => hasSource(item) ? 'Original demo' : hasChildren(item) ? 'Collection' : 'Source reference';
+  const sourceAction = item => hasSource(item) ? 'Open preview' : hasChildren(item) ? 'Browse examples' : 'Inspect source';
+  const price = item => currency.format(item.price);
 
-function grid(list){const cards=list.map(card);observeMarket(cards);return add(e("div","grid"),...cards)}
-const form=document.getElementById("header-search");form.elements.q.value=q.get("q")||"";form.onsubmit=ev=>{ev.preventDefault();location.href=url("design/index.html?q="+encodeURIComponent(form.elements.q.value))};document.getElementById("saved-toggle").onclick=()=>{if(document.body.dataset.market!=="catalog"){location.href=url("design/index.html?saved=1");return}onlySaved=!onlySaved;render()};
-function catalogue(){const hero=add(e("section","hero"),add(e("div"),e("p","eyebrow","VELORYZ / DESIGN MARKET"),e("h1","","Find your next website."),e("p","","Browse curated original website references. Explore, review and request a tailored implementation from the studio.")),add(e("div","offer"),e("span","eyebrow","Illustrative studio offers"),e("strong","","Under ₹30,000"),e("span","","Customization starting estimates")));
-const category=e("select"),categories=[...new Set(items.map(x=>x.category))].sort();category.add(new Option("All categories",""));categories.forEach(c=>category.add(new Option(c,c)));const collection=e("select");collection.add(new Option("Core collection · "+core.size,"core"));collection.add(new Option("Expanded catalogue · "+items.length,"all"));const search=e("input");search.type="search";search.placeholder="Name or creator";search.value=q.get("q")||"";const max=e("input");max.type="range";max.min=1000;max.max=29900;max.step=100;max.value=29900;const maxLabel=e("span","","₹29,900");const only=e("input");only.type="checkbox";const sort=e("select");[["featured","Recommended"],["low","Price: low to high"],["high","Price: high to low"],["az","Name: A–Z"]].forEach(([v,t])=>sort.add(new Option(t,v)));const label=(t,node)=>add(e("label"),document.createTextNode(t),node);const filters=add(e("aside","filters"),e("h2","","Filter designs"),label("Collection",collection),label("Search",search),label("Category",category),label("Budget up to ",add(e("span"),maxLabel,max)),add(e("label","check"),only,document.createTextNode("Original source available")));const reset=e("button","filter-reset","Clear filters");reset.onclick=()=>{category.value="";search.value="";max.value=29900;only.checked=false;onlySaved=false;collection.value="core";sort.value="featured";render()};filters.append(reset);const chips=e("div","chips"),res=e("h2"),list=e("div"),more=e("button","more","Show more designs"),results=add(e("section"),add(e("div","results-bar"),res,sort),list,more);app.replaceChildren(hero,chips,add(e("div","shopping"),filters,results));let limit=24;const update=()=>{limit=24;render()};render=()=>{maxLabel.textContent=currency.format(Number(max.value));const featured=new Set(data.featured||[]);let pool=items.filter(x=>(collection.value==="all"||core.has(x.id)||onlySaved)&&(!onlySaved||saved.has(x.id))&&(!category.value||x.category===category.value)&&(!only.checked||available(x))&&x.price<=Number(max.value)&&[x.name,x.category,x.author,x.description].join(" ").toLowerCase().includes(search.value.toLowerCase()));pool.sort((a,b)=>sort.value==="low"?a.price-b.price:sort.value==="high"?b.price-a.price:sort.value==="az"?a.name.localeCompare(b.name):Number(featured.has(b.id))-Number(featured.has(a.id)));res.textContent=(onlySaved?"Saved · ":"")+pool.length+" designs";list.querySelectorAll(".product").forEach(node=>marketObserver?.unobserve(node));list.replaceChildren(pool.length?grid(pool.slice(0,limit)):e("p","","No matching designs. Try changing the filters."));more.hidden=pool.length<=limit;chips.replaceChildren(...["",...categories].map(c=>{const b=e("button","",c||"All designs");b.setAttribute("aria-pressed",String(category.value===c));b.onclick=()=>{category.value=c;update()};return b}))};[category,collection,search,max,only,sort].forEach(n=>n.addEventListener(n===search||n===max?"input":"change",update));more.onclick=()=>{limit+=24;render()};render()}
-function product(){const x=byId.get(document.body.dataset.design);if(!x){app.replaceChildren(e("h1","","Design not found"),a(url("design/index.html"),"Return to design library","primary"));return}document.title=x.name+" · VELORYZ Design Market";const media=add(e("section","media-panel"),art(x),a(preview(x.id),available(x)?"Open full-screen preview ↗":x.originalChildren?.length?"Browse original collection ↗":"Inspect source reference ↗","primary"));const info=add(e("section","info"),e("p","eyebrow",x.category),e("h1","",x.name),e("p","meta","By "+(x.author||"upstream creator")),badge(x),e("p","",x.sourceAvailabilityNote||x.liveDemoEvidence||"Original-source availability depends on the publisher."),cost(x),e("p","",x.description),e("h2","","About this design"),e("p","","Use this source as the starting point for a tailored VELORYZ project. Confirm the exact pages, responsive behavior, motion, integrations and license before commissioning."));const specs=e("dl","specs");[["Category",x.category],["Motion",x.motion||"To be scoped"],["License",x.license||"Review source"],["Preview",state(x)]].forEach(([k,v])=>specs.append(add(e("div"),e("dt","",k),e("dd","",v))));info.append(specs);const buy=add(e("aside","buybox"),e("p","eyebrow","Studio offer / INR"),cost(x),e("p","","Illustrative starting price for customization. Final quote depends on approved scope, tax and separate service or asset costs."),a(brief(x.id),"Request quote / Use as reference","primary"),a(preview(x.id)+"&review=1","Review & brief","secondary"),a(preview(x.id),"Open preview","secondary"),a(url("payments/index.html"),"Payment & milestones","secondary"),e("p","","No payment is collected here. After scope approval, use only the payment link on your verified studio invoice."),a(url("client-workspace/index.html"),"Existing client: open workspace","secondary"));if(safe(x.liveDemo))buy.append(a(safe(x.liveDemo),"Open publisher demo ↗","secondary"));if(safe(x.source))buy.append(a(safe(x.source),"Original source & license ↗","secondary"));const details=add(e("section","details-box"),e("h2","","What's included in the starting scope"),e("p","",x.studioDeliverable||"Design adaptation, setup and agreed customization."),e("p","","Responsive layout and browser review are agreed during project planning. Hosting, APIs, licensed assets and ongoing maintenance are priced separately when required."),e("h2","","Source and licensing"),e("p","",x.studioLicense||"The upstream creator retains applicable rights."),e("p","",x.caution||"Confirm asset terms before implementation."));const children=(x.originalChildren||[]).map(id=>byId.get(id)).filter(Boolean);const suggestions=[...children,...items.filter(i=>i.id!==x.id&&i.category===x.category&&!children.includes(i)),...items.filter(i=>i.id!==x.id&&i.category!==x.category)].slice(0,children.length?Math.max(8,Math.min(children.length,24)):12);const related=add(e("section","related"),e("h2","",children.length?"Explore individual original designs":"You may also like"),grid(suggestions),a(url("design/index.html"),"Browse all designs","more"));app.replaceChildren(add(e("nav","breadcrumb"),a(url("design/index.html"),"Design library"),document.createTextNode(" / "+x.category+" / "+x.name)),add(e("div","detail"),media,info,buy),details,related)}
-document.body.dataset.market==="catalog"?catalogue():product();
-observeMarket([...app.querySelectorAll(".hero,.media-panel,.info,.buybox,.details-box")]);
+  function safeExternal(value) {
+    try {
+      const target = new URL(value);
+      return target.protocol === 'https:' && !target.username && !target.password ? target.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function readSelection(key, limit = Infinity) {
+    try {
+      const ids = JSON.parse(localStorage.getItem(key) || '[]');
+      return new Set(ids.filter(id => byId.has(id)).slice(0, limit));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function storeSelection(key, ids) {
+    try { localStorage.setItem(key, JSON.stringify([...ids])); } catch {}
+  }
+
+  function element(tag, className, ...children) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children);
+    return node;
+  }
+
+  function link(href, label, className = '') {
+    const node = element('a', className, label);
+    node.href = href;
+    return node;
+  }
+
+  function button(label, className, handler) {
+    const node = element('button', className, label);
+    node.type = 'button';
+    node.addEventListener('click', handler);
+    return node;
+  }
+
+  function assignOptions(select, options) {
+    for (const [value, label] of options) select.add(new Option(label, value));
+    return select;
+  }
+
+  function selectField(label, control, className = '') {
+    return element('label', className, element('span', '', label), control);
+  }
+
+  function artwork(item, { eager = false, showLabel = true } = {}) {
+    const panel = element('div', 'art');
+    const local = localImages.has(item.id);
+    const image = local ? url('assets/library/' + item.id + '.webp')
+      : safeExternal(item.referenceScreenshot) || safeExternal(item.previewImage);
+    const isScreenshot = local || Boolean(safeExternal(item.referenceScreenshot)) || item.previewImageKind === 'upstream-screenshot';
+    const kind = isScreenshot ? 'screenshot' : 'cover';
+    const fallback = () => {
+      panel.dataset.kind = 'missing';
+      panel.replaceChildren(element('span', 'art-initial', Array.from(item.name)[0] || 'V'),
+        element('span', 'art-empty-label', 'Source image unavailable'));
+    };
+    if (!image) {
+      fallback();
+      return panel;
+    }
+    panel.dataset.kind = kind;
+    const img = element('img', '');
+    img.alt = showLabel ? item.name + (isScreenshot ? ' source image' : ' publisher artwork') : '';
+    img.loading = eager ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', fallback, { once: true });
+    img.src = image;
+    panel.append(img);
+    if (showLabel) panel.append(element('span', 'image-note', isScreenshot ? 'Source image' : 'Publisher cover'));
+    return panel;
+  }
+
+  function badge(item) {
+    const node = element('span', 'state', sourceLabel(item));
+    node.dataset.source = hasSource(item) ? 'demo' : hasChildren(item) ? 'collection' : 'reference';
+    return node;
+  }
+
+  const cost = item => element('div', 'price', price(item), element('small', '', 'starting quote'));
+
+  function updateSaved() {
+    document.getElementById('saved-count').textContent = saved.size;
+    document.querySelectorAll('[data-save]').forEach(control => {
+      const selected = saved.has(control.dataset.save);
+      control.textContent = control.classList.contains('detail-save') ? (selected ? 'Saved' : 'Save design') : (selected ? '♥' : '♡');
+      control.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  let renderSaved = () => {};
+  function saveButton(item, expanded = false) {
+    const control = button('', expanded ? 'secondary detail-save' : 'save', () => {
+      if (saved.has(item.id)) saved.delete(item.id);
+      else saved.add(item.id);
+      storeSelection('veloryz-market-saved', saved);
+      updateSaved();
+      if (renderSaved()) {
+        const nextSave = app.querySelector('.save') || savedToggle;
+        nextSave.focus({ preventScroll: true });
+      }
+      announcement.textContent = saved.has(item.id) ? item.name + ' saved.' : item.name + ' removed from saved designs.';
+    });
+    control.dataset.save = item.id;
+    control.setAttribute('aria-label', 'Save ' + item.name);
+    return control;
+  }
+
+  const compareItems = element('div', 'compare-items');
+  const compareOpen = button('Compare designs', 'primary', () => compareDialog.showModal());
+  const compareTray = element('aside', 'compare-tray', compareItems, compareOpen);
+  compareTray.setAttribute('aria-label', 'Design comparison');
+  const compareTitle = element('h2', '', 'Compare designs');
+  compareTitle.id = 'compare-title';
+  const compareTable = element('div', 'compare-content');
+  const compareDialog = element('dialog', 'compare-dialog',
+    element('header', '', compareTitle, button('Close', 'secondary', () => compareDialog.close())),
+    compareTable);
+  compareDialog.setAttribute('aria-labelledby', compareTitle.id);
+  document.body.append(compareTray, compareDialog);
+
+  function updateCompare() {
+    const selected = [...compare].map(id => byId.get(id));
+    compareTray.hidden = !selected.length;
+    document.body.classList.toggle('has-compare', selected.length > 0);
+    compareOpen.textContent = 'Compare (' + selected.length + ')';
+    compareOpen.disabled = selected.length < 2;
+    compareItems.replaceChildren(element('span', 'compare-label', selected.length < 2 ? 'Select one more design' : 'Your comparison'),
+      ...selected.map(item => {
+        const remove = button('×', 'compare-remove', () => toggleCompare(item));
+        remove.setAttribute('aria-label', 'Remove ' + item.name + ' from comparison');
+        return element('span', 'compare-chip', element('span', '', item.name), remove);
+      }));
+    document.querySelectorAll('[data-compare]').forEach(control => {
+      control.setAttribute('aria-pressed', String(compare.has(control.dataset.compare)));
+    });
+    if (selected.length < 2) return;
+    const rows = [
+      ['Category', item => item.category],
+      ['Starting quote', price],
+      ['Preview', sourceLabel],
+      ['Motion', item => item.motion || 'To be scoped'],
+      ['Recorded license', item => item.license || 'See source'],
+    ];
+    const heading = item => {
+      const cell = element('th', '', link(detail(item.id), artwork(item, { showLabel: false })),
+        link(detail(item.id), item.name));
+      cell.scope = 'col';
+      return cell;
+    };
+    const table = element('table', '',
+      element('thead', '', element('tr', '', element('th', '', 'Design'), ...selected.map(heading))),
+      element('tbody', '', ...rows.map(([label, value]) => {
+        const rowTitle = element('th', '', label);
+        rowTitle.scope = 'row';
+        return element('tr', '', rowTitle, ...selected.map(item => element('td', '', value(item))));
+      }), element('tr', '', element('td', ''), ...selected.map(item =>
+        element('td', '', link(preview(item.id), sourceAction(item), 'secondary'))))));
+    compareTable.replaceChildren(table);
+  }
+
+  function toggleCompare(item) {
+    if (compare.has(item.id)) compare.delete(item.id);
+    else if (compare.size < compareLimit) compare.add(item.id);
+    else {
+      announcement.textContent = 'You can compare up to three designs. Remove one from your comparison first.';
+      compareItems.querySelector('.compare-label').textContent = 'Remove a design to add another';
+      return;
+    }
+    storeSelection('veloryz-market-compare', compare);
+    const focusedRemove = document.activeElement?.classList.contains('compare-remove');
+    updateCompare();
+    if (focusedRemove) (compareItems.querySelector('.compare-remove') || app.querySelector('[data-compare]'))?.focus();
+  }
+
+  function compareButton(item) {
+    const control = button('Compare', 'secondary compare-button', () => toggleCompare(item));
+    control.setAttribute('aria-label', 'Compare ' + item.name);
+    control.dataset.compare = item.id;
+    return control;
+  }
+
+  function card(item) {
+    const cover = link(detail(item.id), artwork(item, { showLabel: true }), 'product-cover');
+    cover.setAttribute('aria-label', 'View ' + item.name);
+    return element('article', 'product', cover, saveButton(item),
+      element('div', 'product-copy',
+        element('div', 'product-meta', element('span', 'meta', item.category), badge(item)),
+        element('h3', '', link(detail(item.id), item.name)),
+        element('p', 'product-description', item.description),
+        element('div', 'product-price', cost(item)),
+        element('div', 'card-actions', link(preview(item.id), sourceAction(item), 'primary'), compareButton(item))));
+  }
+
+  const grid = list => element('div', 'grid', ...list.map(card));
+
+  function feature(item, main = false) {
+    return link(detail(item.id), element('div', 'feature-content',
+      artwork(item, { eager: true, showLabel: false }),
+      element('span', 'feature-caption', element('strong', '', item.name), element('span', '', item.category))),
+    main ? 'feature-card feature-main' : 'feature-card');
+  }
+
+  function catalogue() {
+    const quickCategories = [
+      ['Ecommerce & B2B', 'Storefronts'],
+      ['SaaS & Dashboards', 'Dashboards'],
+      ['Portfolio & Agency', 'Portfolios'],
+      ['Editorial & Publishing', 'Editorial'],
+      ['Motion & Components', 'UI components'],
+    ];
+    const heroIds = ['os-portfolio-and-agencies-8b-architecture', 'os-dashboards-and-saas-tabler',
+      'os-grocery-and-delivery-nextorders-food'];
+    const selected = heroIds.map(id => byId.get(id)).filter(item => item && localImages.has(item.id));
+    const heroArt = element('div', 'feature-wall',
+      ...selected.map((item, index) => feature(item, index === 0)));
+    const form = element('form', 'search-form');
+    form.id = 'header-search';
+    form.setAttribute('role', 'search');
+    const search = element('input', '');
+    search.type = 'search';
+    search.name = 'q';
+    search.placeholder = 'Search by name, category or creator';
+    search.setAttribute('aria-label', 'Search design marketplace');
+    search.value = params.get('q') || '';
+    const searchButton = element('button', '', 'Search');
+    searchButton.type = 'submit';
+    form.append(search, searchButton);
+    const copy = element('div', 'hero-copy', element('p', 'eyebrow', 'VELORYZ DESIGN MARKETPLACE'),
+      element('h1', '', 'Find your next', element('br', ''), element('em', '', 'design direction.')),
+      element('p', 'hero-description', 'Browse websites, storefronts, dashboards and UI components. Compare your picks and take one into a studio brief.'),
+      form, element('div', 'hero-links', link('#browse-designs', 'Explore designs', 'text-link'),
+        link(url('create/index.html'), 'Start a project', 'text-link')));
+    const hero = element('section', 'hero', copy, heroArt);
+    const category = assignOptions(element('select', ''), [['', 'All categories'], ...categories.map(name => [name, name])]);
+    category.value = categories.includes(params.get('category')) ? params.get('category') : '';
+    const budget = assignOptions(element('select', ''), [[29900, 'Any budget'], [10000, 'Up to ₹10,000'],
+      [15000, 'Up to ₹15,000'], [20000, 'Up to ₹20,000'], [25000, 'Up to ₹25,000']]);
+    if ([10000, 15000, 20000, 25000].includes(Number(params.get('budget')))) budget.value = params.get('budget');
+    const collection = assignOptions(element('select', ''), [['core', 'Core collection (' + core.size + ')'],
+      ['all', 'Full catalogue (' + items.length + ')']]);
+    collection.value = params.get('collection') === 'all' ? 'all' : 'core';
+    const source = assignOptions(element('select', ''), [['', 'All design sources'], ['demo', 'With original demo'],
+      ['collection', 'Collections'], ['image', 'With source image']]);
+    source.value = ['demo', 'collection', 'image'].includes(params.get('source')) ? params.get('source') : '';
+    const sort = assignOptions(element('select', ''), [['featured', 'Recommended'], ['low', 'Price, low to high'],
+      ['high', 'Price, high to low'], ['az', 'Name, A–Z']]);
+    sort.value = ['low', 'high', 'az'].includes(params.get('sort')) ? params.get('sort') : 'featured';
+    const resultsHeading = element('h2', '');
+    resultsHeading.tabIndex = -1;
+    const resultContent = element('div', '');
+    const more = button('Show more designs', 'secondary more', () => {
+      const firstNew = limit;
+      limit += 24;
+      render();
+      resultContent.querySelectorAll('.product-cover')[firstNew]?.focus({ preventScroll: true });
+    });
+    const filters = element('details', 'filters',
+      element('summary', '', 'Filters', element('span', 'filter-count')),
+      element('div', 'filter-fields', selectField('Category', category), selectField('Collection', collection),
+        selectField('Starting budget', budget), selectField('Preview type', source)));
+    const categoryStrip = element('nav', 'category-strip');
+    categoryStrip.setAttribute('aria-label', 'Popular design categories');
+    const quickButtons = [['', 'All designs'], ...quickCategories].map(([value, label]) => {
+      const control = button(label, 'category-chip', () => {
+        category.value = value;
+        onlySaved = false;
+        resetPage();
+      });
+      control.dataset.category = value;
+      return control;
+    });
+    categoryStrip.append(...quickButtons);
+    const clear = button('Clear filters', 'text-link clear', reset);
+    const results = element('section', 'shopping', categoryStrip,
+      element('div', 'results-bar', resultsHeading,
+        element('div', 'results-controls', filters, selectField('Sort by', sort, 'sort-control'), clear)),
+      resultContent, more);
+    results.id = 'browse-designs';
+    const footerCallout = element('section', 'market-callout',
+      element('div', '', element('h2', '', 'Have a design in mind?'),
+        element('p', '', 'Share a reference and the pages, features, or components you want to build.')),
+      link(url('create/index.html'), 'Start a project', 'primary'));
+    app.replaceChildren(hero, results, footerCallout);
+
+    let limit = 24;
+    let onlySaved = params.get('saved') === '1';
+
+    function reset() {
+      category.value = source.value = search.value = '';
+      collection.value = 'core';
+      budget.value = '29900';
+      sort.value = 'featured';
+      onlySaved = false;
+      resetPage();
+    }
+
+    function resetPage() {
+      limit = 24;
+      render();
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const searchFull = collection.value === 'all' || onlySaved;
+      const pool = items.filter(item => (searchFull || core.has(item.id))
+        && (!onlySaved || saved.has(item.id))
+        && (!category.value || item.category === category.value)
+        && item.price <= Number(budget.value)
+        && (source.value !== 'demo' || hasSource(item))
+        && (source.value !== 'collection' || hasChildren(item))
+        && (source.value !== 'image' || localImages.has(item.id) || item.referenceScreenshot || item.previewImageKind === 'upstream-screenshot')
+        && [item.name, item.category, item.author, item.description].join(' ').toLowerCase().includes(query));
+      pool.sort((a, b) => {
+        if (sort.value === 'low') return a.price - b.price;
+        if (sort.value === 'high') return b.price - a.price;
+        if (sort.value === 'az') return a.name.localeCompare(b.name);
+        return Number(featured.has(b.id)) - Number(featured.has(a.id));
+      });
+      const count = pool.length + (pool.length === 1 ? ' design' : ' designs');
+      resultsHeading.textContent = (onlySaved ? 'Saved · ' : '') + count;
+      announcement.textContent = resultsHeading.textContent;
+      resultContent.replaceChildren(pool.length ? grid(pool.slice(0, limit)) : element('div', 'empty',
+        element('h3', '', onlySaved && !saved.size ? 'Your shortlist is empty' : 'No matching designs'),
+        element('p', '', onlySaved && !saved.size ? 'Save a design to find it here later.' : 'Try another search or clear your filters.'),
+        button('Browse all designs', 'secondary', reset)));
+      more.hidden = pool.length <= limit;
+      const activeCount = Number(Boolean(category.value)) + Number(collection.value === 'all') +
+        Number(budget.value !== '29900') + Number(Boolean(source.value));
+      filters.querySelector('.filter-count').textContent = activeCount ? ' (' + activeCount + ')' : '';
+      clear.hidden = !activeCount && !onlySaved && !query && sort.value === 'featured';
+      savedToggle.setAttribute('aria-pressed', String(onlySaved));
+      quickButtons.forEach(control => control.setAttribute('aria-pressed', String(!onlySaved && control.dataset.category === category.value)));
+      const nextUrl = new URL(location.href);
+      for (const [key, value] of Object.entries({
+        q: search.value.trim(), category: category.value, collection: collection.value === 'all' ? 'all' : '',
+        budget: budget.value !== '29900' ? budget.value : '', source: source.value,
+        sort: sort.value !== 'featured' ? sort.value : '', saved: onlySaved ? '1' : '',
+      })) {
+        if (value) nextUrl.searchParams.set(key, value);
+        else nextUrl.searchParams.delete(key);
+      }
+      if (nextUrl.href !== location.href) history.replaceState(null, '', nextUrl);
+      updateSaved();
+      updateCompare();
+    }
+
+    for (const control of [category, budget, collection, source, sort]) control.addEventListener('change', resetPage);
+    search.addEventListener('input', resetPage);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      resetPage();
+      results.scrollIntoView();
+      resultsHeading.focus({ preventScroll: true });
+    });
+    savedToggle.addEventListener('click', () => {
+      if (onlySaved) reset();
+      else {
+        category.value = source.value = search.value = '';
+        budget.value = '29900';
+        onlySaved = true;
+        resetPage();
+      }
+      results.scrollIntoView();
+    });
+    renderSaved = () => {
+      if (onlySaved) resetPage();
+      return onlySaved;
+    };
+    render();
+  }
+
+  function product() {
+    const item = byId.get(document.body.dataset.design);
+    if (!item) {
+      app.replaceChildren(element('h1', '', 'Design not found'), link(url(catalogueUrl), 'Browse designs', 'primary'));
+      return;
+    }
+    savedToggle.removeAttribute('aria-pressed');
+    savedToggle.addEventListener('click', () => location.assign(url(catalogueUrl + '?saved=1#browse-designs')));
+    const categoryHref = url(catalogueUrl + '?category=' + encodeURIComponent(item.category) + '#browse-designs');
+    const breadcrumbs = element('nav', 'breadcrumb', link(url(catalogueUrl), 'Marketplace'),
+      link(categoryHref, item.category), element('span', '', item.name));
+    breadcrumbs.setAttribute('aria-label', 'Breadcrumb');
+    const info = element('section', 'info', element('p', 'eyebrow', item.category),
+      element('h1', '', item.name), element('p', 'detail-author', 'By ' + (item.author || 'upstream creator')),
+      element('p', 'detail-description', item.description), badge(item));
+    const media = element('section', 'media-panel', artwork(item, { eager: true }),
+      element('div', 'media-actions', link(preview(item.id), sourceAction(item), 'primary'),
+        link(preview(item.id) + '&review=1', 'Review and take notes', 'secondary')));
+    const specs = element('dl', 'specs', ...[
+      ['Category', item.category], ['Motion', item.motion || 'To be scoped'],
+      ['Recorded license', item.license || 'See source'], ['Preview option', sourceLabel(item)],
+    ].map(([term, value]) => element('div', '', element('dt', '', term), element('dd', '', value))));
+    const sourceLinks = element('div', 'source-links');
+    for (const [label, value] of [['Publisher demo', item.liveDemo], ['Original source and license', item.source]]) {
+      const href = safeExternal(value);
+      if (href) sourceLinks.append(link(href, label, 'text-link'));
+    }
+    const scope = element('section', 'details-box', element('h2', '', 'Project scope'),
+      element('p', '', item.studioDeliverable || 'Design adaptation, setup and the customization agreed in your brief.'),
+      element('p', '', 'Confirm responsive layouts, integrations and asset rights during scoping.'),
+      element('h2', '', 'Design and source'), specs);
+    if (item.sourceAvailabilityNote || item.caution) scope.append(element('p', '', item.sourceAvailabilityNote || item.caution));
+    scope.append(sourceLinks);
+    const quote = element('aside', 'buybox', element('p', 'eyebrow', 'STUDIO CUSTOMIZATION'),
+      cost(item), element('p', '', 'Estimated starting price. Your quote depends on scope, integrations and asset costs.'),
+      link(brief(item.id), 'Use in my project brief', 'primary'),
+      element('div', 'buy-actions', saveButton(item, true), compareButton(item)),
+      link(url('payments/index.html'), 'Payments and milestones', 'text-link'));
+    const children = (item.originalChildren || []).map(id => byId.get(id)).filter(Boolean);
+    const recommendations = [...children, ...items.filter(candidate => candidate.id !== item.id
+      && candidate.category === item.category && core.has(candidate.id) && !children.includes(candidate))]
+      .slice(0, children.length ? Math.max(8, Math.min(children.length, 24)) : 6);
+    const layout = element('div', 'detail', info, media, quote, scope);
+    app.replaceChildren(breadcrumbs, layout);
+    if (recommendations.length) app.append(element('section', 'related',
+      element('div', 'related-head', element('h2', '', children.length ? 'Explore the collection' : 'More in this category'),
+        link(categoryHref, 'View category', 'text-link')), grid(recommendations)));
+    updateSaved();
+    updateCompare();
+  }
+
+  if (document.body.dataset.market === 'catalog') catalogue();
+  else product();
 })();
-
-/* Shared motion atlas; resolved relative to this deployed script (also on nested routes). */
-(()=>{const source=document.currentScript?.src;if(!source||document.querySelector('script[data-veloryz-vector]'))return;const s=document.createElement('script');s.dataset.veloryzVector='1';s.src=new URL('vector-motion.js?v=1',source).href;s.async=true;document.head.append(s)})();
-
-
-/* Shared button effects; same-origin asset, also on nested routes. */
-(()=>{const src=document.currentScript?.src;if(!src||window.VeloryzButtonEffects||document.querySelector('script[data-ve-runtime]'))return;const s=document.createElement('script');s.dataset.veRuntime='1';s.src=new URL('button-effects.js?v=1',src).href;s.async=true;document.head.append(s)})();

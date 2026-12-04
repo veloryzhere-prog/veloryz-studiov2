@@ -1,5 +1,7 @@
 (() => {
-  const records = window.VELORYZ_CATALOG.items.filter(item => item.enabled);
+  const catalogue = window.VELORYZ_CATALOG;
+  const records = catalogue.items.filter(item => item.enabled);
+  const localImages = new Set(catalogue.localPreviews);
   const byId = new Map(records.map(record => [record.id, record]));
   const root = new URL(document.body.dataset.root, location.href);
   const $ = id => document.getElementById(id);
@@ -20,6 +22,7 @@
   const tagButton = $('url-tag');
   const address = $('preview-address');
   const children = $('collection-children');
+  const screenshotButton = $('show-screenshot');
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
@@ -81,20 +84,33 @@
   }
   new ResizeObserver(() => { $('width').textContent = `${device.clientWidth} px`; }).observe(device);
 
-  function showMessage(text, failed = false) {
-    device.dataset.state = failed ? 'failed' : 'loading';
+  function showMessage(text, state = 'loading') {
+    device.dataset.state = state;
     message.hidden = false;
-    message.replaceChildren(node('p','',text));
-    if (failed) {
-      const retry = node('button','','Try again');
-      retry.type = 'button';
-      retry.addEventListener('click',load);
-      message.append(retry);
-    }
+    message.replaceChildren(node('p', '', text));
   }
 
-  function command(action) {
-    frame?.contentWindow?.postMessage({type:'veloryz:preview-command',id:current.id,command:action},'*');
+  function screenshotFor(item) {
+    if (!item) return '';
+    if (localImages.has(item.id)) return new URL('assets/library/' + item.id + '.webp', root).href;
+    return safeExternal(item.referenceScreenshot || (item.previewImageKind === 'upstream-screenshot' ? item.previewImage : ''));
+  }
+
+  function showScreenshot(url, title, fallback = '') {
+    showMessage('Source image · static preview', 'screenshot');
+    const image = node('img', 'reference-screenshot', '');
+    image.alt = title + ' source image';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => showMessage(fallback || 'The source image could not load.', 'unavailable'));
+    image.src = url;
+    message.prepend(image);
+    if (fallback) message.append(node('p', '', fallback));
+  }
+
+  function finishFrame(text) {
+    device.dataset.state = 'ready';
+    message.hidden = true;
+    status.textContent = text;
   }
 
   // The existing V1 backend provides the pinned HTML relay; the viewer and catalogue live in V2.
@@ -102,14 +118,14 @@
   function sources(item) {
     const result = [];
     if (item.localSource && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource))
-      result.push({kind:'original',label:'Archived original HTML',url:new URL(item.localSource,relay).href});
+      result.push({kind:'archived',label:'Archived original HTML',url:new URL(item.localSource,relay).href});
     if (item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath) && !item.originalHtmlPath.split('/').some(x=>x==='.'||x==='..'))
-      result.push({kind:'original',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href});
+      result.push({kind:'pinned',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href});
     const live = safeExternal(item.liveDemo);
     if(live) result.push({kind:'live',label:'Publisher live website',url:live});
     if (!result.length && item.originalChildren?.length) {
       const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
-      if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name});
+      if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name,childId:child.id});
     }
     return result;
   }
@@ -123,6 +139,7 @@
     sourceSelect.replaceChildren(...available.map(s=>new Option(s.label,s.kind)));
     sourceSelect.hidden = !available.length;
     tagButton.hidden = !available.length;
+    address.hidden = !available.length;
     sourceMode = available[0]?.kind || '';
     sourceSelect.value = sourceMode;
     children.replaceChildren();
@@ -138,22 +155,40 @@
   function load() {
     clearTimeout(timer);
     frame?.remove(); frame = null;
-    const source = sources(current).find(s=>s.kind===sourceMode);
-    $('top').hidden = true;
+    const source = sources(current).find(candidate => candidate.kind === sourceMode);
+    const screenshotItem = source?.childId ? byId.get(source.childId) : current;
+    const screenshot = screenshotFor(screenshotItem);
+    screenshotButton.hidden = !source || !screenshot;
+    screenshotButton.setAttribute('aria-pressed', 'false');
+    screenshotButton.onclick = () => {
+      const show = screenshotButton.getAttribute('aria-pressed') !== 'true';
+      screenshotButton.setAttribute('aria-pressed', String(show));
+      if (show) {
+        showScreenshot(screenshot, screenshotItem.name);
+        status.textContent = 'Showing a static source image.';
+      } else if (frame?.dataset.loaded) {
+        finishFrame('If the frame is blank, open the original website.');
+      } else {
+        showMessage('Connecting to the original website…');
+        status.textContent = 'Loading original source';
+      }
+    };
     $('reload').disabled = !source;
     tagButton.textContent = tagged ? 'Retry without tag' : 'Add URL tag';
     address.value = source ? taggedUrl(source.url) : '';
-    link('open-demo',source ? address.value : '');
-    if(!source) {
-      showMessage(current.sourceAvailabilityNote || 'No verified original HTML or publisher demo is recorded. This is a source reference only.');
-      const screenshot=safeExternal(current.referenceScreenshot || (current.previewImageKind==='upstream-screenshot' ? current.previewImage : ''));
-      if(screenshot){const img=node('img','reference-screenshot','');img.src=screenshot;img.alt=current.name+' — original source screenshot';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();message.append(img,node('p','reference-screenshot-label','Source screenshot only — not an interactive preview'));}
-      device.dataset.state = 'unavailable';
+    link('open-demo', source ? address.value : '');
+    if (!source) {
+      const note = current.sourceAvailabilityNote || 'This design has a source reference. A live demo is unavailable.';
+      if (screenshot) {
+        showScreenshot(screenshot, current.name, note);
+        device.dataset.state = 'unavailable';
+      } else showMessage(note, 'unavailable');
       status.textContent = 'No original preview available';
       return;
     }
-    showMessage('Opening the original website…');
-    status.textContent = (source.childName ? 'Collection example: '+source.childName+' · ' : '')+'Loading original source; embedding is not verified';
+    showMessage('Connecting to the original website…');
+    const child = source.childName ? source.childName + ' · ' : '';
+    status.textContent = child + 'Loading original source';
     const next = document.createElement('iframe');
     next.title = (source.childName || current.name) + ' original website';
     const externalPublisher = source.kind==='live' && new URL(address.value).origin !== location.origin;
@@ -161,21 +196,25 @@
     next.referrerPolicy = 'no-referrer';
     next.allow = 'fullscreen';
     next.src = address.value;
-    next.addEventListener('load',() => {
-      if(next!==frame)return;
+    next.addEventListener('load', () => {
+      if (next !== frame) return;
       clearTimeout(timer);
-      device.dataset.state = 'ready';
-      message.hidden = true;
-      status.textContent = (source.childName ? 'Collection example: '+source.childName+' · ' : '')+(current.liveDemoEvidence ? current.liveDemoEvidence + ' · ' : '') + 'Frame load is not proof of rendering. If blank, try another source or open original.';
+      next.dataset.loaded = 'true';
+      if (screenshotButton.getAttribute('aria-pressed') === 'true') return;
+      finishFrame(child + 'If the frame is blank, open the original website.');
     });
-    frame=next;
+    frame = next;
     device.append(next);
-    timer=setTimeout(()=>{
-      if(next!==frame)return;
-      device.dataset.state='ready';
-      message.hidden=true;
-      status.textContent='No reliable load signal. The publisher may block embedding; try another source or open original.';
-    },10000);
+    timer = setTimeout(() => {
+      if (next !== frame || screenshotButton.getAttribute('aria-pressed') === 'true') return;
+      showMessage('The source is taking longer to load.', 'unavailable');
+      const original = node('a', 'placeholder-link', 'Open original website');
+      original.href = address.value;
+      original.target = '_blank';
+      original.rel = 'noopener noreferrer';
+      message.append(original);
+      status.textContent = child + 'Still waiting for the original website';
+    }, 10000);
   }
   sourceSelect.addEventListener('change',()=>{sourceMode=sourceSelect.value;load();});
   tagButton.addEventListener('click',()=>{tagged=!tagged;load();});
@@ -187,11 +226,11 @@
     configureSources();
     $('current-name').textContent = item.name;
     $('current-category').textContent = item.category;
-    document.title = item.name + ' · Live Design Gallery · Veloryz Studio V2';
+    document.title = item.name + ' · Design Preview · Veloryz Studio V2';
     const url = cardUrl(item.id);
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
     link('use-design',new URL('create/planner/index.html?reference='+encodeURIComponent(item.id),root).href);
-    $('use-design').textContent = 'Use as reference';
+    link('design-details',new URL('design/'+encodeURIComponent(item.id)+'/index.html',root).href);
     const credit = safeExternal(item.originalLicenseUrl || item.source) || new URL('source-credits/index.html', root).href;
     $('current-credit').textContent = item.referenceBadge || 'Source reference';
     link('current-credit', credit);
@@ -244,7 +283,6 @@
   $('next').addEventListener('click',() => step(1));
   for (const button of presets) button.addEventListener('click',() => selectDevice(button.dataset.device,true));
   $('reload').addEventListener('click',load);
-  $('top').addEventListener('click',() => command('top'));
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());
   const review = $('review-dialog');
