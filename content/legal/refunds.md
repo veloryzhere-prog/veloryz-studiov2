@@ -1,82 +1,55 @@
-## A fair basis for every settlement
+# Refund Policy
 
-VELORYZ Studio is an independent creative and software studio operating out of India. This policy covers cancellation and refunds for VELORYZ Studio's custom design, development and related services. Read it with the scope supplied before paying. A separately sold digital product must also explain its supplier, licence, delivery and purchase-specific conditions before checkout.
+**VELORYZ Studio · Proposed VLZ-REFUNDS-2.0**  
+Effective date: [publication date]. Review draft dated 5 December 2026.
 
-**You should pay for agreed work properly performed and authorised costs. Money for work we will not provide should be returned through a fair, documented settlement.** The 30% kickoff deposit is a payment towards agreed work; the word “advance” does not automatically make it earned or non-refundable.
+## 1. Scope and principles
 
-Nothing in this policy limits mandatory remedies for deficient, misdescribed, undelivered or otherwise legally actionable services. A project-specific agreement cannot remove rights that the applicable law does not allow it to remove.
+This policy applies to custom digital design, engineering and related studio services purchased from [verified legal supplier]. For a separately sold digital product, subscription or licensed asset, the product-specific purchase terms must be disclosed before payment and read alongside this policy. Mandatory rights prevail. An advance is a payment towards agreed work; its name does not automatically make it non-refundable. We do not charge for future work that will not be performed. No undisclosed penalty, arbitrary expiry of unused funds or double deduction applies.
 
-## How to request help or cancellation
+## 2. Eligibility and remedies
 
-Email **help@veloryz.online**. Include your name, project or invoice reference, payment reference if available, a short description of the issue and the outcome you want. If you do not have a reference, explain how to identify the transaction; that alone does not prevent a valid request.
+| Circumstance | Treatment |
+|---|---|
+| Cancellation before work begins and no authorised non-recoverable costs | Full return of advance |
+| Cancellation after work begins | Itemised valuation of properly performed work and approved unavoidable expenses; return unearned balance |
+| Studio cannot deliver or cancels without client breach | Return unearned payments; assess any further remedy and usable paid handover |
+| Materially defective or misdescribed service | Assess timely correction, re-performance, reduction or refund under law and agreement |
+| Duplicate or erroneous payment | Reconcile and correct verified overpayment |
+| Digital product not delivered, corrupt or materially misdescribed | Assess applicable delivery, replacement or refund remedy |
+| Change of mind after delivery of conforming digital product | Apply disclosed purchase terms, subject to mandatory rights |
+| Third-party expense | Disclose and assess actual authorised unavoidable cost, recovery or transfer; no duplicate charge |
 
-Do not send full card details, passwords, OTPs or UPI PINs. If you contact us through an established studio channel, we route the request to the relevant contact rather than requiring you to start again unnecessarily.
+A complaint is not automatically invalid because a milestone was approved or a contractual support window has ended. Do not impose unlimited repair attempts. Do not apply a blanket “no refunds on digital products” rule to statutory remedies.
 
-We record the request and aim to acknowledge it within 48 hours. We work to resolve complaints within one month and comply with any applicable mandatory deadline. The response explains what is being reviewed, any necessary information and the proposed next step. Acknowledging a request is not the same as approving its amount.
+## 3. Calculate a settlement
 
-## Cancellation before work begins
+A settlement statement records payments received, value of agreed conforming work properly performed, separately authorised non-recoverable expenses not counted in the work valuation, recovered costs, applicable credits and any additional remedy required by law. Use the agreed milestone or rate breakdown. If no suitable method exists, discuss reasonable evidence-based valuation; do not invent a retrospective rate. Do not charge a full milestone merely because it was started. A payment processor fee is not automatically deducted from a refund. Return undisputed refundable amounts without unnecessarily waiting for resolution of unrelated issues.
 
-If you cancel before agreed work starts and before any authorised non-recoverable purchase, the advance is refunded in full. There is no arbitrary 24-hour cutoff after which unused funds automatically become non-refundable.
+**Illustrative calculation:** ₹10,000 received − ₹4,000 agreed value of completed conforming work − ₹1,000 authorised non-recoverable external cost = ₹5,000 refundable. If ₹600 of that cost is recovered, the resulting refund is ₹5,600. If a service deficiency entitles the client to an additional remedy, the final amount may differ. This example is not a quote or binding valuation.
 
-If you authorised a specific purchase that cannot be recovered, we explain it and provide the relevant basis before any lawful deduction. An unmade purchase or an undisclosed general overhead is not treated as a non-recoverable client expense.
+If the accounting suggests money remains due rather than refundable, provide an itemised basis and allow disputed items to be reviewed. Do not use an unresolved disputed balance as authority to charge a payment method without consent or lawful basis.
 
-We do not apply a blanket payment-processing deduction. Any permitted deduction must be disclosed, lawful and based on a genuine non-recoverable cost. A required remedy for studio failure is not reduced merely because processing payments costs us money.
+## 4. Submit a request
 
-## Cancellation after work begins
+Email [help@veloryz.online](mailto:help@veloryz.online?subject=Refund%20request). Include name, project or invoice reference where available, transaction reference, amount, reason and requested outcome. A missing reference is not automatic rejection. Use an established contact if the email route is unavailable. Never send full payment card numbers, OTPs, UPI PINs or passwords. For cancellation as well as a refund, clearly state both; see [Cancellation Policy](cancellation.md).
 
-We prepare an itemised statement showing payments received, conforming work properly performed to the cancellation date, authorised costs not already counted, credits or recovered amounts, and the refund or outstanding balance.
+## 5. Review and decision
 
-Part-completed work is valued using the agreed milestone breakdown or rate, where one exists. A part-completed stage is not automatically charged as a fully completed milestone. If no valuation method was agreed, we discuss a reasonable evidence-based settlement rather than inventing a retrospective hourly rate.
+The existing complaint target is acknowledgement within 48 hours and resolution within one month; comply with any shorter mandatory deadline. Record the request and supply an understandable summary of the complaint and relevant decision. We review the scope, payments, actual work, approvals, defects, external costs and proposed remedy. If further evidence is needed, explain what and why. Acceptance of the request for review is not approval of the amount. Provide an itemised outcome, any undisputed refund, reasons for deductions or rejection, and an escalation route. A request for a refund does not require a positive review, confidentiality waiver or purchase of a further service.
 
-You are not charged for future work that will not be performed. The same work or expense is not charged twice. We do not add an undisclosed cancellation penalty.
+## 6. Approved refunds and payment tracing
 
-| Situation | How it is assessed |
-| --- | --- |
-| Work has not started; no authorised committed cost | Full return of the advance |
-| Some agreed work has been properly performed | Itemised valuation of that work and approved costs; return of unearned funds |
-| A paid deliverable is materially deficient or misdescribed | Assessment of correction, re-performance, reduction or refund under the agreement and applicable law |
-| A payment is duplicated or incorrectly charged | Reconciliation and correction of the verified error |
+The existing policy commits to initiate an approved refund within seven business days, or sooner if applicable law requires. Initiation is not the same as bank credit; the provider and bank may have their own processing time. Use the original method where possible, or a securely verified alternative if necessary. Provide the amount, initiation date and available reference. If the transaction fails or is delayed, investigate with the actual payment provider, correct errors and inform the customer. Do not request secret authentication information to process a refund.
 
-## Completed stages and disputed amounts
+## 7. Third-party licences and service costs
 
-Fees for completed, conforming work are ordinarily earned. An approval helps establish what was reviewed, but it does not erase rights concerning latent defects, material deficiency or misdescription.
+Domain, hosting, stock assets, software licences and usage services may have separate supplier terms. Before committing a client to a material cost, obtain appropriate authorisation and disclose the cost and relevant refund/transfer conditions. Seek reasonable recovery or transfer where available, and credit recovered amounts. A studio-caused incorrect purchase is not automatically a client loss. No amount is retained for a purchase never made.
 
-If you dispute a stage, we review the agreed requirements, delivered work, approvals and relevant evidence. A missed internal review window does not automatically defeat a legal remedy. We identify disputed and undisputed amounts separately and do not unnecessarily hold back an undisputed refund while another issue is assessed.
+## 8. Escalation and external rights
 
-An illustrative calculation: if ₹10,000 was paid, ₹4,000 of properly performed work is supported by the agreed valuation, and ₹1,000 is an approved non-recoverable cost not counted elsewhere, the remaining ₹5,000 is refundable, subject to the actual facts and applicable law. This example is not a project quote or an automatic valuation of your case.
+If you disagree with a decision, request a review through [support](https://veloryz.online/support/) or [help@veloryz.online](mailto:help@veloryz.online). The designated grievance officer, where applicable, is [verified name, designation and contact details]. Your bank dispute, chargeback, eligible consumer complaint and court remedies are not waived by this process. Avoid double recovery; notify us if a provider has already reversed the same payment. Eligible consumers may contact the [National Consumer Helpline](https://consumerhelpline.gov.in/) (1915). Internal complaints are not a mandatory barrier to remedies that law permits directly.
 
-## If the studio cancels or cannot deliver
+Official resources: [Consumer Protection Act and E-commerce Rules](https://consumeraffairs.gov.in/index.php/pages/consumer-protection-acts) · [2026 amendment commencement and requirements](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2308759&lang=1&reg=48) · [National Consumer Helpline](https://consumerhelpline.gov.in/) · [RBI](https://www.rbi.org.in/).
 
-If VELORYZ cancels without client breach or cannot provide the agreed work, we return unearned payments and do not charge a client cancellation penalty. We discuss the status of completed usable work and a reasonable handover.
-
-Where the studio's service materially fails to match the agreement, available remedies may include prompt correction, re-performance, an appropriate reduction or a refund, according to the facts and applicable law. You are not required to accept unlimited repair attempts or purchase additional services to obtain a remedy.
-
-This policy does not excuse a studio-caused failure simply by describing an advance as non-refundable, a deliverable as digital, or a date as an estimate.
-
-## Delays, holds and third-party purchases
-
-When a dependency or schedule changes, we explain the cause and discuss a revised plan. A client-caused pause can affect scheduling under the agreement, but does not automatically forfeit payments. Studio-caused delay and cancellation remain subject to the agreed obligations and applicable remedies.
-
-Domains, hosting, fonts, stock assets, licences and other third-party services can have supplier-specific refund or transfer conditions. Material purchases on your behalf require approval. We seek available recovery or transfer and account for amounts recovered, less only lawful agreed costs.
-
-We do not call an item non-refundable if it was never purchased or the supplier refunded it to us. If a studio mistake caused an incorrect purchase, responsibility is assessed rather than automatically passing the loss to the client.
-
-## Handover when a project ends
-
-We identify the work covered by settled payments and supply the agreed paid deliverables and reasonable handover information, subject to applicable licences. Unpaid drafts or concepts do not automatically transfer. Any custom copyright assignment is documented in the project agreement or settlement.
-
-Your pre-existing content, domain and client-owned accounts remain yours. We do not keep unrelated credentials or your domain as leverage. Temporary access and retained information are handled according to the project arrangement and Privacy Policy.
-
-## Digital products and library services
-
-A design reference is not automatically a paid product or a VELORYZ original commission. If a listing offers paid access, licensing or customisation, it must clearly describe what the fee purchases and the rights the supplier can grant.
-
-Product-specific terms must distinguish the digital item from adaptation or support services. A “downloaded = no refund” label does not remove remedies for non-delivery, corrupt files, duplicate charging, material misdescription or a defective product where law provides them. Any change-of-mind conditions are disclosed before purchase and remain subject to applicable law.
-
-## Approved refunds and payment disputes
-
-Once a refund is approved, we initiate it within seven business days, or sooner where legally required. We provide the amount and available payment reference. Bank or payment-provider credit times can vary; initiation is not a promise that the bank will show the funds that same day.
-
-The original payment method is preferred. If it cannot receive the refund, we agree a secure verified alternative. We help trace an approved refund that is delayed. We do not require a positive review, silence agreement or additional purchase to release a refund.
-
-Our internal process does not remove lawful bank dispute, chargeback, consumer complaint or court remedies. You may contact the studio to reconcile an error without waiving those rights. Any restriction must come from applicable law or an enforceable agreement, not an unsupported statement on a webpage.
+Related: [Cancellation](cancellation.md) · [Terms](terms.md) · [Privacy](privacy.md) · [Payments](https://veloryz.online/payments/).

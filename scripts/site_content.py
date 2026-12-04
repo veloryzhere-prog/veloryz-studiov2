@@ -31,10 +31,10 @@ HELP_TOPICS = [
     ('How do I report a problem?', 'Include the page, browser, what you expected, and what happened. Remove passwords and access codes before sending it.'),
 ]
 COLLECTIONS = [
-    ('Project creation', 'Plan a brief, choose a direction, and understand what the studio needs.', 'docs/studio/start/first-project.html'),
-    ('Workspace and editor', 'Find your way around the editor, workspace, and projects.', 'docs/studio/workspace/overview.html'),
-    ('Motion and interaction', 'Design transitions, scroll cues, and accessible motion.', 'docs/studio/motion/overview.html'),
-    ('Preview and publishing', 'Check a preview, handle a domain, and prepare a release.', 'help/studio/publish.html'),
-    ('Design and layout', 'Work with typography, grids, breakpoints, and components.', 'docs/studio/design/overview.html'),
-    ('Troubleshooting', 'Find common fixes and prepare a useful support request.', 'help/studio/troubleshooting.html'),
+    ('Customer handbook', 'Services, enquiries, pricing, delivery and support.', 'docs/customer-handbook.html'),
+    ('Technical handbook', 'Architecture, integration, security and release.', 'docs/studio/technical-handbook.html'),
+    ('Your first project', 'Prepare and review a useful project brief.', 'docs/customer/chapter-03.html'),
+    ('Pricing and payments', 'Understand proposals, invoices and milestones.', 'docs/customer/chapter-05.html'),
+    ('Accessibility and motion', 'Review animation and performance.', 'docs/technical/chapter-07.html'),
+    ('Support and incidents', 'Report and triage issues safely.', 'docs/technical/chapter-10.html'),
 ]

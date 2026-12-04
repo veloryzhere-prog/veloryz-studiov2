@@ -112,6 +112,29 @@ for source, key, convert in (
         if name+'/index.html' not in routes and entry['path'] not in routes:
             docs[entry['path']] = entry
 
+# Reviewed handbooks replace the mixed-version guide collection.
+legacy_docs = dict(docs)
+docs = {}
+handbook_paths = {'customer': 'docs/customer-handbook.html', 'technical': 'docs/studio/technical-handbook.html'}
+for kind, path in handbook_paths.items():
+    source = (CONTENT / 'handbooks' / (kind + '-handbook.md')).read_text(encoding='utf-8')
+    title = source.splitlines()[0].removeprefix('# ')
+    docs[path] = dict(path=path, title=title, category='Customer guides' if kind=='customer' else 'Technical reference',
+                      summary='Studio guidance and explicitly labelled implementation boundaries.', content=source)
+    sections = list(re.finditer(r'^## (.+)$', source, re.M))
+    for idx, match in enumerate(sections, 1):
+        end = sections[idx].start() if idx < len(sections) else len(source)
+        body = source[match.end():end]
+        chapter = f'docs/{kind}/chapter-{idx:02d}.html'
+        label = match[1]
+        docs[chapter] = dict(path=chapter, title=label, category='Customer guides' if kind=='customer' else 'Technical reference',
+                             summary=title, content=body.strip())
+legacy_doc_targets = {}
+for old, entry in legacy_docs.items():
+    label = (old+' '+entry['category']).lower()
+    kind = 'technical' if any(term in label for term in ('developer','api','admin','security','integration','editor','motion','accessibility','seo','publishing','architecture','release','analytics','ai/','component','responsive','governance')) else 'customer'
+    legacy_doc_targets[old] = handbook_paths[kind]
+
 for item in active:
     item['referenceBadge'] = reference_badge(item)
     item['path'] = 'design/'+item['id']+'/index.html'
@@ -122,7 +145,7 @@ path_map = {'/': 'index.html', '/designs': 'design/index.html', '/docs.html': 'd
 for legacy in ('client', 'trust', 'start-a-project'):
     path_map.update({f'/{legacy}/': path_map[f'/{legacy}'], f'/{legacy}/index.html': path_map[f'/{legacy}']})
 legacy_markdown = {a['filename']: 'docs/'+a['id']+'.html' for a in read_json(CONTENT/'project-docs.json')['documents']}
-for path in [*routes, *docs, *(item['path'] for item in active)]:
+for path in [*routes, *docs, *legacy_doc_targets, *(item['path'] for item in active)]:
     stem = path.removesuffix('/index.html').removesuffix('.html')
     for key in ('/'+stem, '/'+stem+'/', '/'+path):
         path_map[key] = path
@@ -223,8 +246,8 @@ def topic_page(r):
     result = intro(r)
     if mode in {'docs','studio-docs','help','assistant','project-guides','field-guides'}:
         help_mode = mode in {'help','assistant'}
-        subset = {'studio-docs':'studio','project-guides':'project','field-guides':'field'}.get(mode,'help' if help_mode else 'all')
-        paths = [('Create a project','help/studio/create-project.html'),('Preview and publish','help/studio/publish.html'),('Talk to support','support/index.html')] if help_mode else [('Start a first project','docs/studio/start/first-project.html'),('Explore the editor','docs/studio/editor/overview.html'),('Understand the project process','process/index.html')]
+        subset = 'all'
+        paths = [('Customer handbook','docs/customer-handbook.html'),('Technical handbook','docs/studio/technical-handbook.html'),('Talk to support','support/index.html')]
         list_items = ''.join('<li>'+a(page,url,label,extra='data-file-open data-transition="pixels"')+'</li>' for label,url in paths)
         rail = f'<aside class="docs-shortcut" aria-label="Common tasks"><h2>{"Common tasks" if help_mode else "Start here"}</h2><ul>{list_items}</ul></aside>'
         result = f'<div class="docs-lead-grid">{intro(r, search_ui(r, subset), "docs-intro")}{rail}</div>'
@@ -236,7 +259,7 @@ def topic_page(r):
             result += f'<section class="atlas-band">{subheading("Browse by topic")}{group_links(r,COLLECTIONS,"guide-grid")}</section>'
         if mode in {'docs','studio-docs','help','project-guides','field-guides'}:
             collection = {'studio-docs':'docs/studio/','help':'help/','field-guides':'docs/field-notes/','project-guides':'docs/'}.get(mode,'docs/')
-            known = [d for d in docs.values() if d['path'].startswith(collection) and (mode!='project-guides' or d['path'].count('/')==1)]
+            known = [d for d in docs.values() if mode not in {'studio-docs','project-guides','field-guides'} or d['category']==('Technical reference' if mode=='studio-docs' else 'Customer guides')]
             grouped = {}
             for entry in known: grouped.setdefault(entry['category'],[]).append(entry)
             groups = ''.join(f'<details><summary>{h(name)} <small>{len(articles)}</small></summary><ul>' +
@@ -260,7 +283,8 @@ def topic_page(r):
         result += '<section class="atlas-band">' + group_links(r, [
             ('Privacy policy', 'How enquiries and site data are handled.', 'privacy/index.html'),
             ('Terms of service', 'Scope, milestones and ownership.', 'terms/index.html'),
-            ('Refunds and cancellations', 'How completed work and unearned funds are assessed.', 'refunds/index.html'),
+            ('Refunds', 'How completed work and unearned funds are assessed.', 'refunds/index.html'),
+            ('Cancellation', 'How to end an enquiry or paid project.', 'cancellation/index.html'),
         ], 'guide-grid') + '</section>'
     if mode in {'developers','platform','team','contact','pricing'}:
         rows = {
@@ -607,7 +631,7 @@ def main():
         elif mode=='create': html=project_page(r)
         elif mode=='policy':
             key=page.split('/')[0]
-            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1',),extra_css=('legal.css?v=minimal-3',),main_class='legal-page')
+            html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=2'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=2'),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode=='credits': html=doc_shell(r,source_credits(r))
         elif mode=='concept': html=doc_shell(r,intro(r)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))
@@ -630,6 +654,8 @@ def main():
         save(f'legal/downloads/{key}-v{POLICY_VERSION}.txt',policy_text(key))
         (DIST / f'legal/downloads/{key}-v1.0.txt').unlink(missing_ok=True)
     for doc in docs.values(): save(doc['path'],article_page(doc))
+    for old, new in legacy_doc_targets.items():
+        if old not in docs: save(old, alias(old,new))
     for item in active: save(item['path'],design_file(item))
     build_preview()
     payload = [dict(path=entry['path'],title=entry['title'],category=entry['category'],summary=entry['summary']) for entry in docs.values()]
