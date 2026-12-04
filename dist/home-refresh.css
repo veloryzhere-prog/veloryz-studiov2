@@ -48,7 +48,7 @@ body.composition-page {
 .hero-index span{white-space:nowrap}
 .hero-index span::before {content:"✓";color:var(--studio-accent);margin-inline-end:5px}
 .composition-page .hero-art {
-  position:relative;display:flex;flex-direction:column;max-width:none;width:100%;
+  position:relative;isolation:isolate;display:flex;flex-direction:column;max-width:none;width:100%;
   padding:0;border:1px solid var(--line);border-radius:17px;background:var(--paper);
   transform:none;box-shadow:0 20px 40px #1414130f;overflow:hidden;
 }
@@ -241,3 +241,134 @@ html[data-motion="paused"] .selected-card:hover .selected-art img {transform:non
 .composition-page .room-tabs button[aria-selected="false"] {background:var(--paper);border-color:var(--line);color:var(--ink)}
 .composition-page .room-tabs button[aria-selected="false"] span {color:var(--muted)}
 .composition-page .studio-desk {background:var(--paper);color:var(--ink);border-color:var(--line)}
+
+/* The film controls sit over the picture, inside the existing hero frame. */
+.studio-film-player {position:relative;isolation:isolate;background:#191817}
+.studio-film-player .hero-media {background:#191817}
+.studio-film-player .hero-film {object-fit:contain}
+.studio-film-badge {
+  position:absolute;top:12px;right:12px;padding:5px 9px;border:1px solid #fff5;
+  border-radius:99px;background:#141413ad;color:white;
+  font:600 .62rem/1.4 "Studio Mono",monospace;letter-spacing:.08em;text-transform:uppercase;
+  backdrop-filter:blur(10px);pointer-events:none;
+}
+.composition-page .studio-film-player figcaption {
+  position:absolute;z-index:2;inset:auto 0 0;
+  display:flex;align-items:end;gap:8px;padding:32px 10px 10px;
+  color:white;background:linear-gradient(transparent,#141413b5 58%,#141413e6);
+}
+.studio-film-chrome {
+  min-width:0;flex:1;display:flex;align-items:center;gap:8px;
+  padding:3px 5px 3px 10px;border:1px solid #fff4;border-radius:9px;
+  background:#1a1918b8;backdrop-filter:blur(12px);
+}
+.studio-film-scrub {flex:1;min-width:22px;display:flex;align-items:center}
+.studio-film-scrub input {
+  appearance:none;width:100%;height:32px;margin:0;cursor:pointer;background:none;
+}
+.studio-film-scrub input:disabled {opacity:.45;cursor:default}
+.studio-film-scrub input::-webkit-slider-runnable-track {
+  height:3px;border-radius:4px;
+  background:linear-gradient(to right,#fff var(--film-progress,0%),#fff5 var(--film-progress,0%));
+}
+.studio-film-scrub input::-moz-range-track {
+  height:3px;border-radius:4px;
+  background:linear-gradient(to right,#fff var(--film-progress,0%),#fff5 var(--film-progress,0%));
+}
+.studio-film-scrub input::-webkit-slider-thumb {
+  appearance:none;width:10px;height:10px;margin-top:-3.5px;border-radius:50%;background:white;
+}
+.studio-film-scrub input::-moz-range-thumb {
+  width:10px;height:10px;border:0;border-radius:50%;background:white;
+}
+.studio-film-chrome .hero-film-controls {margin:0;align-items:center;gap:2px}
+.composition-page .studio-film-chrome .hero-film-controls button {
+  width:44px;height:44px;border-color:transparent;border-radius:6px;background:transparent;color:white;
+}
+.composition-page .studio-film-chrome .hero-film-controls button:is(:hover,[aria-pressed="true"]) {
+  background:#ffffff26;border-color:#ffffff26;
+}
+.composition-page .studio-film-player .hero-mark {
+  width:52px;background:#1a1918b8;color:white;border:1px solid #fff4;border-radius:9px;
+  backdrop-filter:blur(12px);
+}
+.composition-page .studio-film-player .studio-film-time {
+  padding-inline:3px;color:#fff;font:500 .69rem/1.2 "Studio Mono",monospace;white-space:nowrap;
+}
+.studio-film-player figcaption :focus-visible {outline:2px solid white;outline-offset:0}
+@media(max-width:420px) {
+  .studio-film-chrome {gap:4px}
+  .composition-page .studio-film-player .studio-film-time {font-size:.61rem;padding-inline:0}
+  .studio-film-badge {top:8px;right:8px}
+}
+
+/* The original directory and services stack follow the hero. */
+.composition-page .home-directory {background:var(--paper);padding-bottom:clamp(28px,4.5vw,62px)}
+.composition-page .hero-directory,.composition-page .hero-directory a {border-color:#c9b7bd}
+.composition-page .hero-directory a {min-height:86px;transition:background-color .25s,padding .25s}
+.composition-page .hero-directory a:is(:hover,:focus-visible) {background:#f1e3e8}
+.composition-page .hero-directory strong {color:#241c27;font-size:1.02rem}
+.composition-page .hero-directory small {color:#685a63}
+.composition-page .hero-directory .home-arrow {color:var(--studio-accent)}
+.composition-page .home-services {background:#ebe4df}
+.composition-page .service-heading h2 {font-size:clamp(2.5rem,5.6vw,5.65rem)}
+.composition-page .service-card {
+  border-radius:3px;border-color:#d8c4c7;background:#fffaf7;
+  transition:border-color .25s,box-shadow .25s;
+}
+.composition-page .service-card:is(:hover,:focus-within) {border-color:#bc8198;box-shadow:0 14px 35px #4e2c3b22}
+.composition-page .service-card-image {background:#e8d9dc}
+@media(max-width:650px) {
+  .composition-page .hero-directory a {min-height:65px}
+}
+html[data-motion="full"] .service-card-image img {
+  transition:scale .55s cubic-bezier(.2,.7,.28,1);
+}
+html[data-motion="full"] .service-card:is(:hover,:focus-within) .service-card-image img {scale:1.035}
+html[data-motion="full"] .process-grid details[open] p {animation:process-detail-in .28s ease-out}
+@keyframes process-detail-in {from{opacity:.65;translate:0 -4px}to{opacity:1;translate:0 0}}
+html[data-motion="full"] .footer-policies .home-arrow {transition:translate .23s ease}
+html[data-motion="full"] .footer-policies a:is(:hover,:focus-visible) .home-arrow {translate:2px -2px}
+
+/* Different content gets a different rhythm below the services deck. */
+.composition-page .home-selected {background:#f6f0e7}
+.composition-page .selected-grid {grid-template-columns:1.12fr 1fr;align-items:start;gap:clamp(15px,2.3vw,32px)}
+.composition-page .selected-card {border-radius:4px}
+.composition-page .selected-art {height:clamp(175px,21vw,286px)}
+.composition-page .selected-card:nth-child(2) {margin-top:clamp(18px,3.2vw,44px)}
+.composition-page .selected-body {padding:clamp(20px,3vw,34px)}
+.composition-page .home-capabilities {background:var(--paper)}
+.composition-page .capability-grid {grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+.composition-page .capability-grid article {
+  display:grid;grid-template-columns:2.5rem minmax(0,1fr) minmax(0,1.3fr) minmax(10.5rem,auto);
+  grid-template-areas:"index title copy price" ". link copy timeline";gap:5px 16px;
+  align-items:baseline;padding:20px 10px;background:none;
+  border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;
+}
+.composition-page .capability-grid article:is(:hover,:focus-within) {background:var(--stone)}
+.capability-grid article>span {grid-area:index;color:var(--studio-accent)}
+.capability-grid article>h3 {grid-area:title;margin:0}
+.capability-grid article>p {grid-area:copy;margin:0}
+.capability-grid article>a {grid-area:link;font-size:.88rem}
+.capability-grid .price-anchor {grid-area:price;margin:0}
+.capability-grid .service-timeline {grid-area:timeline;margin:0}
+.composition-page .home-trust {background:#eae2d6}
+.composition-page .trust-grid {gap:0;border:1px solid #cec3b5;border-radius:5px;overflow:hidden}
+.composition-page .trust-grid article {
+  background:#f7f3ed;border:0;border-inline-end:1px solid #cec3b5;border-radius:0;box-shadow:none;
+}
+.composition-page .trust-grid article:last-child {border-inline-end:0}
+.composition-page .trust-grid article:is(:hover,:focus-within) {background:var(--paper)}
+@media(max-width:760px) {
+  .composition-page .capability-grid article {
+    grid-template-columns:1.5rem minmax(0,1fr) auto;
+    grid-template-areas:"index title title" ". price timeline" ". copy copy" ". link link";
+    gap:8px 9px;padding-block:15px;
+  }
+}
+@media(max-width:540px) {
+  .composition-page .selected-grid {grid-template-columns:1fr}
+  .composition-page .selected-card:nth-child(2) {margin-top:0}
+  .composition-page .trust-grid article {border-inline-end:0;border-bottom:1px solid #cec3b5}
+  .composition-page .trust-grid article:last-child {border-bottom:0}
+}

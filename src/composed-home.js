@@ -54,6 +54,8 @@ const film = $('[data-studio-film]');
 const filmControls = $('[data-film-controls]');
 const filmPlay = $('[data-film-play]');
 const filmSound = $('[data-film-sound]');
+const filmSeek = $('[data-film-seek]');
+const filmTime = $('[data-film-time]');
 let wantsPlayback = motionPermitted();
 
 function showFilmState(label) {
@@ -71,13 +73,33 @@ function playFilm() {
   if (film.paused) film.play().catch(() => showFilmState('Play film'));
 }
 
+function formatFilmTime(seconds) {
+  const elapsed = Math.floor(seconds);
+  return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
+}
+
+function updateFilmTime() {
+  if (!Number.isFinite(film.duration) || film.duration <= 0) return;
+  filmSeek.disabled = false;
+  filmSeek.max = String(film.duration);
+  filmSeek.value = String(film.currentTime);
+  filmSeek.style.setProperty('--film-progress', `${film.currentTime / film.duration * 100}%`);
+  filmTime.textContent = `${formatFilmTime(film.currentTime)} / ${formatFilmTime(film.duration)}`;
+}
+
+film.addEventListener('loadedmetadata', updateFilmTime);
+film.addEventListener('timeupdate', updateFilmTime);
+filmSeek.addEventListener('input', () => {
+  film.currentTime = filmSeek.valueAsNumber;
+  updateFilmTime();
+});
+
 film.addEventListener('playing', () => showFilmState('Pause film'));
 film.addEventListener('pause', () => showFilmState('Play film'));
 film.addEventListener('error', () => showFilmState('Retry film'));
 filmPlay.addEventListener('click', () => {
   if (!film.paused) {
     wantsPlayback = false;
-    film.autoplay = false;
     film.pause();
     return;
   }
@@ -311,6 +333,25 @@ preview.addEventListener('close',()=>{
   previewOpener?.focus({preventScroll:true});
 });
 
+const deck=$('[data-onda-deck]');
+const serviceCards=$$('[data-service-card]',deck);
+// ONDA's following card scrolls over the previous one and draws it back in depth.
+if(motionPermitted()){
+  gsap.matchMedia().add('(min-width:930px)',()=>{
+    deck.classList.add('is-onda');
+    serviceCards.forEach((card,index)=>card.style.setProperty('--service-index',index));
+    for(const [index,card] of serviceCards.slice(0,-1).entries()){
+      const following=serviceCards[index+1];
+      gsap.to(card,{scale:.942,ease:'none',scrollTrigger:{
+        trigger:following,start:'top 75%',end:()=> 'top '+Math.round(following.offsetHeight*.36)+'px',
+        scrub:.5,invalidateOnRefresh:true,
+      }});
+    }
+    return ()=>deck.classList.remove('is-onda');
+  });
+
+}
+
 const workbench=$('.room-workbench');
 const roomButtons=$$('[data-home-room]',workbench);
 const roomPreview=$('.room-preview',workbench);
@@ -377,7 +418,43 @@ roomLaunch.addEventListener('click',async ()=>{
 });
 room(0);
 
+function animateChapters() {
+  const chapterItems = new Map();
+  const chapters = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      chapters.unobserve(entry.target);
+      chapterItems.get(entry.target).forEach((item, index) => {
+        item.animate([
+          { opacity: .76, translate: '0 14px' },
+          { opacity: 1, translate: '0 0' },
+        ], {
+          delay: Math.min(index * 55, 165),
+          duration: 520,
+          easing: 'cubic-bezier(.2,.7,.25,1)',
+          fill: 'backwards',
+        });
+      });
+    }
+  }, { threshold: .14 });
+
+  const groups = [
+    ['.hero-directory', 'a'],
+    ['.selected-grid', '.selected-card'],
+    ['.capability-grid', 'article'],
+    ['.trust-grid', 'article'],
+    ['.studio-footer-groups', 'section'],
+  ];
+  for (const [selector, itemSelector] of groups) {
+    const group = $(selector);
+    if (!group) continue;
+    chapterItems.set(group, $$(itemSelector, group));
+    chapters.observe(group);
+  }
+}
+
 if(motionPermitted()){
+  animateChapters();
   gsap.matchMedia().add('(min-width:760px)',()=>{
     fileCards.forEach((card,index)=>{
       const art=$('.project-thumb img',card);

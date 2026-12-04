@@ -11,6 +11,13 @@ FEATURED = (
     ('os-publishing-and-blogs-wren-editorial','Publishing','A reading-first layout for long editorial work.'),
     ('os-commerce-and-b2b-nextfaster-ecommerce','Commerce','A storefront organized around browsing products.'),
 )
+SERVICES = (
+    ('Websites & development','Editorial websites, commerce, and interactive experiences.','os-portfolio-and-agencies-8b-design-studio'),
+    ('UI/UX & digital products','Product workflows, interface systems, and working prototypes.','os-dashboards-and-saas-refine'),
+    ('Brand & creative direction','Positioning, identity, and the visual system around a launch.','os-portfolio-and-agencies-8b-creative-agency'),
+    ('Motion & content','Interactive typography, scroll choreography, and motion direction.','os-portfolio-and-agencies-svelte-gsap-site'),
+    ('Platforms & integrations','Content systems, infrastructure, and the tools that keep them running.','os-dashboards-and-saas-tabler'),
+)
 ROOMS = (
     ('corridor','Studio rooms','Explore four destinations with the camera or room controls.', 'motion/rooms/index.html'),
     ('scarf','Scarf timeline','Inspect the studio scarf across 1,000 frames.','motion/scarf/index.html'),
@@ -45,6 +52,17 @@ def feature_cards(records):
         cards.append(f'''<li class="project-file"{hidden} data-project data-title="{name}" data-category="{e(category)}" data-description="{e(desc)}" data-id="{e(key)}" data-reference-badge="{e(record["referenceBadge"])}">
   <a href="{e(record['path'])}" data-project-open><span class="project-thumb library-art"><img src="{asset(key)}" alt="" loading="lazy" width="500" height="315"></span>
   <span class="project-file-copy"><strong>{name}</strong><small>{e(category)}</small></span></a><a class="reference-credit" href="source-credits/index.html#{e(key)}">{e(record["referenceBadge"])}</a>
+</li>''')
+    return ''.join(cards)
+
+def services(records):
+    cards=[]
+    for title,copy,key in SERVICES:
+        record=records[key]
+        cards.append(f'''<li class="service-card" data-service-card>
+  <div class="service-card-copy"><h3>{e(title)}</h3><p>{e(copy)}</p>
+  <a class="text-link" href="{e(record['path'])}">View a reference {arrow()}</a></div>
+  <a class="service-card-image" href="{e(record['path'])}" aria-label="Open {e(record['name'])}"><img src="{asset(key)}" alt="{e(record['name'])} source preview" loading="lazy" width="800" height="505"></a>
 </li>''')
     return ''.join(cards)
 
@@ -84,7 +102,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=editorial-2')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=studio-film-3')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -111,11 +129,11 @@ def composed_home(records, relative):
       </div>
       <div class="hero-art" data-hero-art>
         <div class="hero-showcase-tabs" role="tablist" aria-label="Explore the studio">
-          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="true" tabindex="0">01 / Studio work</button>
+          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">01 / Studio work</button>
           <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">02 / Project creator</button>
-          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="false" tabindex="-1">03 / Motion study</button>
+          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">03 / Valory Studio</button>
         </div>
-        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work">
+        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work" hidden>
           <div class="showcase-project">
             <div class="showcase-spatial"><img src="assets/home/motion-architecture.webp" alt="Three geometric panels in the Interactive Motion Architecture demo" width="885" height="417"></div>
             <div class="showcase-description">
@@ -135,20 +153,26 @@ def composed_home(records, relative):
             </div>
           </div>
         </div>
-        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion" hidden>
-          <figure class="hero-card hero-card-main">
+        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion">
+          <figure class="hero-card hero-card-main studio-film-player">
           <div class="hero-media">
-            <video class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
+            <video tabindex="-1" class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
+            <span class="studio-film-badge" aria-hidden="true">Studio film</span>
           </div>
-          <figcaption>
-            <a class="text-link" href="#scarf">Scarf timeline {arrow()}</a>
-            <div class="hero-film-controls" data-film-controls role="group" aria-label="Film controls" hidden>
+          <figcaption data-film-controls hidden>
+            <div class="studio-film-chrome" role="group" aria-label="Film controls">
+              <div class="studio-film-scrub">
+                <input type="range" min="0" max="1" step=".1" value="0" aria-label="Seek through the studio film" data-film-seek disabled>
+              </div>
+              <div class="hero-film-controls">
               <button type="button" data-film-play aria-label="Play film" title="Play film">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path data-play-icon d="m9 5 11 7-11 7z"/><path data-pause-icon d="M9 5v14m6-14v14" stroke-linecap="round" hidden/></svg>
               </button>
               <button type="button" data-film-sound aria-label="Film sound" title="Turn sound on" aria-pressed="false">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 5 9H2v6h3l5 4z"/><path data-sound-on d="M14 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" hidden/><path data-sound-off d="m15 9 6 6m0-6-6 6"/></svg>
               </button>
+                <span class="studio-film-time" data-film-time aria-hidden="true">0:00</span>
+              </div>
             </div>
             <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
               <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
@@ -157,6 +181,21 @@ def composed_home(records, relative):
           </figure>
         </div>
       </div>
+    </div>
+  </section>
+
+  <div class="home-directory">
+    <nav class="wrap hero-directory" aria-label="Popular destinations">
+      <a href="design/index.html"><span><strong>Design library</strong><small>110 credited design references</small></span>{arrow()}</a>
+      <a href="docs/index.html"><span><strong>Documentation</strong><small>Project and studio guides</small></span>{arrow()}</a>
+      <a href="help/studio/index.html"><span><strong>Help centre</strong><small>Answers and support</small></span>{arrow()}</a>
+    </nav>
+  </div>
+
+  <section id="services" class="home-services">
+    <div class="wrap home-services-grid">
+      <header class="chapter-heading service-heading"><p class="eyebrow">What we do</p><h2>From direction<br>to delivery<span>.</span></h2><p>Design and engineering from the first layout through release.</p><a href="services/index.html" class="text-link">Explore services {arrow()}</a></header>
+      <ol class="service-stack" data-onda-deck>{services(records)}</ol>
     </div>
   </section>
 
@@ -174,12 +213,12 @@ def composed_home(records, relative):
       <article class="selected-card"><div class="selected-art selected-art-motion"><span>01 / SPATIAL EXPERIENCE</span><img src="assets/home/motion-architecture.webp" alt="" width="885" height="417" loading="lazy"></div><div class="selected-body"><p class="eyebrow">INTERACTIVE PROTOTYPE</p><h3>Interactive Motion Architecture</h3><dl><div><dt>Challenge</dt><dd>Make spatial navigation readable and usable across inputs.</dd></div><div><dt>Built</dt><dd>Three scene states with keyboard access and a reduced-motion option.</dd></div></dl><a href="work/motion-architecture/index.html">Try the concept {arrow()}</a></div></article>
       <article class="selected-card"><div class="selected-art selected-art-commerce"><span>02 / COMMERCE SYSTEM</span><img src="assets/home/commerce-system.webp" alt="" width="972" height="700" loading="lazy"></div><div class="selected-body"><p class="eyebrow">INTERACTIVE PROTOTYPE</p><h3>High-Speed Commerce System</h3><dl><div><dt>Challenge</dt><dd>Give shoppers a clear path from filtering to cart review.</dd></div><div><dt>Built</dt><dd>A responsive product grid, category filters, cart controls and a running total.</dd></div></dl><a href="work/commerce-system/index.html">Try the concept {arrow()}</a></div></article></div><a class="text-link" href="work/index.html">View the studio work index {arrow()}</a></div></section>
 
-  <section id="services" class="home-capabilities">
+  <section id="starting-prices" class="home-capabilities">
       <div class="wrap">
       <header class="chapter-heading">
       <div>
-      <p class="eyebrow">CAPABILITIES</p>
-      <h2>One studio, from<br>idea to launch<span>.</span>
+      <p class="eyebrow">BUDGET &amp; TIMELINE</p>
+      <h2>What it takes<br>to get started<span>.</span>
       </h2>
       </div>
       <p>Every engagement begins with a written scope and an estimate based on the actual work.</p>
