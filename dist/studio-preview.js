@@ -138,13 +138,17 @@
   }
   function sourceImage(record) {
     const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);
-    return local?new URL('assets/library/'+record.id+'.webp',root).href:safeExternal(record.referenceScreenshot||(record.previewImageKind==='upstream-screenshot'?record.previewImage:''));
+    return safeExternal(record.referenceScreenshot)||(local?new URL('assets/library/'+record.id+'.webp',root).href:safeExternal(record.previewImageKind==='upstream-screenshot'?record.previewImage:''));
   }
-  function unavailable(reason) {
+  function unavailable(reason, tryLive) {
     frame?.remove();frame=null;showMessage(reason,true);device.dataset.state='unavailable';
     const screenshot=sourceImage(current);
     if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>img.remove();message.append(img,node('p','reference-screenshot-label','Original-source image · not interactive'));}
-    status.textContent='Preview unavailable. Try another source or open the publisher directly.';
+    const actions=node('div','preview-fallback-actions','');
+    const original=safeExternal(current.source);if(original){const a=node('a','','Open original source ↗');a.href=original;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
+    if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>load(true));actions.append(button)}
+    message.append(actions);
+    status.textContent=current.retiredDemo?'Publisher demo unavailable · original source reference retained.':'Preview unavailable or network check inconclusive. Choose another source or open the original.';
   }
   function archiveDocument(html,base,token) {
     if(typeof html!=='string'||html.length>5000000||!/<(?:!doctype\s+html|html\b)/i.test(html))throw Error('Not a complete original HTML document');
@@ -170,16 +174,18 @@
     if(event.source!==frame?.contentWindow||event.origin!=='null'||event.data?.type!=='vz-archive-render'||event.data.token!==renderToken)return;
     const x=event.data;if(x.children>0&&(x.chars>30||x.height>240)){
       clearTimeout(timer);device.dataset.state='ready';message.hidden=true;$('top').hidden=false;
-      status.textContent='Original HTML rendered in the isolated V2 browser · upstream assets and controls may vary.';
+      status.textContent='Original HTML rendered in the isolated V2 browser · upstream assets and controls may vary.';$('blank-preview').hidden=false;
     }
   });
-  async function load() {
+  async function load(skipProbe = false) {
+    skipProbe=skipProbe===true;
     const seq=++generation;clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';
     const source=sources(current).find(s=>s.kind===sourceMode);
-    $('top').hidden=true;$('reload').disabled=!source;
+    $('top').hidden=true;$('blank-preview').hidden=true;$('reload').disabled=!source;
     tagButton.textContent=tagged?'Retry without tag':'Add URL tag';
     address.value=source?taggedUrl(source.base||source.url):'';
     link('open-demo',source?address.value:safeExternal(current.source));
+    $('open-demo').textContent=source?'Open original ↗':'Open source ↗';
     if(!source){unavailable(current.sourceAvailabilityNote||'No runnable original HTML or publisher demo is recorded for this reference.');return}
     showMessage('Opening '+(source.childName||current.name)+'…');status.textContent='Preparing original source · '+source.label;
     const next=document.createElement('iframe');next.title=(source.childName||current.name)+' original website';next.referrerPolicy='no-referrer';next.allow='fullscreen';
@@ -196,9 +202,17 @@
       }catch(error){if(seq!==generation)return;unavailable('Original HTML could not be loaded: '+error.message)}
       return;
     }
-    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='ready';message.hidden=true;status.textContent='Publisher frame loaded · visibility cannot be checked cross-origin. If blank, open publisher or switch source.'});
+    if(!skipProbe){
+      status.textContent='Checking publisher connection…';
+      const probe=new AbortController();controller=probe;const timeout=setTimeout(()=>probe.abort(),6500);
+      try{await fetch(source.url,{method:'GET',mode:'no-cors',credentials:'omit',redirect:'follow',cache:'no-store',signal:probe.signal});}
+      catch(error){if(seq!==generation)return;unavailable('The publisher could not be reached or the browser blocked the network check. This may be a DNS, network, or publisher restriction.',true);return;}
+      finally{clearTimeout(timeout)}
+      if(seq!==generation)return;
+    }
+    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='ready';message.hidden=true;$('blank-preview').hidden=false;status.textContent='Publisher frame navigation finished · rendering is not independently verified. Use Blank preview? if no content is visible.'});
     frame=next;device.append(next);
-    timer=setTimeout(()=>{if(seq!==generation)return;device.dataset.state='ready';message.hidden=true;status.textContent='Publisher may block embedding. Open publisher or switch source.'},10000);
+    timer=setTimeout(()=>{if(seq!==generation)return;unavailable('The publisher preview did not finish loading. Open the original or try another source.',true)},12000);
   }
   sourceSelect.addEventListener('change',()=>{sourceMode=sourceSelect.value;load();});
   tagButton.addEventListener('click',()=>{tagged=!tagged;load();});
@@ -267,7 +281,8 @@
   $('previous').addEventListener('click',() => step(-1));
   $('next').addEventListener('click',() => step(1));
   for (const button of presets) button.addEventListener('click',() => selectDevice(button.dataset.device,true));
-  $('reload').addEventListener('click',load);
+  $('reload').addEventListener('click',()=>load());
+  $('blank-preview').addEventListener('click',()=>unavailable('This publisher may block embedded websites. Use the original source or try another preview option.',sources(current).some(s=>s.kind==='live')));
   $('top').addEventListener('click',() => command('top'));
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());

@@ -4,7 +4,7 @@ const e=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=c
 let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem("veloryz-market-saved")||"[]"))}catch{};const count=()=>document.getElementById("saved-count").textContent=saved.size;count();const persist=()=>{try{localStorage.setItem("veloryz-market-saved",JSON.stringify([...saved]))}catch{}count()};let onlySaved=q.get("saved")==="1",render=()=>{};
 function favorite(x){const b=e("button","save",saved.has(x.id)?"♥":"♡");b.type="button";b.setAttribute("aria-label","Save "+x.name);b.setAttribute("aria-pressed",String(saved.has(x.id)));b.onclick=()=>{saved.has(x.id)?saved.delete(x.id):saved.add(x.id);persist();b.textContent=saved.has(x.id)?"♥":"♡";b.setAttribute("aria-pressed",String(saved.has(x.id)));if(onlySaved)render()};return b}
 function art(x,large=false){
- const p=e("div","art"),isLocal=locals.has(x.id),image=isLocal?url("assets/library/"+x.id+".webp"):safe(x.previewImage);
+ const p=e("div","art"),isLocal=locals.has(x.id),image=safe(x.referenceScreenshot)||(isLocal?url("assets/library/"+x.id+".webp"):safe(x.previewImage));
  const kind=isLocal||x.previewImageKind==="upstream-screenshot"?"screenshot":image?"cover":"missing";p.dataset.kind=kind;
  const missing=()=>{p.dataset.kind="missing";p.replaceChildren(add(e("div","empty-art"),e("span","empty-mark","↗"),e("strong","",x.name),e("small","","Original screenshot not supplied")))};
  const windowBar=add(e("div","art-chrome"),add(e("span","chrome-dots"),e("i"),e("i"),e("i")),e("span","chrome-label",kind==="screenshot"?"SOURCE VIEW":"PUBLISHER COVER"),e("span","","↗"));

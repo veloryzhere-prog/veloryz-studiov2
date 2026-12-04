@@ -1,0 +1,7 @@
+# V2 neutral marketplace and preview DNS repair
+
+The green masthead/hero and VELORYZ / DESIGN MARKET slogan are removed, not hidden behind a different banner. Neutral, slim commerce header; category toolbar; compact featured strip; source-led cards; restructured product pages; neutral preview workspace. All 748 product routes and 110 default records are preserved; INR starting quotes remain below ₹30,000.
+
+NextOrders Food's original publisher README still lists demo.nextorders.space. User reports DNS resolution failure and the URL could not be retrieved. Removed the live URL from automatic navigation; retained it only as historical metadata. The screenshot is pinned to upstream commit ea6da5b17a07e5a43e1fd22972a37ab2fc3c016e; the user can open the original source, and the image is explicitly non-interactive. A genuine live demo requires deploying the original Nuxt server and a compatible food API. No invented storefront or alternate URL.
+
+Other external demos now use a bounded no-CORS connectivity probe; failure can mean DNS, network or browser restriction, not necessarily DNS. Users can explicitly retry embedding or open the publisher. Cross-origin iframe load is not proof of visibility, and the Blank preview? action shows source fallback instead of an unexplained blank screen. Archived source HTML and local screenshots retain existing behavior. CI covers no green hero and no automatic NextOrders requests. Actual browser run pending; no live NextOrders deployment or payment changes.

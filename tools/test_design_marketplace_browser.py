@@ -18,8 +18,12 @@ def mock(route):
     if route.request.url.startswith(base): route.continue_()
     elif route.request.resource_type=='fetch' and route.request.url.startswith('https://veloryz.online/'):
         route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<!doctype html><html><head><title>QA fixture</title></head><body><main>Sandbox fixture for test only; not an original website.</main></body></html>')
+    elif route.request.resource_type=='fetch':
+        route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<html><body>Network check fixture</body></html>')
     elif route.request.resource_type=='document':
         route.fulfill(status=200,content_type='text/html',body='<title>QA fixture — not original source</title><main>Sandbox fixture</main>')
+    elif route.request.resource_type=='image' and 'raw.githubusercontent.com/nextorders/food/' in route.request.url:
+        route.fulfill(status=200,content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"/>')
     else: route.abort()
 def width(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Horizontal overflow: '+page.url
@@ -34,6 +38,9 @@ with sync_playwright() as pw:
     page.wait_for_selector('.product')
     assert page.locator('.results-bar h2').inner_text()=='110 designs'
     assert page.locator('.product').count()==24
+    assert page.locator('.hero').count()==0
+    assert page.locator('.market-heading h1').inner_text()=='Design marketplace'
+    assert page.locator('.feature-item').count()==3
     page.screenshot(path=str(OUT/'catalogue-desktop.png'),full_page=True)
     page.get_by_role('button',name='Show more designs').click()
     assert page.locator('.product').count()==48
@@ -58,6 +65,16 @@ with sync_playwright() as pw:
             assert 'veloryz-studios' in page.locator('#preview-address').input_value()
         else:
             assert page.locator('#device').get_attribute('data-state')=='unavailable'
+    # Known retired domain must never be navigated or framed.
+    dead_requests=[]
+    page.on('request',lambda req: dead_requests.append(req.url) if 'demo.nextorders.space' in req.url else None)
+    page.goto(base+'design/preview/index.html?design=os-grocery-and-delivery-nextorders-food')
+    page.wait_for_selector('#device[data-state=unavailable]')
+    assert page.locator('#device iframe').count()==0
+    assert 'Publisher demo unavailable' in page.locator('#status').inner_text()
+    assert page.locator('#open-demo').get_attribute('href')=='https://github.com/nextorders/food'
+    assert not dead_requests,dead_requests
+    assert 'raw.githubusercontent.com/nextorders/food/' in page.locator('.reference-screenshot').get_attribute('src')
     # Exact archived HTML, not a mock-generated demo. External assets are still intercepted.
     titles=[]
     for design_id in ('os-template-libraries-start-bootstrap-agency','os-template-libraries-start-bootstrap-freelancer'):
