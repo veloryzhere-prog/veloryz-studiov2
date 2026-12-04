@@ -403,8 +403,7 @@ def legacy_assets(page, markup):
         m[1]+'="'+relative(page,m[2])+'"' if urlsplit(m[2]).path and not urlsplit(m[2]).scheme else m[0]),markup)
 
 def project_page(r):
-    planner='<section class="atlas-band"><div class="trust-card"><h2>Build a complete project brief</h2><p>Use the seven-stage planner for business context, design, scope, budget and contact details. Submit the full brief to the same studio inbox.</p>'+a(r['path'],'create/planner/index.html','Open detailed project planner','atlas-button solid')+'</div></section>'
-    return doc_shell(r, intro(r) + planner + brief_form(r['path'], relative, active), scripts=('workflow-transport.js?v=milestone-20261204','vendor/creator/creator-proposal.js?v=milestone-20261204','trust-pages.js',))
+    return project_blueprint(r['path'], relative, None)
 
 def article_url(page, raw):
     url = urlsplit(raw)
@@ -607,7 +606,7 @@ def main():
     aliases['drive.html'] = 'motion-hub/index.html'
     for old,new in aliases.items(): save(old,alias(old,new))
     save('client/index.html', workspace_handoff('client'))
-    save('create/planner/index.html',project_blueprint('create/planner/index.html',relative,None))
+    save('create/planner/index.html',alias('create/planner/index.html','create/index.html'))
     for retired in ('founder/index.html','reviews/index.html'):
         (DIST / retired).unlink(missing_ok=True)
     for item in catalog_data['items']:

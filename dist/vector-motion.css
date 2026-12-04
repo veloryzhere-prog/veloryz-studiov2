@@ -33,3 +33,11 @@
 @media(prefers-reduced-motion:reduce){.vm-source-video{display:none!important}}
 html:is([data-motion=paused],[data-motion=reduced]) .vm-source-video{display:none!important}
 @media print{.vm-vector,.vm-source,.vm-gallery{display:none!important}}
+
+/* Align illustrations to their semantic text, avoid double icons or crowding. */
+.hero-directory a>.vm-vector{width:38px;height:38px;margin:0}
+.guide-tile>.vm-vector{width:34px;height:34px;margin:1px 0 0;flex:none}
+.chapter-heading.service-heading>.vm-vector{width:64px;height:64px;margin:0 0 14px}
+.bp-heading>.vm-stage{width:clamp(62px,8vw,96px);margin-inline-start:14px}
+.vm-source{width:clamp(88px,10vw,130px);margin-inline-start:14px}
+@media(max-width:540px){.hero-directory a>.vm-vector{width:30px;height:30px}.bp-heading>.vm-stage{width:66px}.chapter-heading.service-heading>.vm-vector{width:50px;height:50px}.vm-source{width:82px}}
