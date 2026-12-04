@@ -136,7 +136,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
     workbench = document.select_one('.motion-catalogue')
     views=[
         ('Design rooms','motion/rooms/index.html','ITom camera choreography'),
-        ('Test track','drive.html','Bruno Simon vehicle dynamics'),
+        ('Motion Hub','motion-hub/index.html','Original VELORYZ motion studies'),
         ('Light field','motion/field/index.html','GIATS-inspired light and depth'),
     ]
     buttons=''.join(f'<a href="{path}" class="experience-tile" data-experience-title="{title}"><strong>{title}</strong><span>{category}</span></a>' for title,path,category in views)
@@ -146,7 +146,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
     set_text('.clients__head p','Move from curated references to interactive galleries and experiments.')
     document.select_one('.clients__track')['aria-label']='Studio motion routes'
     experiences=[('Reel','design/reel/index.html'),('Circular gallery','design/orbit/index.html'),('Design rooms','motion/index.html'),
-                 ('Test track','drive.html'),('Folds','motion/scarf/index.html'),('Perspective','design/perspective/index.html'),
+                 ('Motion Hub','motion-hub/index.html'),('Folds','motion/scarf/index.html'),('Perspective','design/perspective/index.html'),
                  ('Seams','transitions/index.html'),('Light field','motion/field/index.html'),
                  ('Compare','design/compare/index.html'),('Type studies','design/editorial-study/index.html')]
     for node,(label,path) in zip(document.select('.clients__name'),experiences):
@@ -184,7 +184,7 @@ def agency_page(content: Path, reference_source, home_reel, relative):
 
     set_text('.crew__head h2','Motion studies')
     set_text('.crew__head p','Try the underlying techniques with the studio’s own artwork and catalog references.')
-    routes=[('Design rooms','Spatial navigation','motion/index.html'),('Drive','Vehicle physics','drive.html'),
+    routes=[('Design rooms','Spatial navigation','motion/index.html'),('Motion Hub','Fourteen interactive motion studies','motion-hub/index.html'),
             ('Seams','Scroll-linked transitions','transitions/index.html'),('The reel','Linear shader gallery','design/reel/index.html'),
             ('The orbit','Circular shader gallery','design/orbit/index.html'),('Typography','Kinetic letterforms','design/editorial-study/index.html')]
     for card,(title,category,path),(key,name,_,_) in zip(document.select('.crew__card'),routes,records):

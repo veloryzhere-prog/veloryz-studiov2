@@ -1,5 +1,5 @@
 from html import escape
-from studio_desk import channels, desk
+from studio_desk import desk
 from trust_pages import STUDIO_SUMMARY, project_tour
 from site_navigation import header, menu, menu_assets, menu_script, footer
 
@@ -20,7 +20,7 @@ SERVICES = (
 )
 ROOMS = (
     ('corridor','Studio rooms','Explore four destinations with the camera or room controls.', 'motion/rooms/index.html'),
-    ('drive','Test track','Drive with steering, suspension, boost, and braking.','drive.html'),
+    ('scarf','Scarf timeline','Inspect the studio scarf across 1,000 frames.','motion/scarf/index.html'),
     ('field','Light field','Move the light with your pointer or adjust the intensity.','motion/field/index.html'),
 )
 NOTES = (
@@ -102,18 +102,12 @@ def local_studies():
         ('Help centre',asset(FEATURED[4][0]),'help/studio/index.html'),
     )
     buttons=''.join(f'<button type="button" data-room-slide data-image="{image}" data-title="{label}" data-href="{path}" aria-pressed="false">{label}</button>' for label,image,path in corridor_paths)
-    drive_buttons=''.join(f'<button type="button" data-key="{key}" aria-pressed="false">{label}</button>' for key,label in (
-        ('ArrowUp','Forward'),('ArrowDown','Reverse'),('ArrowLeft','Left'),('ArrowRight','Right'),('Shift','Boost'),(' ','Brake')))
     return f'''<div class="inline-study" data-room-panel="corridor" hidden><div class="corridor">
  <div class="corridor-frame" tabindex="0" aria-label="Studio corridor, use the arrow keys to move"><canvas aria-hidden="true"></canvas>
  <img class="corridor-preview" src="{asset(FEATURED[0][0])}" alt="8B Architecture source preview" width="1000" height="650"></div>
  <div class="corridor-chapters">{buttons}</div>
  <div class="corridor-tools"><button type="button" data-room-step="-1">Previous room</button><output class="corridor-position" aria-live="polite"></output><button type="button" data-room-step="1">Next room</button><a class="corridor-visit" href="design/index.html">Open selected room</a></div>
 </div></div>
-<div class="inline-study" data-room-panel="drive" hidden>
- <div class="track-wrap" data-track-host><div class="track-static" role="img" aria-label="Plan view of the test track with a loop and central obstacles."></div><canvas id="track" tabindex="0" aria-label="Use arrow keys to drive, Shift to boost and Space to brake"></canvas><p id="status" role="status">Loading vehicle physics…</p></div>
- <div class="track-buttons">{drive_buttons}<button type="button" id="reset">Reset</button></div>
-</div>
 <div class="inline-study" data-room-panel="field" hidden>
  <div class="inline-field"><img src="{asset(FEATURED[1][0])}" alt="Refine in the light field" width="1000" height="650"><canvas data-inline-field aria-hidden="true"></canvas></div>
  <label class="field-intensity">Intensity <input type="range" min="0" max="100" value="46" data-field-intensity></label>
@@ -138,19 +132,28 @@ def composed_home(records, relative):
 {header('index.html',relative)}
 <main id="main" tabindex="-1">
   <section id="hero" class="home-hero">
+    <nav class="wrap design-review-switch" data-review-switch hidden aria-label="Compare design directions">
+      <span>Compare directions</span><a href="?direction=saffron">Saffron Workshop</a><a href="?direction=paper">Paper &amp; Vermilion</a><a href="?direction=foundry">Foundry</a>
+    </nav>
     <div class="wrap home-hero-grid">
       <div class="hero-editorial">
         <p class="eyebrow">{STUDIO_SUMMARY}</p>
         <h1 class="hero-word">Design and<br> engineering<br> for the web<span>.</span></h1>
-        <p class="hero-description">Websites, digital products and brand experiences for businesses and creative teams. Clear scope, considered design and thoughtful engineering, from the first brief to handover.</p>
+        <p class="hero-description">Websites, digital products and brand experiences built in India. Design, development and motion in one studio.</p>
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="text-link hero-link">Selected work {arrow()}</a></div>
       </div>
       <div class="hero-art" data-hero-art>
-        <figure class="hero-card hero-card-main" data-cursor-tone="ink">
-          <div class="hero-media"><img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ signature woven into the studio scarf" width="1440" height="810" fetchpriority="high"><video class="scarf-film" data-scarf-film="assets/frame-cut/scarf-700.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
-          <figcaption><div><span>Studio motion study</span><a href="#scarf">Move through the scarf {arrow('down')}</a></div>
-          <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
-            <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
+        <figure class="hero-card hero-card-main" data-hero-scarf>
+          <div class="hero-media" data-scarf-stage>
+            <img class="hero-image" src="assets/frame-cut/scarf.jpg" alt="The VELORYZ scarf suspended in a fold" width="1440" height="810" fetchpriority="high">
+            <video class="scarf-film" muted loop playsinline preload="none" aria-hidden="true" data-scarf-mp4="assets/frame-cut/scarf-700.mp4" data-scarf-webm="assets/frame-cut/scarf-hero.webm"></video>
+            <canvas data-scarf-orbit aria-label="Rotatable scarf study" role="img" hidden></canvas>
+          </div>
+          <figcaption><div><span>VELORYZ textile study</span><a href="#scarf">Open the frame timeline</a></div>
+          <div class="hero-scarf-tools" aria-label="Scarf controls">
+            <button type="button" data-hero-play>Play film</button>
+            <button type="button" data-hero-rotate aria-pressed="false">Rotate scarf</button>
+            <label data-hero-angle hidden>Angle<input type="range" min="-180" max="180" value="-18" aria-label="Scarf rotation angle"></label>
           </div></figcaption>
         </figure>
       </div>
@@ -196,7 +199,7 @@ def composed_home(records, relative):
 
   <section id="motion" class="home-motion">
     <div class="wrap">
-      <header class="chapter-heading"><div><p class="eyebrow">Interactive studies</p><h2>Step inside<span>.</span></h2></div><p>Explore the studio on foot, behind the wheel, or in a field of light.</p></header>
+      <header class="chapter-heading"><div><p class="eyebrow">Interactive studies</p><h2>Step inside<span>.</span></h2></div><p>Walk through the rooms, turn the scarf, or try the light field.</p></header>
       <div class="room-workbench">
         <div class="room-tabs" role="tablist" aria-label="Motion studies" aria-orientation="vertical">{room_tabs()}</div>
         <div id="home-motion-current" class="room-frame" role="tabpanel" aria-labelledby="home-tab-corridor" data-cursor-tone="ink">
@@ -210,14 +213,6 @@ def composed_home(records, relative):
 
   <section id="studio" class="home-process">
     <div class="wrap">
-      <header class="chapter-heading"><div><p class="eyebrow">The studio</p><h2>How we work<span>.</span></h2></div><p>Clear decisions from the first conversation through launch.</p></header>
-      <figure class="process-curve" aria-hidden="true"><svg viewBox="0 0 880 230"><path data-home-spline fill="none" stroke="currentColor" stroke-width="1.2"/></svg></figure>
-      <ol class="process-grid">
-        <li><h3>Discover</h3><p>Clarify your audience, goals, deliverables, budget and timing before kickoff.</p></li>
-        <li><h3>Design</h3><p>Review the visual direction, layouts and key interactions with consolidated feedback.</p></li>
-        <li><h3>Build</h3><p>Develop and review the agreed features on staging, across devices and input methods.</p></li>
-        <li><h3>Deliver</h3><p>Confirm launch, agreed files, account access, documentation and the support included in your scope.</p></li>
-      </ol>
       {project_tour("index.html", relative)}
       <a href="studio/index.html" class="text-link">More about the studio {arrow()}</a>
     </div>
@@ -242,12 +237,7 @@ def composed_home(records, relative):
     </div>
   </section>
 
-  <section id="contact" class="home-contact" data-cursor-tone="ink">
-    <div class="wrap home-contact-grid" data-sillage-desks>
-      <div><p class="eyebrow">Start a conversation</p><h2>Let’s talk<span>.</span></h2><p>Share what you want to build, who it is for and what matters to your business. For new projects and collaborations, write to <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
-      <div class="contact-channels">{channels('index.html',relative)}<button type="button" data-desk-open="assistant" class="text-link">Ask the studio guide {arrow()}</button></div>
-    </div>
-  </section>
+  <span id="contact" class="route-anchor"></span>
 </main>
 {footer('index.html',relative)}
 

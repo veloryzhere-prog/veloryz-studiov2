@@ -1,13 +1,12 @@
 # id|path|title|section|layout|short name|description
-1|drive.html|The test track|Motion|track|Test track|Learn the studio track through suspension, steering, braking, and boost.
 2|motion/field/index.html|Light bends here|Motion|field|Shader field|Move across the surface to shift a live field of color and depth.
 3|work/index.html|Selected work|Work|work|Selected work|Explore original VELORYZ Studio concepts with working interaction demos and architecture notes.
-4|motion/rooms/index.html|The studio corridor|Motion|corridor|Studio corridor|Walk through four rooms to find the studio’s design catalog, studio pages, test track, and help.
+4|motion/rooms/index.html|The studio corridor|Motion|corridor|Studio corridor|Walk through four rooms to find the studio’s design catalog, studio pages, the Motion Hub, and help.
 5|design-experience.html|Design in motion|Design|home|ONDA experience|Digital experiences with a point of view.
 6|journey/index.html|From the idea to the experience|Studio|journey|Journey|Follow a project from a rough ambition through direction, prototype, and release.
-7|motion/index.html|The playground|Motion|rooms|Playground|Explore the studio through its test track, sculpture controls, and galleries.
+7|motion/index.html|The playground|Motion|rooms|Playground|Explore the studio through the Motion Hub, sculpture controls and galleries.
 8|index.html|VELORYZ Studio|Studio|agency|Home|Web design, digital products, and creative technology.
-9|motion-hub/index.html|Motion, in practice|Motion|posters|Motion Hub|Explore the visual studies behind the studio, from pinned scroll scenes to shaders and interactive objects.
+9|motion-hub/index.html|Motion in practice|Motion|motion-hub|Motion Hub|Explore fourteen working studies in cloth, scroll, typography and motion.
 10|design/wireframe/index.html|Tabler in motion|Design|wire|Tabler in motion|Explore a real dashboard design with a responsive wireframe presentation.
 11|process/index.html|How we work|Studio|process|Process|From discovery to release, with a clear decision at each stage.
 12|create/index.html|Start a project|Studio|create|Start a project|Prepare a short project enquiry and send it through your email app or WhatsApp.

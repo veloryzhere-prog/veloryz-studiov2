@@ -359,7 +359,7 @@ def scene_page(r):
         art = f'<figure class="curtain-preview" data-cursor-tone="ink">{img(page,asset(COVERS["journey"][0]),"8B Architecture source preview")}<span></span><span></span></figure>'
         sections = '<section class="atlas-band journey-lane">'+''.join(f'<article>{subheading(name,copy)}</article>' for name,copy in STAGES)+'</section>'
     if mode == 'rooms':
-        room_links = [('The studio corridor','Walk through four design destinations.','motion/rooms/index.html'),('The test track','Drive a test vehicle through a compact 3D track.','drive.html'),
+        room_links = [('The studio corridor','Walk through four design destinations.','motion/rooms/index.html'),('Motion Hub','Explore the original motion experiments.','motion-hub/index.html'),
                       ('The official mark','Drag, zoom, or rotate the studio mark.','motion/controls/index.html'),
                       ('Light bends here','Play with the studio’s pointer-responsive field.','motion/field/index.html')]
         art = f'<div class="room-plan" data-cursor-tone="ink">{img(page,"assets/brand/veloryz-mark.svg","")}<nav aria-label="Scene rooms">' + ''.join(
@@ -367,7 +367,7 @@ def scene_page(r):
         sections = f'<section class="atlas-band">{group_links(r,room_links,"guide-grid")}</section>'
     if mode == 'corridor':
         rooms = [(STUDIES[0],'Design library','design/index.html'),(STUDIES[1],'The studio','studio/index.html'),
-                 (STUDIES[2],'Test track','drive.html'),(STUDIES[3],'Help centre','help/studio/index.html')]
+                 (STUDIES[2],'Motion Hub','motion-hub/index.html'),(STUDIES[3],'Help centre','help/studio/index.html')]
         picks = ''.join(f'<button type="button" data-room-slide data-image="{relative(page,asset(record[0]))}" data-title="{h(label)}" data-href="{relative(page,path)}" aria-pressed="false">{h(label)}</button>' for record,label,path in rooms)
         art = f'<section class="atlas-band corridor" aria-label="Studio corridor"><div class="corridor-frame" tabindex="0" aria-label="Studio corridor, use the arrow keys to move"><canvas aria-hidden="true"></canvas>{img(page,asset(rooms[0][0][0]),"8B Architecture source preview","class=corridor-preview")}</div><div class="corridor-chapters">{picks}</div><div class="corridor-tools"><button type="button" data-room-step="-1">Previous room</button><output class="corridor-position" aria-live="polite"></output><button type="button" data-room-step="1">Next room</button>{a(page,"design/index.html","Open room","corridor-visit")}</div></section>'
     if mode == 'services':
@@ -385,8 +385,7 @@ def scene_page(r):
             for name,copy,url,asset in entries)+'</section>'
     if mode == 'process':
         art = '<svg class="process-art" role="img" aria-label="A looping outline representing the studio process" viewBox="0 0 640 400"><path data-spline fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
-        sections = '<section class="atlas-band process-table">'+''.join(f'<details><summary>{h(name)}</summary><p>{h(copy)}</p></details>' for name,copy in STAGES)+'</section>'
-        sections += f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
+        sections = f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
     if mode == 'field':
         art = f'<div class="shader-deck" data-cursor-tone="ink">{img(page,asset(COVERS["field"][0]),"Refine source preview")}<canvas data-field aria-label="Pointer-responsive shader"></canvas></div>'
         sections = f'<section class="atlas-band atlas-callout"><h2>Shift the field</h2><label for="field-strength">Intensity</label><input type="range" id="field-strength" min="0" max="100" value="44"></section>'
@@ -573,16 +572,19 @@ def refresh_home():
     home = home.replace('</body>',desk(INDEX,'./',relative)+'<script src="pointer.js" defer></script><script src="atlas.js" defer></script><script src="guide-index.js" defer></script><script src="studio-desk.js" defer></script></body>')
     return home
 
-def refresh_drive():
-    track = (CONTENT/'drive.html').read_text()
-    track = track.replace('</head>','<link rel="stylesheet" href="interaction.css"><link rel="stylesheet" href="studio-type.css"><link rel="stylesheet" href="track-polish.css"><script src="pointer.js" defer></script></head>')
-    track = track.replace('<body>','<body data-source="1" data-cursor-tone="ink">')
-    track = re.sub(r'(<a class="brand"[^>]*>).*?(</a>)',r'\1<img src="assets/brand/wordmark.webp" width="132" height="40" alt="VELORYZ">\2',track,count=1)
-    track = re.sub(r'<header>.*?</header>', '<a class="studio-track-back" href="motion/index.html">← Back to playground</a>', track, count=1)
-    track = track.replace('<main>', header('drive.html',relative)+'<main id="main">',1)
-    scroll_assets = '<link rel="stylesheet" href="vendor/lenis-vendored.css">' + ''.join(f'<script src="vendor/{name}" defer></script>' for name in ('lenis-studio.js','motion-clock.js','smooth-scroll.js'))
-    track = track.replace('</head>',menu_assets('drive.html',relative)+scroll_assets+'</head>')
-    return track.replace('</body>',studio_footer('drive.html',relative)+menu('drive.html',relative)+menu_script('drive.html',relative)+'</body>')
+def motion_hub(r):
+    page=r['path']
+    content=(CONTENT/'motion-hub-v1.html').read_text()
+    styles=''.join(f'<link rel="stylesheet" href="{relative(page,asset)}">' for asset in
+                   ('motion-hub-v1.css','interaction.css','studio-type.css'))
+    scripts=''.join(f'<script src="{relative(page,asset)}" defer></script>' for asset in
+                    ('vendor/lenis-studio.js','motion-hub-v1.js','pointer.js'))
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="{h(r['desc'])}">
+<title>{h(r['title'])} · VELORYZ Studio</title><link rel="icon" href="{relative(page,'assets/brand/veloryz-mark.svg')}">{styles}{menu_assets(page,relative)}</head>
+<body class="studio-motion-hub" data-root="../../"><a href="#main" class="skip">Skip to the Motion Hub</a>
+{header(page,relative)}{content}{studio_footer(page,relative)}{menu(page,relative)}{scripts}{menu_script(page,relative)}</body></html>"""
+
 
 def add_legacy_menu(page, markup):
     # The standalone source templates keep their original section navigation.
@@ -609,7 +611,7 @@ def main():
         if mode=='home': html=add_legacy_menu(page,refresh_home())
         elif mode=='agency': html=composed_home(reference_source,relative)
         elif mode=='sillage': html=add_legacy_menu(page,agency_page(CONTENT,reference_source,HOME_REEL,relative).replace('data-source="8"','',1))
-        elif mode=='track': html=refresh_drive()
+        elif mode=='motion-hub': html=motion_hub(r)
         elif mode=='create': html=project_page(r)
         elif mode=='policy':
             key=page.split('/')[0]
@@ -623,6 +625,7 @@ def main():
         save(page,html)
     aliases = {'start-a-project/index.html':'create/index.html',
                'trust/index.html':'trust-centre/index.html', **REPLACED}
+    aliases['drive.html'] = 'motion-hub/index.html'
     for old,new in aliases.items(): save(old,alias(old,new))
     save('client/index.html', workspace_handoff('client'))
     for retired in ('founder/index.html','reviews/index.html'):
@@ -652,7 +655,7 @@ def main():
         ('carousel','Scroll-driven 3D carousel','Codrops On-Scroll 3D Carousel and Lenis'),
         ('services','Service cards','ONDA Design Studio'),
         ('scarf','Scroll-driven scarf','Astro Immersive Starter and Seam Transitions'),
-        ('motion','Interactive studies','ITom, Bruno Simon and GIATS'),
+        ('motion','Interactive studies','ITom, the original VELORYZ Motion Hub and GIATS'),
         ('studio','Studio process','Muhammad Asad and Content Layout Transition'),
         ('contact','Contact desks','8B Creative Agency'),
     )
@@ -666,7 +669,7 @@ def main():
         reference = a('source-map.html',sources[number][1],sources[number][0],'source-reference',extra='target=_blank rel=noopener')
         rows.append(f'<li><div>{example}<small>{h(route["group"])}</small></div>{reference}</li>')
     home_section = f'<section class="atlas-band"><h2>On the homepage</h2><ol class="source-list">{home_rows}</ol></section>'
-    full_directory = f'<section class="atlas-band"><h2>All 30 references</h2><ol class="source-list">{"".join(rows)}</ol></section>'
+    full_directory = f'<section class="atlas-band"><h2>Motion source index</h2><ol class="source-list">{"".join(rows)}</ol></section>'
     save('source-map.html',doc_shell(source_page,intro(source_page)+home_section+full_directory))
     indexed=[*routes,*docs,*(item['path'] for item in active),'source-map.html']
     xml=''.join(f'<url><loc>https://veloryz.online/{h(path)}</loc></url>' for path in indexed)

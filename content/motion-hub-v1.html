@@ -1,0 +1,159 @@
+<div aria-hidden="true" class="hub-base"></div>
+<div aria-hidden="true" class="hub-bg"><i></i><i></i><i></i></div>
+<div aria-hidden="true" class="hub-noise"></div>
+<svg aria-hidden="true" focusable="false" height="0" style="position:absolute" width="0"><defs>
+<lineargradient id="jg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e2482b"></stop><stop offset="1" stop-color="#ffb347"></stop></lineargradient>
+<lineargradient id="dg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff4d8d"></stop><stop offset="1" stop-color="#ffb347"></stop></lineargradient>
+<lineargradient id="ng" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e2482b"></stop><stop offset="1" stop-color="#ffb347"></stop></lineargradient>
+<radialgradient id="og"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"></stop><stop offset=".4" stop-color="#e2482b" stop-opacity=".35"></stop><stop offset="1" stop-color="#e2482b" stop-opacity="0"></stop></radialgradient>
+<lineargradient id="mg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e2482b"></stop><stop offset=".55" stop-color="#ff4d8d"></stop><stop offset="1" stop-color="#8b5cff"></stop></lineargradient>
+</defs></svg>
+<div aria-hidden="true" class="hub-progress"><i></i></div>
+
+<nav aria-label="Chapters" class="hub-rail" id="hub-rail"></nav>
+
+
+<div aria-hidden="true" id="vt-layer"></div>
+<div class="note-r" role="status"><span>Your device is set to reduce motion, so the Hub is calm.</span><button id="hub-play-anyway" type="button">Turn motion on</button></div>
+
+<main id="main">
+<!-- 00 ===================================================== hero -->
+<section class="ch hero" data-ch="Intro" data-hue="12" id="top">
+<p class="eyebrow" data-reveal="">VELORYZ Studio / Motion Hub</p>
+<h1 aria-label="Motion" class="mega" id="mega">MOTION</h1>
+<p class="sub" data-reveal="">Fourteen interactive studies in cloth, scroll, typography and motion. Explore the working controls or jump straight to a chapter.</p>
+<div class="cta-row" data-reveal="">
+<button class="mbtn solid" data-go="#field" data-mag="" type="button">Enter the lab ↓</button>
+<a class="mbtn" data-mag="" data-transition="" href="../../index.html">Back to the site ↗</a>
+<button aria-pressed="false" class="mbtn" id="hub-motion-toggle" type="button">Pause Hub motion</button></div>
+<div aria-hidden="true" class="scroll-cue">Scroll</div>
+<div aria-hidden="true" class="marquee" data-marquee="" data-speed="70" data-words="Scroll,Cursor,Click,Transition,Parallax,Morph,Scarf,Journey,Easing,Velocity"><div class="mt"></div></div>
+</section>
+<!-- 01 ===================================================== particles -->
+<section class="ch" data-ch="Particles" data-hue="205" id="field">
+<header class="ch-head"><span aria-hidden="true" class="num">01</span><h2 data-split="">Particle <em>field</em></h2><p data-reveal="">A living flow field. Move to bend it, hold to pull, click for a shockwave. Switch the physics and the palette below.</p></header>
+<div class="stage" data-reveal="">
+<canvas aria-label="Interactive particle field" id="field-cv"></canvas>
+<div class="ctl">
+<div class="chips" data-group="mode"><span class="lb">Physics</span><button class="chip on" data-v="attract" type="button">Attract</button><button class="chip" data-v="repel" type="button">Repel</button><button class="chip" data-v="swirl" type="button">Swirl</button><button class="chip" data-v="ink" type="button">Ink</button></div>
+<div class="chips" data-group="palette"><span class="lb">Palette</span><button class="chip on" data-v="0" type="button">Ember</button><button class="chip" data-v="1" type="button">Aurora</button><button class="chip" data-v="2" type="button">Mono</button></div>
+</div>
+</div>
+</section>
+<!-- 02 ===================================================== journey -->
+<section class="ch journey" data-ch="Journey" data-hue="285" id="journey">
+<div class="j-stick">
+<header class="ch-head"><span aria-hidden="true" class="num">02</span><h2 data-split="">Scroll <em>journey</em></h2><p data-reveal="">Keep scrolling. The light follows the path through five stages of a project, and every stage is a doorway to the real studio.</p></header>
+<svg aria-hidden="true" class="j-svg" id="j-svg" preserveaspectratio="xMidYMid slice" viewbox="0 0 1600 800">
+<path class="j-base" d="M 90 640 C 380 640, 330 170, 650 230 S 990 640, 1190 430 S 1390 150, 1520 190" id="j-base"></path>
+<path class="j-glow" d="M 90 640 C 380 640, 330 170, 650 230 S 990 640, 1190 430 S 1390 150, 1520 190" id="j-glow"></path>
+<path class="j-prog" d="M 90 640 C 380 640, 330 170, 650 230 S 990 640, 1190 430 S 1390 150, 1520 190" id="j-prog"></path>
+<g id="j-nodes"></g>
+<circle class="j-orb-glow" cx="90" cy="640" id="j-orbg" r="46"></circle><circle class="j-orb" cx="90" cy="640" id="j-orb" r="10"></circle>
+</svg>
+<i class="j-float" data-speed="-.35" style="width:90px;height:90px;left:12%;top:30%"></i>
+<i class="j-float" data-speed=".5" style="width:44px;height:44px;left:62%;top:16%"></i>
+<i class="j-float" data-speed="-.2" style="width:140px;height:140px;right:8%;bottom:20%"></i>
+<div class="j-panel" id="j-panel"><div class="sw"><div class="ix" id="j-ix">01</div><h3 id="j-t">Discover</h3><p id="j-p">Audience, purpose and a focused brief.</p></div><a class="mbtn solid" data-transition="" href="../../book/index.html" id="j-link">Open this stage ↗</a></div>
+<div aria-label="Journey stages" class="j-steps" id="j-steps" role="group"></div>
+</div>
+</section>
+<!-- 03 ===================================================== scarf -->
+<section class="ch" data-ch="Scarf" data-hue="28" id="scarf">
+<header class="ch-head"><span aria-hidden="true" class="num">03</span><h2 data-split="">Scarf <em>studio</em></h2><p data-reveal="">A silk ribbon, simulated from scratch. It follows your cursor, twists as it travels and catches the light on both faces. Pick a colourway, change the wind, give it a flutter.</p></header>
+<div class="stage" data-reveal="">
+<canvas aria-label="Interactive silk scarf simulation" id="scarf-cv"></canvas>
+<div class="ctl">
+<div class="chips" data-group="scarf"><span class="lb">Colourway</span><button class="chip on" data-v="0" type="button">Saffron</button><button class="chip" data-v="1" type="button">Midnight</button><button class="chip" data-v="2" type="button">Rose</button><button class="chip" data-v="3" type="button">Emerald</button></div>
+<label class="range">Wind <input aria-label="Wind strength" id="scarf-wind" max="100" min="0" type="range" value="45"/></label>
+<div class="chips"><button class="chip" id="scarf-flutter" type="button">Flutter ✦</button><button aria-pressed="false" class="chip" id="scarf-pin" type="button">Pin to cursor</button></div>
+</div>
+</div>
+</section>
+<!-- 04 ===================================================== type -->
+<section class="ch" data-ch="Type" data-hue="190" id="type">
+<header class="ch-head"><span aria-hidden="true" class="num">04</span><h2 data-split="">Type in <em>motion</em></h2><p data-reveal="">Six ways text can move. Hover, scroll and press the replay buttons.</p></header>
+<div class="tgrid" id="tgrid"></div>
+</section>
+<!-- 05 ===================================================== clicks -->
+<section class="ch" data-ch="Clicks" data-hue="340" id="clicks">
+<header class="ch-head"><span aria-hidden="true" class="num">05</span><h2 data-split="">Click <em>feedback</em></h2><p data-reveal="">Try ten local feedback effects. Each control demonstrates a different response.</p></header>
+<div class="kgrid" id="kgrid"></div>
+<p class="kcount" data-reveal="">Effects triggered: <b id="kcount">0</b></p>
+</section>
+<!-- 06 ===================================================== depth -->
+<section class="ch depth" data-ch="Depth" data-hue="250" id="depth">
+<header class="ch-head"><span aria-hidden="true" class="num">06</span><h2 data-split="">Depth &amp; <em>3D</em></h2><p data-reveal="">Drag the ring and let go: it keeps its momentum. Click a card to bring it to the front, and click the front card to travel there.</p></header>
+<div class="d-stage" data-drag-label="Drag" id="d-stage">
+<i class="d-shape" data-depth="-40" style="width:46vmin;height:46vmin;left:6%;top:8%;background:radial-gradient(circle,rgba(226,72,43,.35),transparent 65%)"></i>
+<i class="d-shape" data-depth="60" style="width:36vmin;height:36vmin;right:8%;bottom:6%;background:radial-gradient(circle,rgba(139,92,255,.4),transparent 65%)"></i>
+<div class="d-tilt" id="d-tilt"><div class="d-ring" id="d-ring"></div></div>
+</div>
+<p class="d-hint">Drag · Flick · Click a card</p>
+</section>
+<!-- 07 ===================================================== transitions -->
+<section class="ch" data-ch="Transitions" data-hue="150" id="transitions">
+<header class="ch-head"><span aria-hidden="true" class="num">07</span><h2 data-split="">Page <em>transitions</em></h2><p data-reveal="">Choose a style, press play to preview it, then use any destination: the site opens with the transition you picked.</p></header>
+<div class="t-wrap">
+<div aria-label="Transition style" class="t-styles" id="t-styles" role="group"></div>
+<div><div class="t-dest" id="t-dest"></div><p class="t-note">Your style is remembered for this visit. Reduced-motion visitors get a simple fade.</p></div>
+</div>
+</section>
+<!-- 08 ===================================================== velocity -->
+<section class="ch" data-ch="Velocity" data-hue="45" id="velocity">
+<header class="ch-head"><span aria-hidden="true" class="num">08</span><h2 data-split="">Scroll <em>velocity</em></h2><p data-reveal="">Scroll fast and these rows speed up and lean into it. Click a row to reverse it, hover to slow it down.</p></header>
+<div class="vel-rows">
+<div aria-hidden="true" class="marquee" data-dir="1" data-marquee="" data-speed="90" data-words="Faster,Smoother,Sharper,Calmer"><div class="mt"></div></div>
+<div aria-hidden="true" class="marquee out" data-dir="-1" data-marquee="" data-speed="110" data-words="Momentum,Inertia,Drift,Spring"><div class="mt"></div></div>
+<div aria-hidden="true" class="marquee" data-dir="1" data-marquee="" data-speed="75" data-words="Ease,Overshoot,Settle,Glide"><div class="mt"></div></div>
+</div>
+<div class="v-cards" id="v-cards"></div>
+</section>
+<!-- 09 ===================================================== morph -->
+<section class="ch" data-ch="Morph" data-hue="320" id="morph">
+<header class="ch-head"><span aria-hidden="true" class="num">09</span><h2 data-split="">Shape <em>&amp; line</em></h2><p data-reveal="">One shape that morphs into any other, and three drawings that trace themselves as you scroll.</p></header>
+<div class="m-wrap">
+<div>
+<div class="m-blob" data-reveal=""><svg aria-label="Morphing shape" id="m-svg" role="img" viewbox="-260 -260 520 520"><circle fill="none" id="m-ring" r="238" stroke="rgba(246,239,227,.16)" stroke-dasharray="3 9"></circle><path fill="url(#mg)" id="m-path"></path></svg></div>
+<div class="chips" data-group="shape" style="justify-content:center;margin-top:18px"><button class="chip on" data-v="circle" type="button">Circle</button><button class="chip" data-v="blob" type="button">Blob</button><button class="chip" data-v="star" type="button">Star</button><button class="chip" data-v="squircle" type="button">Squircle</button><button class="chip" data-v="drop" type="button">Drop</button></div>
+</div>
+<div class="m-draw" id="m-draw">
+<svg viewbox="0 0 400 130"><path d="M10 65 C 60 5, 110 125, 160 65 S 260 5, 310 65 S 370 110, 390 65" data-draw=""></path></svg>
+<svg viewbox="0 0 400 130"><path d="M200 65 m0 0 a6 6 0 0 1 12 0 a14 14 0 0 1 -28 0 a24 24 0 0 1 48 0 a36 36 0 0 1 -72 0 a50 50 0 0 1 100 0 a64 64 0 0 1 -128 0" data-draw=""></path></svg>
+<svg viewbox="0 0 400 130"><rect data-draw="" height="94" rx="14" width="320" x="40" y="18"></rect><rect data-draw="" height="54" rx="10" width="240" x="80" y="38"></rect><rect data-draw="" height="22" rx="8" width="160" x="120" y="54"></rect></svg>
+</div>
+</div>
+</section>
+<!-- 10 ===================================================== grid -->
+<section class="ch" data-ch="Grid" data-hue="165" id="grid">
+<header class="ch-head"><span aria-hidden="true" class="num">10</span><h2 data-split="">Dot <em>grid</em></h2><p data-reveal="">A field of dots that bends around your cursor. Click anywhere to send a ripple across it.</p></header>
+<div class="stage" data-reveal=""><canvas aria-label="Interactive dot grid" id="grid-cv"></canvas></div>
+</section>
+<!-- 11 ===================================================== numbers -->
+<section class="ch" data-ch="Numbers" data-hue="95" id="numbers">
+<header class="ch-head"><span aria-hidden="true" class="num">11</span><h2 data-split="">Counting <em>up</em></h2><p data-reveal="">Rings draw and numbers climb as they arrive. These figures are counted live from this page.</p></header>
+<div class="nums" id="nums"></div>
+<button class="mbtn n-replay" data-mag="" id="n-replay" type="button">Replay ↻</button>
+</section>
+<!-- 12 ===================================================== easing -->
+<section class="ch" data-ch="Easing" data-hue="215" id="easing">
+<header class="ch-head"><span aria-hidden="true" class="num">12</span><h2 data-split="">Easing <em>lab</em></h2><p data-reveal="">The same journey, eight different personalities. Click a row to run it, or race them all.</p></header>
+<div class="chips" style="margin-bottom:18px"><button class="mbtn solid" data-mag="" id="e-race" type="button">Race all ▶</button></div>
+<div class="e-list" id="e-list"></div>
+</section>
+<!-- 13 ===================================================== exit -->
+<section class="ch exit" data-ch="Exit" data-hue="12" id="exit">
+<h2 data-split="">Now make it <em>yours.</em></h2>
+<p data-reveal="">Take the motion to a real project. Every link below opens with the page transition you chose.</p>
+<div class="x-links" data-reveal="">
+<a class="mbtn solid" data-mag="" data-transition="" href="../../create/index.html">Create a project ↗</a>
+<a class="mbtn" data-mag="" data-transition="" href="../../index.html">Visit the homepage ↗</a>
+<a class="mbtn" data-mag="" data-transition="" href="../../design/index.html">Browse designs ↗</a>
+<a class="mbtn" data-mag="" data-transition="" href="../../book/index.html">Plan a conversation ↗</a>
+<a class="mbtn" data-mag="" data-transition="" href="../../contact/index.html">Launch / contact ↗</a>
+<a class="mbtn" data-mag="" data-transition="" href="../../help/assistant/index.html">Ask Help AI ↗</a>
+<button class="mbtn" data-go="#top" data-mag="" type="button">Back to top ↑</button>
+</div>
+<div aria-labelledby="hub-real-title" class="hub-real-library"><header><p class="eyebrow">Studio library / genuine references</p><h3 id="hub-real-title">See the work.</h3><p>Source-backed design examples from the VELORYZ library. These third-party references retain their original credits; confirm licences before reuse.</p></header><div class="hub-real-grid"><article class="hub-real-card"><a data-transition="" href="../../design/os-portfolio-and-agencies-8b-creative-agency/index.html"><img alt="8B Creative Agency design preview" decoding="async" height="270" loading="lazy" src="../../assets/library/os-portfolio-and-agencies-8b-creative-agency.webp" width="480"/><strong>8B Creative Agency</strong></a><p>Source: 8bsite · Third-party reference</p><div class="hub-real-actions"><a data-transition="" href="../../design/preview/index.html?design=os-portfolio-and-agencies-8b-creative-agency">Open preview ↗</a><a href="https://github.com/8bsite/creative-agency-website-template" rel="noopener noreferrer" target="_blank">Original source ↗</a></div></article><article class="hub-real-card"><a data-transition="" href="../../design/os-portfolio-and-agencies-8b-design-studio/index.html"><img alt="8B Design Studio design preview" decoding="async" height="270" loading="lazy" src="../../assets/library/os-portfolio-and-agencies-8b-design-studio.webp" width="480"/><strong>8B Design Studio</strong></a><p>Source: 8bsite · Third-party reference</p><div class="hub-real-actions"><a data-transition="" href="../../design/preview/index.html?design=os-portfolio-and-agencies-8b-design-studio">Open preview ↗</a><a href="https://github.com/8bsite/design-studio-website-template" rel="noopener noreferrer" target="_blank">Original source ↗</a></div></article><article class="hub-real-card"><a data-transition="" href="../../design/os-grocery-and-delivery-grilli-restaurant/index.html"><img alt="Grilli Restaurant design preview" decoding="async" height="270" loading="lazy" src="../../assets/library/os-grocery-and-delivery-grilli-restaurant.webp" width="480"/><strong>Grilli Restaurant</strong></a><p>Source: codewithsadee · Third-party reference</p><div class="hub-real-actions"><a data-transition="" href="../../design/preview/index.html?design=os-grocery-and-delivery-grilli-restaurant">Open preview ↗</a><a href="https://github.com/codewithsadee/grilli" rel="noopener noreferrer" target="_blank">Original source ↗</a></div></article><article class="hub-real-card"><a data-transition="" href="../../design/os-template-libraries-start-bootstrap-agency/index.html"><img alt="Start Bootstrap Agency design preview" decoding="async" height="270" loading="lazy" src="../../assets/library/os-template-libraries-start-bootstrap-agency.webp" width="480"/><strong>Start Bootstrap Agency</strong></a><p>Source: StartBootstrap · Third-party reference</p><div class="hub-real-actions"><a data-transition="" href="../../design/preview/index.html?design=os-template-libraries-start-bootstrap-agency">Open preview ↗</a><a href="https://github.com/StartBootstrap/startbootstrap-agency" rel="noopener noreferrer" target="_blank">Original source ↗</a></div></article></div><a class="mbtn" data-mag="" data-transition="" href="../../design/index.html">Browse the full library ↗</a><header><p class="eyebrow">Motion culture / external sources</p><h3>Study the motion.</h3><p>Independent studios, projects and tools. These are references, not claims of collaboration or endorsement.</p></header><div class="hub-ref-grid"><a class="hub-ref-card" href="https://studiodumbar.com/work" rel="noopener noreferrer" target="_blank"><strong>Studio Dumbar / DEPT®</strong><span>Motion identity &amp; creative coding ↗</span></a><a class="hub-ref-card" href="https://studiodumbar.com/work/demo-2025" rel="noopener noreferrer" target="_blank"><strong>DEMO Festival</strong><span>Design in motion ↗</span></a><a class="hub-ref-card" href="https://lenis.dev/" rel="noopener noreferrer" target="_blank"><strong>Lenis / darkroom.engineering</strong><span>Smooth scroll engine ↗</span></a><a class="hub-ref-card" href="https://motion.dev/docs/lenis" rel="noopener noreferrer" target="_blank"><strong>Motion</strong><span>Scroll-linked animation reference ↗</span></a></div><div class="hub-real-actions"><a data-transition="" href="../../studio/index.html">Meet VELORYZ ↗</a><a data-transition="" href="../../docs/index.html">Knowledge Workspace ↗</a><a data-transition="" href="/trust">Trust Centre ↗</a><a data-transition="" href="../../contact/index.html">Contact team ↗</a></div></div>
+</section>
+</main>

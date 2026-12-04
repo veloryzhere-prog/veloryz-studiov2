@@ -52,7 +52,7 @@ def social_bar(page, relative):
     destinations = [(clean_url(CONFIG[key]), label) for key, label in (
         ('githubUrl', 'GitHub source and commits'), ('xUrl', 'Dev log on X'), ('instagramUrl', 'Dev log on Instagram'))]
     destinations += [
-        ('motion/scarf/index.html', 'Scarf timeline'), ('drive.html', 'Test track'),
+        ('motion/scarf/index.html', 'Scarf timeline'), ('motion-hub/index.html', 'Motion Hub'),
         (clean_url(CONFIG['bookingUrl']) or 'book/index.html', '15-minute discovery call'),
     ]
     return '<nav class="trust-proof" aria-label="Studio proof and booking">' + ''.join(
@@ -131,16 +131,27 @@ def brief_form(page, relative, references):
 
 def project_tour(page, relative):
     steps = (
-        ('Discover', 'Sample brief', 'A local retailer needs a phone-first catalog. Define the audience, pages, budget and target dates.'),
-        ('Design', 'Review direction', 'Look through a working interface and agree on how visitors will browse and find the right item.'),
-        ('Build', 'Review staging', 'Open the sample staging build. Try filtering products and adding an item to the basket.'),
-        ('Deliver', 'Handover checklist', 'After approval and final payment, receive the agreed code, repository access and launch notes.'),
+        ('Discover', 'Project brief', 'Agree on the goal and the first deliverable.', 'A local retailer needs a site that works well on phones. The brief sets out the audience, what visitors need to do and a budget range.', 'Target audience', 'Mobile shoppers', 'Next decision', 'Approve the scope'),
+        ('Design', 'Design direction', 'Review a working direction before development.', 'Agree on layout, type and navigation. The studio shows what the design does on a small screen so feedback can focus on the flow.', 'Review', 'Responsive prototype', 'Next decision', 'Approve the direction'),
+        ('Build', 'Staging review', 'Try the interaction in a working build.', 'Use the sample staging storefront to filter the catalog and add an item to the basket. Review the agreed behavior before sign-off.', 'Environment', 'Working sample', 'Next decision', 'Approve staging'),
+        ('Deliver', 'Handover', 'Take control of the agreed deliverables.', 'Receive the custom code, repository access and launch notes after final approval and payment. The handover identifies ongoing maintenance and any third-party costs.', 'Delivery', 'Code and launch notes', 'Next decision', 'Confirm receipt'),
     )
-    items = []
-    for i, (name, heading, description) in enumerate(steps):
-        example = link(page, relative, 'work/commerce-system/index.html', 'Open sample staging', 'atlas-button') if i == 2 else ''
-        items.append(f'<details name="project-tour"{ " open" if i == 0 else ""}><summary>{name}</summary><h3>{heading}</h3><p>{description}</p>{example}</details>')
-    return '<section class="trust-tour" aria-label="How a project works"><h2>How a project works</h2><p>A 60-second tour from first brief to handover.</p><div class="trust-tour-grid">' + ''.join(items) + '</div></section>'
+    stage_id = 'project-tour'
+    tabs = ''.join(f'<button type="button" id="{stage_id}-tab-{i}" role="tab" aria-controls="{stage_id}-panel-{i}" aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}"><span>0{i+1}</span>{name}</button>'
+                   for i,(name,*_) in enumerate(steps))
+    panels = []
+    for i, (name, heading, lead, desc, first, first_value, last, last_value) in enumerate(steps):
+        demo = link(page, relative, 'work/commerce-system/index.html', 'Open sample staging', 'atlas-button solid tour-demo') if i == 2 else ''
+        panels.append(f"""<section class="tour-stage" id="{stage_id}-panel-{i}" role="tabpanel" aria-labelledby="{stage_id}-tab-{i}" tabindex="0"{' hidden' if i else ''}>
+<div class="tour-copy"><p class="tour-stage-label">{heading}</p><h3>{lead}</h3><p>{desc}</p>{demo}</div>
+<div class="tour-output"><h4>{heading}</h4><dl><div><dt>{first}</dt><dd>{first_value}</dd></div><div><dt>{last}</dt><dd>{last_value}</dd></div></dl><div class="tour-output-mark" aria-hidden="true"><img src="{relative(page,'assets/brand/veloryz-mark.svg')}" loading="lazy" alt="" width="96" height="96"></div></div>
+</section>""")
+    return f"""<section class="studio-tour" data-project-tour aria-labelledby="{stage_id}-title">
+<header class="tour-head"><div><p class="eyebrow">Project walkthrough</p><h2 id="{stage_id}-title">Brief to handover</h2></div><p>Play the 60-second guide or pick a stage to explore a sample project.</p></header>
+<div class="tour-interface"><div class="tour-tabs" role="tablist" aria-label="Project stages">{tabs}</div>
+{''.join(panels)}
+<div class="tour-controls"><button type="button" data-tour-prev>Previous</button><progress data-tour-progress aria-label="Tour progress" max="60" value="0"></progress><output data-tour-count aria-live="polite">1 of 4</output><button type="button" data-tour-play>Play tour</button><button type="button" data-tour-next>Next</button></div></div>
+</section>"""
 
 
 def selected_work(page, relative):
