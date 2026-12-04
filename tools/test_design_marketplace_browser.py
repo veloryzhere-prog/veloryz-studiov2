@@ -43,9 +43,23 @@ with sync_playwright() as pw:
     assert page.locator('.results-bar h2').inner_text()=='110 designs'
     assert page.locator('.product').count()==24
     assert page.locator('.hero').count()==0
-    assert page.locator('.market-heading h1').inner_text()=='Design marketplace'
-    assert page.locator('.feature-item').count()==3
+    assert page.locator('.market-heading h1').inner_text()=='Design Market'
+    assert page.locator('.featured-spot').count()==1
     page.screenshot(path=str(OUT/'catalogue-desktop.png'),full_page=True)
+    buttons = page.locator('.product .compare-toggle')
+    for index in range(4):
+        buttons.nth(index).click()
+    assert page.locator('.compare-count').inner_text() == '3 of 3 selected'
+    assert 'Remove a design' in page.locator('.compare-feedback').inner_text()
+    page.get_by_role('button',name='Compare designs',exact=True).click()
+    assert page.locator('.compare-dialog[open] th[scope=col]').count() == 3
+    assert 'Recorded license' in page.locator('.compare-dialog').inner_text()
+    page.locator('.compare-dialog').get_by_role('button',name='Close',exact=True).click()
+    page.locator('.compare-bar').get_by_role('button',name='Clear',exact=True).click()
+    page.get_by_label('Preview type').select_option('screenshot')
+    assert page.locator('.product').count() >= 1
+    assert page.locator('.product .state:not([data-kind=screenshot])').count() == 0
+    page.get_by_role('button',name='Clear filters').click()
     page.get_by_role('button',name='Show more designs').click()
     assert page.locator('.product').count()==48
     page.locator('.product .save').first.click()
@@ -75,6 +89,7 @@ with sync_playwright() as pw:
     page.goto(base+'design/preview/index.html?design=os-grocery-and-delivery-nextorders-food')
     page.wait_for_selector('#device[data-state=unavailable]')
     assert page.locator('#device iframe').count()==0
+    page.wait_for_function("document.querySelector('#visible-preview-kind').textContent === 'Screenshot only'")
     assert 'Publisher demo unavailable' in page.locator('#status').inner_text()
     assert page.locator('#open-demo').get_attribute('href')=='https://github.com/nextorders/food'
     assert not dead_requests,dead_requests
@@ -97,11 +112,11 @@ with sync_playwright() as pw:
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
     page.goto(base+'design/preview/index.html?design='+sample['id'])
     page.wait_for_selector('#device[data-state=unverified]')
-    assert 'not independently verified' in page.locator('#status').inner_text()
+    assert page.locator('#visible-preview-kind').inner_text() == 'Publisher demo · unverified'
     page.locator('#blank-preview').click()
     assert page.locator('#device').get_attribute('data-state')=='unavailable'
     assert page.locator('#device iframe').count()==0
-    page.get_by_role('button',name='Try embedding anyway').click()
+    page.get_by_role('button',name='Try publisher preview').click()
     page.wait_for_selector('#device[data-state=unverified]')
     page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
     page.wait_for_selector('#review-dialog[open]')
@@ -111,6 +126,7 @@ with sync_playwright() as pw:
     page.locator('#review-dialog form button').click()
     page.locator('button[data-device=phone]').click()
     assert page.locator('#device').get_attribute('data-device')=='phone'
+    page.locator('.source-details summary').click()
     page.locator('#url-tag').click()
     assert 'veloryz-studios' not in page.locator('#preview-address').input_value()
     page.screenshot(path=str(OUT/'preview-controls-desktop.png'))
@@ -119,11 +135,32 @@ with sync_playwright() as pw:
         page.goto(base+'design/index.html')
         page.wait_for_selector('.product')
         width(page)
+        if w == 390:
+            assert page.locator('.product').first.bounding_box()['y'] < h
         page.screenshot(path=str(OUT/f'catalogue-{w}.png'),full_page=True)
         page.goto(base+'design/'+sample['id']+'/index.html')
         page.wait_for_selector('.info h1')
         width(page)
+        if w == 390:
+            action = page.locator('.mobile-quote a')
+            assert action.is_visible() and action.bounding_box()['y'] < h
+            assert action.get_attribute('href').endswith('reference='+sample['id'])
+            page.goto(base+'design/preview/index.html?design='+sample['id'])
+            assert not page.locator('#catalog').is_visible()
+            assert page.locator('#browse').is_visible()
+            page.locator('#browse').click()
+            assert page.locator('#catalog').is_visible()
+            page.keyboard.press('Escape')
+            assert not page.locator('#catalog').is_visible()
+            page.goto(base+'design/'+sample['id']+'/index.html')
         page.screenshot(path=str(OUT/f'detail-{w}.png'),full_page=True)
+    page.goto(base+'index.html')
+    assert page.get_by_role('tab',name='Case study').get_attribute('aria-selected') == 'true'
+    assert page.locator('#showcase-work').is_visible()
+    assert not page.locator('#showcase-motion').is_visible()
+    page.get_by_role('link',name='Read the case study').click()
+    page.wait_for_url('**/work/index.html#studio-v2')
+    page.locator('#studio-v2').wait_for(state='visible')
     (OUT/'mocked-upstream-script-errors.json').write_text(json.dumps(upstream_errors,indent=2))
     assert not errors,errors
     browser.close()

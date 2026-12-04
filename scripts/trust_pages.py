@@ -151,13 +151,29 @@ def project_tour(page, relative):
 
 
 def selected_work(page, relative):
-    cards = []
+    market = link(page, relative, 'design/index.html', 'Open Design Market', 'atlas-button solid')
+    creator = link(page, relative, 'create/index.html', 'Try Project Creator', 'atlas-button')
+    source_url = clean_url(CONFIG['githubUrl'])
+    source = link(page, relative, source_url, 'View repository', 'atlas-button') if source_url else ''
+    screenshot = relative(page, 'assets/home/project-creator.webp')
+    studio_case = f'''<article id="studio-v2" class="trust-card trust-concept published-case">
+<p class="atlas-kicker">Published studio project</p>
+<h2>VELORYZ Studio V2</h2>
+<img src="{escape(screenshot, quote=True)}" width="867" height="271" alt="The project planner showing project type choices" loading="lazy">
+<dl>
+<dt>Brief</dt><dd>Give visitors a single path from inspecting a design reference to preparing a scoped studio enquiry.</dd>
+<dt>Implementation</dt><dd>The static catalogue and project planner share a design reference ID. The preview viewer loads available original HTML in an isolated frame and identifies screenshot-only records.</dd>
+<dt>What shipped</dt><dd>A browsable catalogue, individual reference pages, responsive preview controls, and a seven-step brief with a live summary.</dd>
+</dl>
+<div class="atlas-actions">{market}{creator}{source}</div>
+</article>'''
+    cards = [studio_case]
     for slug, title, brief, architecture, deliverables in CONCEPTS:
         action = link(page, relative, 'work/' + slug + '/index.html', 'Open interactive preview', 'atlas-button solid')
         cards.append(f'<article class="trust-card trust-concept"><p class="atlas-kicker">Original studio concept</p><h2>{title}</h2><dl>'
             f'<dt>Problem / brief</dt><dd>{brief}</dd><dt>Technical architecture</dt><dd>{architecture}</dd>'
             f'<dt>Deliverables included</dt><dd>{deliverables}</dd></dl>{action}</article>')
-    return '<section class="atlas-band trust-stack" aria-label="Original concept builds">' + ''.join(cards) + (
+    return '<section class="atlas-band trust-stack" aria-label="Published projects and studio concepts">' + ''.join(cards) + (
         '<p>Looking for third-party inspiration? ' + link(page, relative, 'design/index.html', 'Browse the design library') + '.</p></section>')
 
 
