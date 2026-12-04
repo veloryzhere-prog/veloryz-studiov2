@@ -2,7 +2,7 @@ from html import escape
 from urllib.parse import urlencode
 from studio_desk import WA, channels, desk
 from trust_pages import STUDIO_SUMMARY
-from site_navigation import header, menu, menu_assets, menu_script
+from site_navigation import header, menu, menu_assets, menu_script, footer
 
 FEATURED = (
     ('os-portfolio-and-agencies-8b-architecture','Architecture','Project photography and editorial hierarchy.'),
@@ -358,61 +358,7 @@ def composed_home(records, relative):
     </div>
   </section>
 </main>
-<footer class="studio-footer home-footer">
-      <div class="studio-footer-inner">
-      <div class="studio-footer-brand">
-      <div class="studio-footer-identity">
-      <a href="index.html" aria-label="VELORYZ homepage">
-      <img src="assets/brand/wordmark.webp" alt="VELORYZ" width="174" height="53">
-      </a>
-      <p>Independent digital design and engineering studio · India.</p>
-      </div>
-      <div class="studio-footer-contact-list">
-      <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>
-      <a href="mailto:help@veloryz.online">help@veloryz.online</a>
-      </div>
-      </div>
-      <nav class="studio-footer-groups" aria-label="Footer">
-      <section>
-      <h2>Studio</h2>
-      <a href="work/index.html">Studio work</a>
-      <a href="#services">Services</a>
-      <a href="#process">Process</a>
-      <a href="studio/index.html">About</a>
-      </section>
-      <section>
-      <h2>Explore</h2>
-      <a href="design/index.html">Design marketplace</a>
-      <a href="#engineering-lab">Engineering lab</a>
-      <a href="docs/index.html">Documentation</a>
-      <a href="pricing/index.html">Pricing &amp; scope</a>
-      </section>
-      <section>
-      <h2>Legal &amp; trust</h2>
-      <a href="trust-centre/index.html">Trust centre</a>
-      <a href="privacy/index.html">Privacy policy</a>
-      <a href="terms/index.html">Terms of service</a>
-      <a href="refunds/index.html">Refunds &amp; cancellations</a>
-      <a href="source-credits/index.html">Source credits</a>
-      </section>
-      <section>
-      <h2>Contact</h2>
-      <a href="{WA}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a href="help/studio/index.html">Help centre</a>
-      <a href="book/index.html">Book a call</a>
-      <a href="create/index.html">Start a project</a>
-      </section>
-      </nav>
-      <div class="studio-footer-legal">
-      <p>© 2026 VELORYZ Studio</p>
-      <a href="sitemap/index.html">Site map</a>
-      </div>
-    <nav class="footer-policies" aria-label="Highlighted policies">
-      <a href="privacy/index.html">Privacy policy {arrow()}</a>
-      <a href="terms/index.html">Terms of service {arrow()}</a>
-      <a href="refunds/index.html">Refunds &amp; cancellations {arrow()}</a>
-    </nav>
-  </div></footer>
+{footer('index.html',relative)}
 
 <dialog id="project-preview" class="home-preview-dialog" aria-labelledby="preview-title" data-lenis-prevent>
   <div class="dialog-top"><p class="eyebrow" data-preview-category>Design reference</p><button type="button" data-preview-dismiss>Close</button></div>

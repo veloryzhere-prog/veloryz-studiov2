@@ -183,6 +183,7 @@ with sync_playwright() as pw:
         page.close()
     page=ctx.new_page()
     page.goto(base+'index.html')
+    page.get_by_role('tab',name='Case study').click()
     expect(page.get_by_role('tab',name='Case study')).to_have_attribute('aria-selected','true')
     expect(page.locator('#showcase-work')).to_be_visible()
     expect(page.locator('#showcase-motion')).not_to_be_visible()
@@ -194,8 +195,12 @@ with sync_playwright() as pw:
     touch.route('**/*',mock)
     page=touch.new_page()
     page.goto(base)
+    expect(page.locator('.premium-footer')).to_have_count(1)
+    expect(page.locator('.premium-footer a[href="mailto:contact@veloryz.online"]')).to_have_count(1)
     page.locator('.home-directory .hero-directory a[href="design/index.html"]').tap()
     page.wait_for_url('**/design/index.html',wait_until='domcontentloaded')
+    expect(page.locator('.premium-footer')).to_have_count(1)
+    expect(page.locator('.premium-footer a[href="../privacy/index.html"]')).to_have_count(1)
     products=page.locator('.product')
     assert products.nth(0).bounding_box()['y']==products.nth(1).bounding_box()['y']
     assert page.locator('.save').first.bounding_box()['height']>=44

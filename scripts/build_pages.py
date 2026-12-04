@@ -30,6 +30,8 @@ def save(path, html):
     source = DIST / path
     source.parent.mkdir(parents=True, exist_ok=True)
     if path.endswith('.html'):
+        if 'class="studio-footer premium-footer"' in html:
+            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=editorial-1")}"></head>', 1)
         html = add_share_metadata(path, html)
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
@@ -322,7 +324,9 @@ def market_page(item=None):
             'Browse websites, storefronts, dashboards and UI components. Compare designs and build a brief with VELORYZ Studio.'),
     }
     template = template.replace('__MARKET_CURRENT__', '' if item else 'aria-current="page"')
-    return re.sub(r'__[A-Z_]+__', lambda match: h(values[match[0]]), template)
+    markup = re.sub(r'__[A-Z_]+__', lambda match: h(values[match[0]]), template)
+    page = item['path'] if item else 'design/index.html'
+    return markup.replace('<!-- STUDIO_FOOTER -->', studio_footer(page, relative))
 
 
 def catalog_page(r):
@@ -610,7 +614,7 @@ def add_legacy_menu(page, markup):
     # The standalone source templates keep their original section navigation.
     action = menu_trigger(page,relative,'Studio menu').replace('class="studio-menu-trigger"','class="studio-menu-trigger studio-legacy-trigger"')
     if '</footer>' in markup:
-        markup = markup.replace('</footer>',policy_highlights(page,relative)+'</footer>',1)
+        markup = re.sub(r'<footer\\b[^>]*>[\\s\\S]*?</footer>', lambda _: studio_footer(page,relative), markup, count=1)
     return (markup.replace('</head>',menu_assets(page,relative)+'</head>',1)
             .replace('</body>',action+menu(page,relative)+menu_script(page,relative)+'</body>',1))
 
