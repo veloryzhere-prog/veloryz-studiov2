@@ -288,20 +288,7 @@ def topic_page(r):
     return doc_shell(r,result,scripts=options,extra_css=('scenes.css',) if options else ())
 
 def catalog_page(r):
-    page = r['path']
-    tabs = [('design/featured/index.html','Design studies'),('design/depth/index.html','Depth grid'),
-            ('design/reel/index.html','Reel'),('design/orbit/index.html','Circular gallery'),
-            ('design/perspective/index.html','Perspective gallery'),('design/compare/index.html','Compare directions')]
-    links = '<nav class="atlas-pills" aria-label="Design browsing modes">'+''.join(a(page,url,label,extra='data-file-open data-transition="pixels"') for url,label in tabs)+'</nav>'
-    catalog_ui = f'''
-      <div class="library-bar"><label>Search designs<input type="search" id="library-query" placeholder="Name, category, or creator"></label>
-      <label>Category<select id="library-category"><option value="">All categories</option></select></label><label>Sort<select id="library-sort"><option value="">Featured first</option><option value="name">Name A–Z</option><option value="price">Starting price</option></select></label></div>
-      <div class="library-tools"><p id="library-count" role="status">{len(active)} designs</p><div class="library-views" role="group" aria-label="Library layout"><button aria-pressed="true" data-layout="grid" type="button">Grid</button><button aria-pressed="false" data-layout="rows" type="button">List</button></div></div>
-      <div class="library-grid" data-layout="grid" id="library-grid"></div>
-      <div class="library-pagination"><button id="library-previous" type="button">Previous</button><output id="library-page" aria-live="polite">1 / 10</output><button id="library-next" type="button">Next</button></div>'''
-    credits = a(page, 'source-credits/index.html', 'Source credits')
-    return doc_shell(r,intro(r,links)+f'<section class="atlas-band catalog-band"><p>Find each upstream author and license in {credits}.</p>{catalog_ui}</section>',
-        scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','assets/library/catalog.js','catalog-page.js'))
+    return (CONTENT / 'design-market-catalog.html').read_text(encoding='utf-8')
 
 def build_preview():
     # The gallery never substitutes a fictional concept for an original.
@@ -317,19 +304,7 @@ def build_preview():
 
 
 def design_file(item):
-    page = item['path']
-    r = dict(path=page, title=item['name'], desc=item['description'], group='Design', variant='file')
-    preview = item['id'] in previews
-    asset = f'assets/library/{item["id"]}.webp' if preview else 'assets/brand/veloryz-mark.svg'
-    preview_url = 'design/preview/index.html?design='+item['id']
-    actions = (f'<div class="atlas-actions">{a(page,preview_url,"Open design preview","atlas-button solid")}'
-               f'{a(page,"create/index.html?reference="+item["id"],"Use as project reference","atlas-button")}'
-               f'{a(page,item["source"],"Open original source","atlas-button",extra="target=_blank rel=noopener")}</div>')
-    media = f'<figure class="file-hero {"has-image" if preview else ""}" data-file-image>{img(page,asset,item["name"] + " source preview" if preview else "", "fetchpriority=high")}</figure>'
-    meta = [('Category',item['category']),('Creator',item.get('author','See upstream source')),('License',item.get('license','See upstream terms'))]
-    contents = intro(r,credit_badge(page,item)+actions)+f'<div class="atlas-band">{media}<dl class="file-meta">'+''.join(f'<div><dt>{h(key)}</dt><dd>{h(value)}</dd></div>' for key,value in meta)+'</dl>'
-    contents += f'<p class="file-notice">{h(item.get("studioDeliverable","Scope and upstream terms are confirmed before customization."))}</p>{a(page,"design/index.html","Back to the design library","atlas-button")}</div>'
-    return doc_shell(r,contents)
+    return (CONTENT / 'design-market-detail.html').read_text(encoding='utf-8').replace('__DESIGN_ID__', item['id'])
 
 def scene_page(r):
     page, mode = r['path'], r['variant']

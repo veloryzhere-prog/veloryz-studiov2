@@ -274,5 +274,6 @@
   });
   renderList();
   restore();
+  if(new URLSearchParams(location.search).get('review')==='1') $('review-button').click();
   list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
 })();

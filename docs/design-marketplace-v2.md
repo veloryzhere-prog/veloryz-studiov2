@@ -1,0 +1,3 @@
+# Design marketplace V2
+
+Core inventory: 110; expanded catalogue: 748. Every record has an individual product page and an exact-ID preview route. 70 core records have an original-source mapping, 9 are collections with individual children; the remaining core records are explicitly reference-only. New publisher links are sourced from official demo or examples pages; embedding is not verified. No invented screenshots or discounts. All displayed prices are starting customization estimates (INR), capped at ₹29,900. The marketplace is not a checkout; the existing project brief/payment policies remain the next step. V1 source relay remains required for archived HTML. Run a full build and browser QA before release.
