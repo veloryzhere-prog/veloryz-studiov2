@@ -15,7 +15,11 @@
   const credits = $('credits');
   const presets = [...document.querySelectorAll('[data-device]')].filter(control => control.tagName === 'BUTTON');
   const narrow = matchMedia('(max-width: 550px)');
-  let current, frame, timer;
+  let current, frame, timer, sourceMode = '', tagged = true;
+  const sourceSelect = $('source-mode');
+  const tagButton = $('url-tag');
+  const address = $('preview-address');
+  const children = $('collection-children');
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
@@ -59,7 +63,7 @@
       const index = records.indexOf(item);
       tile.style.setProperty('--tile',['#eadfec','#e6e8ce','#f1dbcd','#e0e9f0'][index % 4]);
       const label = node('span','', '');
-      label.append(node('strong','',item.name),node('small','',item.category + ' · ' + item.referenceBadge));
+      label.append(node('strong','',item.name),node('small','',item.category + ' · ' + (sources(item).length ? 'Original source' : item.originalChildren?.length ? 'Collection' : 'Reference only')));
       anchor.append(tile,label);
       return anchor;
     }));
@@ -93,49 +97,88 @@
     frame?.contentWindow?.postMessage({type:'veloryz:preview-command',id:current.id,command:action},'*');
   }
 
+  // The existing V1 backend provides the pinned HTML relay; the viewer and catalogue live in V2.
+  const relay = 'https://veloryz.online';
+  function sources(item) {
+    const result = [];
+    if (item.localSource && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource))
+      result.push({kind:'original',label:'Archived original HTML',url:new URL(item.localSource,relay).href});
+    if (item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath) && !item.originalHtmlPath.split('/').some(x=>x==='.'||x==='..'))
+      result.push({kind:'original',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href});
+    const live = safeExternal(item.liveDemo);
+    if(live) result.push({kind:'live',label:'Publisher live website',url:live});
+    return result;
+  }
+  function taggedUrl(value) {
+    const u = new URL(value);
+    if(tagged && !u.searchParams.has('veloryz-studios')) u.search += (u.search ? '&' : '?')+'veloryz-studios';
+    return u.href;
+  }
+  function configureSources() {
+    const available = sources(current);
+    sourceSelect.replaceChildren(...available.map(s=>new Option(s.label,s.kind)));
+    sourceSelect.hidden = !available.length;
+    tagButton.hidden = !available.length;
+    sourceMode = available[0]?.kind || '';
+    sourceSelect.value = sourceMode;
+    children.replaceChildren();
+    for(const id of current.originalChildren || []) {
+      const item = byId.get(id);
+      if(!item) continue;
+      const a = node('a','collection-link',item.name);
+      a.href = cardUrl(id);
+      children.append(a);
+    }
+    children.hidden = !children.childElementCount;
+  }
   function load() {
     clearTimeout(timer);
-    frame?.remove();
-    const url = new URL('design/live/' + current.id + '/index.html?v=1',root);
-    let preference;
-    try { preference = localStorage.getItem('veloryz-motion-preference'); } catch {}
-    if (preference === 'paused' || preference !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      url.searchParams.set('motion','reduced');
-    }
-    link('open-demo',url.href);
-    showMessage('Opening the HTML demo…');
+    frame?.remove(); frame = null;
+    const source = sources(current).find(s=>s.kind===sourceMode);
     $('top').hidden = true;
-    status.textContent = 'Loading reference demo…';
+    $('reload').disabled = !source;
+    tagButton.textContent = tagged ? 'Retry without tag' : 'Add URL tag';
+    address.value = source ? taggedUrl(source.url) : '';
+    link('open-demo',source ? address.value : '');
+    if(!source) {
+      showMessage(current.originalChildren?.length ? 'Choose an individual original design from the collection below.' : 'No verified original HTML or publisher demo is recorded. This is a source reference only.');
+      device.dataset.state = 'unavailable';
+      status.textContent = 'No original preview available';
+      return;
+    }
+    showMessage('Opening the original website…');
+    status.textContent = 'Loading original source; embedding is not verified';
     const next = document.createElement('iframe');
-    next.title = current.name + ' interactive HTML demo';
-    next.setAttribute('sandbox','allow-scripts');
+    next.title = current.name + ' original website';
+    const externalPublisher = source.kind==='live' && new URL(address.value).origin !== location.origin;
+    next.setAttribute('sandbox',externalPublisher?'allow-scripts allow-same-origin allow-modals allow-pointer-lock':'allow-scripts allow-modals allow-pointer-lock');
     next.referrerPolicy = 'no-referrer';
-    next.tabIndex = -1;
-    next.src = url.href;
-    next.addEventListener('load',() => { if (next === frame) command('report'); });
-    frame = next;
-    device.append(frame);
-    timer = setTimeout(() => {
-      if (frame !== next || device.dataset.state === 'ready') return;
-      showMessage('The HTML demo could not load.',true);
-      status.textContent = 'Demo unavailable';
-    },8000);
+    next.allow = 'fullscreen';
+    next.src = address.value;
+    next.addEventListener('load',() => {
+      if(next!==frame)return;
+      clearTimeout(timer);
+      device.dataset.state = 'ready';
+      message.hidden = true;
+      status.textContent = 'Frame loaded; publisher embedding and assets are not independently verified. Use the original link if blank.';
+    });
+    frame=next;
+    device.append(next);
+    timer=setTimeout(()=>{
+      if(next!==frame)return;
+      device.dataset.state='ready';
+      message.hidden=true;
+      status.textContent='No reliable load signal. The publisher may block embedding; try another source or open original.';
+    },10000);
   }
-
-  window.addEventListener('message',event => {
-    if (event.source !== frame?.contentWindow || event.origin !== 'null' ||
-        event.data?.id !== current?.id || event.data.type !== 'veloryz:preview-ready' || event.data.ok !== true) return;
-    clearTimeout(timer);
-    device.dataset.state = 'ready';
-    message.hidden = true;
-    frame.tabIndex = 0;
-    $('top').hidden = false;
-    status.textContent = 'Interactive reference demo';
-  });
+  sourceSelect.addEventListener('change',()=>{sourceMode=sourceSelect.value;load();});
+  tagButton.addEventListener('click',()=>{tagged=!tagged;load();});
 
   function openRecord(item, updateUrl = true) {
     if (!item) return;
     current = item;
+    tagged = true;
+    configureSources();
     $('current-name').textContent = item.name;
     $('current-category').textContent = item.category;
     document.title = item.name + ' · Live Design Gallery · Veloryz Studio V2';
@@ -143,14 +186,14 @@
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
     link('use-design',new URL('create/index.html?reference='+encodeURIComponent(item.id),root).href);
     $('use-design').textContent = 'Use as reference';
-    const credit = new URL('source-credits/index.html#' + encodeURIComponent(item.id), root).href;
-    $('current-credit').textContent = item.referenceBadge;
+    const credit = safeExternal(item.originalLicenseUrl || item.source) || new URL('source-credits/index.html', root).href;
+    $('current-credit').textContent = item.referenceBadge || 'Source reference';
     link('current-credit', credit);
     link('credit-record', credit);
     $('credits-name').textContent = item.name;
     $('credits-author').textContent = item.author || 'See source';
     $('credits-license').textContent = item.license || 'See publisher terms';
-    $('credits-note').textContent = 'The Veloryz demo uses an original interface and fictional data. The listed source retains its own terms.';
+    $('credits-note').textContent = 'This gallery requests the actual upstream source, not a recreated interface. External embedding, availability and asset rights remain subject to the publisher.';
     link('source-site',safeExternal(item.source));
     link('publisher-site',safeExternal(item.liveDemo));
     for (const anchor of list.querySelectorAll('[data-id]')) {
@@ -198,6 +241,26 @@
   $('top').addEventListener('click',() => command('top'));
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());
+  const review = $('review-dialog');
+  const reviewKey = () => 'veloryz-v2-design-review:' + current.id;
+  $('review-button').addEventListener('click',()=>{
+    $('review-design').textContent = current.name;
+    $('review-notes').value = '';
+    try { $('review-notes').value = localStorage.getItem(reviewKey()) || ''; } catch {}
+    $('review-status').textContent = 'Drafts stay in this browser until you export them.';
+    review.showModal();
+  });
+  $('review-save').addEventListener('click',()=>{
+    try { localStorage.setItem(reviewKey(),$('review-notes').value); $('review-status').textContent='Draft saved in this browser.'; }
+    catch { $('review-status').textContent='Storage unavailable. Export your review instead.'; }
+  });
+  $('review-export').addEventListener('click',()=>{
+    const payload = {designId:current.id,name:current.name,source:current.source,preview:address.value,notes:$('review-notes').value};
+    const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=current.id+'-review.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  review.addEventListener('close',()=> $('review-button').focus());
   const fullscreen = $('fullscreen');
   fullscreen.hidden = !document.fullscreenEnabled || !stage.requestFullscreen;
   fullscreen.addEventListener('click',async () => {

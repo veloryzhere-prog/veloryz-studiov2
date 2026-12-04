@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,follow">
 <title>Live Design Gallery · Veloryz Studio V2</title>
 <link rel="icon" href="../../assets/brand/veloryz-mark.svg">
-<link rel="stylesheet" href="../../studio-preview.css?v=trust-v2">
+<link rel="stylesheet" href="../../studio-preview.css?v=original-v2-2">
 <script src="../../assets/library/catalog.js" defer></script>
-<script src="../../studio-preview.js?v=trust-v2" defer></script>
+<script src="../../studio-preview.js?v=original-v2-2" defer></script>
 </head>
 <body data-root="../../">
 <a href="#canvas" class="skip">Skip to live demo</a>
@@ -51,16 +51,18 @@
      <button type="button" id="fullscreen">Fullscreen</button>
     </div>
    </div>
+   <div class="source-toolbar"><label for="source-mode">Original source</label><select id="source-mode" aria-label="Original source"></select><input id="preview-address" aria-label="Preview website address" readonly><button id="url-tag" type="button">Retry without tag</button></div>
    <div class="preview-field" id="field">
     <div class="device" id="device" data-device="desktop" data-state="loading">
-     <div class="placeholder" id="frame-message"><p>Opening the HTML demo…</p></div>
+     <div class="placeholder" id="frame-message"><p>Opening the original website…</p></div>
     </div>
    </div>
+   <nav id="collection-children" class="collection-children" aria-label="Individual collection designs" hidden></nav>
    <footer class="stage-footer">
     <p id="status" role="status">Opening demo</p>
     <div class="source-actions">
      <a id="open-demo" target="_blank" rel="noopener noreferrer" hidden>Open demo</a>
-     <button type="button" id="credits-button">Credits &amp; source</button>
+     <button type="button" id="review-button">Review &amp; brief</button><button type="button" id="credits-button">Credits &amp; source</button>
     </div>
    </footer>
   </main>
@@ -77,4 +79,9 @@
   <a id="publisher-site" target="_blank" rel="noopener noreferrer" hidden>Publisher demo</a>
  </div>
 </dialog>
-</body></html>
+<dialog id="review-dialog" aria-labelledby="review-title">
+<form method="dialog"><button type="submit" aria-label="Close review">×</button></form>
+<h2 id="review-title">Design review</h2><p id="review-design"></p>
+<label for="review-notes">Feedback and requirements</label><textarea id="review-notes" rows="6" maxlength="6000" placeholder="Layout, motion, accessibility, and changes for your project…"></textarea>
+<div class="review-actions"><button id="review-save" type="button">Save local draft</button><button id="review-export" type="button">Export review</button></div><p id="review-status" role="status"></p>
+</dialog></body></html>

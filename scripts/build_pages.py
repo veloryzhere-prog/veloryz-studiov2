@@ -1,6 +1,5 @@
 from pathlib import Path
 from html import escape
-from live_demo import render_demo
 import json
 import os
 import re
@@ -147,7 +146,7 @@ def source_credits(r):
         rows.append(f'<article class="trust-card" id="{h(item["id"])}"><p class="atlas-kicker">{reference_badge(item)}</p>'
                     f'<h2>{h(item["name"])}</h2><p>{h(item.get("author") or "See the upstream publisher")}'
                     f' · {h(item.get("license") or "See publisher terms")}</p><div class="atlas-actions">{original}{bundled}</div></article>')
-    return intro(r) + '<section class="atlas-band trust-stack"><p>Local interactive demos illustrate each reference. The publishers retain their rights. Review the named license and any separate asset terms before reuse.</p>' + ''.join(rows) + '</section>'
+    return intro(r) + '<section class="atlas-band trust-stack"><p>Original upstream sources are linked where available; reference-only records do not substitute a fictional demo. The publishers retain their rights. Review the named license and any separate asset terms before reuse.</p>' + ''.join(rows) + '</section>'
 
 def img(page, asset, alt='', extra=''):
     return f'<img src="{h(relative(page, asset))}" alt="{h(alt)}" {extra}>'
@@ -294,10 +293,10 @@ def catalog_page(r):
             ('design/reel/index.html','Reel'),('design/orbit/index.html','Circular gallery'),
             ('design/perspective/index.html','Perspective gallery'),('design/compare/index.html','Compare directions')]
     links = '<nav class="atlas-pills" aria-label="Design browsing modes">'+''.join(a(page,url,label,extra='data-file-open data-transition="pixels"') for url,label in tabs)+'</nav>'
-    catalog_ui = '''
+    catalog_ui = f'''
       <div class="library-bar"><label>Search designs<input type="search" id="library-query" placeholder="Name, category, or creator"></label>
       <label>Category<select id="library-category"><option value="">All categories</option></select></label><label>Sort<select id="library-sort"><option value="">Featured first</option><option value="name">Name A–Z</option><option value="price">Starting price</option></select></label></div>
-      <div class="library-tools"><p id="library-count" role="status">110 designs</p><div class="library-views" role="group" aria-label="Library layout"><button aria-pressed="true" data-layout="grid" type="button">Grid</button><button aria-pressed="false" data-layout="rows" type="button">List</button></div></div>
+      <div class="library-tools"><p id="library-count" role="status">{len(active)} designs</p><div class="library-views" role="group" aria-label="Library layout"><button aria-pressed="true" data-layout="grid" type="button">Grid</button><button aria-pressed="false" data-layout="rows" type="button">List</button></div></div>
       <div class="library-grid" data-layout="grid" id="library-grid"></div>
       <div class="library-pagination"><button id="library-previous" type="button">Previous</button><output id="library-page" aria-live="polite">1 / 10</output><button id="library-next" type="button">Next</button></div>'''
     credits = a(page, 'source-credits/index.html', 'Source credits')
@@ -305,18 +304,16 @@ def catalog_page(r):
         scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','assets/library/catalog.js','catalog-page.js'))
 
 def build_preview():
-    # Preserve upstream notices. Use the labelled local demo for old snapshots.
-    for item in active:
-        old = 'design-source-previews/' + item['id'] + '/index.html'
-        if (DIST / old).is_file():
-            save(old, alias(old, 'design/live/' + item['id'] + '/index.html'))
+    # The gallery never substitutes a fictional concept for an original.
     template = (CONTENT / 'design-preview.html').read_text(encoding='utf-8')
     save('design/preview/index.html', template)
-    for asset_name in ('demo.css', 'demo.js'):
-        save('assets/design-demos/' + asset_name,
-             (CONTENT / 'live-demo' / asset_name).read_text(encoding='utf-8'))
     for item in active:
-        save('design/live/' + item['id'] + '/index.html', render_demo(item))
+        destination = 'design/preview/index.html?design=' + item['id']
+        old = 'design-source-previews/' + item['id'] + '/index.html'
+        if (DIST / old).is_file():
+            save(old, alias(old, destination))
+        page = 'design/live/' + item['id'] + '/index.html'
+        save(page, alias(page, destination))
 
 
 def design_file(item):
@@ -564,7 +561,7 @@ def refresh_home():
     home = home.replace('href="start-project.html"','href="create/index.html"')
     marker = home.index('<div class="library-head">')
     close = home.index('</div>', marker)
-    home = home[:close] + a(INDEX,'design/index.html','Browse all 110 designs','home-library-link') + home[close:]
+    home = home[:close] + a(INDEX,'design/index.html','Browse all designs','home-library-link') + home[close:]
     home = home.replace('href="https://veloryz.online/docs"','href="docs/index.html"')
     home = home.replace('href="https://veloryz.online/support"','href="support/index.html"')
     additions = f'<nav class="home-editions" aria-label="Studio pages">{a(INDEX,"work/index.html","Work")}{a(INDEX,"design/index.html","Design library")}{a(INDEX,"motion-hub/index.html","Motion")}{a(INDEX,"docs/index.html","Docs")}{a(INDEX,"help/studio/index.html","Help centre")}</nav>'
@@ -609,7 +606,7 @@ def workspace_handoff(kind):
 def alias(page, destination):
     target = relative(page,destination)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Continue to VELORYZ</title><script>
-const destination = new URL({json.dumps(target)}, location.href); destination.search = location.search; destination.hash = location.hash; location.replace(destination);
+const destination = new URL({json.dumps(target)}, location.href); for(const [key,value] of new URLSearchParams(location.search)) if(!destination.searchParams.has(key)) destination.searchParams.set(key,value); destination.hash = location.hash; location.replace(destination);
 </script></head><body><a href="{h(target)}">Continue to VELORYZ</a></body></html>'''
 
 def main():
