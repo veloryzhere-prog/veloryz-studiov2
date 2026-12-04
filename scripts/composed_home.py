@@ -53,7 +53,7 @@ def asset(key):
 
 def feature_cards(records):
     cards=[]
-    for key,category,desc in FEATURED:
+    for key,category,desc in FEATURED[1:4]:
         record=records[key]
         name=e(record['name'])
         cards.append(f'''<li class="project-file" data-project data-title="{name}" data-category="{e(category)}" data-description="{e(desc)}" data-id="{e(key)}" data-reference-badge="{e(record["referenceBadge"])}">
@@ -137,8 +137,8 @@ def composed_home(records, relative):
         <p class="eyebrow">VELORYZ / INDEPENDENT DIGITAL STUDIO · INDIA</p>
         <h1 class="hero-word">Make the web<br>worth <span class="hero-word-focus">remembering.</span></h1>
         <p class="hero-description">Distinctive websites and digital products, shaped by design, engineered to work, and made to move. One studio from first idea to final handover.</p>
-        <p class="hero-index" aria-label="Studio disciplines"><span>01 / DESIGN</span><span>02 / ENGINEERING</span><span>03 / MOTION</span></p>
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="text-link hero-link">Selected work {arrow()}</a></div>
+        <p class="hero-index" aria-label="Studio disciplines"><span>01 / DESIGN</span><span>02 / ENGINEERING</span><span>03 / MOTION</span></p>
       </div>
       <div class="hero-art" data-hero-art>
         <p class="hero-art-label">A GLIMPSE INSIDE THE STUDIO <span>↘</span></p>
@@ -170,6 +170,13 @@ def composed_home(records, relative):
     </nav>
   </section>
 
+  <section id="services" class="home-services">
+    <div class="wrap home-services-grid">
+      <header class="chapter-heading service-heading"><p class="eyebrow">What we do</p><h2>From direction<br>to delivery<span>.</span></h2><p>Design and engineering from the first layout through release.</p><a href="services/index.html" class="text-link">Explore services {arrow()}</a></header>
+      <ol class="service-stack" data-onda-deck>{services(records)}</ol>
+    </div>
+  </section>
+
   <section id="work" class="home-work" data-cursor-tone="paper">
     <div class="wrap"><span id="library" class="route-anchor"></span>
       <header class="chapter-heading work-heading"><div><p class="eyebrow">A CURATED FIELD GUIDE</p><h2>Find your<br>starting point<span>.</span></h2></div><p>Real, credited design references. Explore the working demos, then choose a direction to shape into your own project.</p></header>
@@ -186,7 +193,7 @@ def composed_home(records, relative):
         <div class="gallery-caption"><div><p class="eyebrow" data-gallery-category>Architecture</p><h3 data-gallery-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</h3></div><a href="{e(records[FEATURED[0][0]]['path'])}" data-gallery-open data-project-open class="home-button gallery-open">Open design {arrow()}</a></div>
       </div>
       <div class="project-index">
-        <div class="project-index-head"><h3>Featured references</h3><div role="group" aria-label="Project index layout"><button type="button" data-project-layout="grid" aria-pressed="true">Grid</button><button type="button" data-project-layout="list" aria-pressed="false">List</button></div></div>
+        <div class="project-index-head"><h3>Three directions to explore</h3><div role="group" aria-label="Project index layout"><button type="button" data-project-layout="grid" aria-pressed="true">Grid</button><button type="button" data-project-layout="list" aria-pressed="false">List</button></div></div>
         <ol class="project-files" data-layout="grid">{feature_cards(records)}</ol>
       </div>
       <a class="text-link all-designs" href="design/index.html">Browse the full design library {arrow()}</a> <a class="text-link" href="work/index.html">See original studio concepts {arrow()}</a>
@@ -194,13 +201,6 @@ def composed_home(records, relative):
   </section>
 
   {carousel_section(records)}
-
-  <section id="services" class="home-services">
-    <div class="wrap home-services-grid">
-      <header class="chapter-heading service-heading"><p class="eyebrow">What we do</p><h2>From direction<br>to delivery<span>.</span></h2><p>Design and engineering from the first layout through release.</p><a href="services/index.html" class="text-link">Explore services {arrow()}</a></header>
-      <ol class="service-stack" data-onda-deck>{services(records)}</ol>
-    </div>
-  </section>
 
   <section id="motion" class="home-motion">
     <div class="wrap">

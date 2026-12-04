@@ -13,7 +13,7 @@ body.composition-page{--paper:#fbf8f4;--ink:#241c27;--muted:#5c5058;--studio-acc
 .hero-actions .primary{min-height:56px;padding-inline:25px;background:#241c27;border-color:#241c27;color:#fff;font-size:1rem;box-shadow:0 8px 22px #3923331c}
 .hero-actions .primary:hover{background:#a53160;border-color:#a53160;box-shadow:0 13px 32px #a5316033;transform:translateY(-2px)}
 .hero-link{text-decoration-color:#ae658783;text-decoration-thickness:1px;text-underline-offset:7px}
-.hero-index{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:clamp(35px,5vw,70px);padding-top:14px;border-top:1px solid #bd9eaa77;color:#816574;font:500 .69rem/1.5 "Studio Mono",monospace;letter-spacing:.075em}
+.hero-index{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:clamp(34px,4.5vw,60px);padding-top:14px;border-top:1px solid #bd9eaa77;color:#816574;font:500 .69rem/1.5 "Studio Mono",monospace;letter-spacing:.075em}
 .hero-art{position:relative;min-width:0;padding:clamp(12px,1.65vw,23px);border:1px solid #cbb6c3;background:linear-gradient(135deg,#f4e8e9,#e6d6e2 70%,#d5c1d5);box-shadow:22px 26px 0 -12px #d4bbc873,0 28px 55px #6d345a23;transform:rotate(1deg)}
 .hero-art::after{content:"";position:absolute;inset:9px;border:1px solid #fff9;pointer-events:none}
 .hero-art-label{display:flex;justify-content:space-between;gap:10px;padding:0 2px 13px;color:#684b5e;font:500 .68rem/1.2 "Studio Mono",monospace;letter-spacing:.085em}
@@ -32,7 +32,7 @@ body.composition-page{--paper:#fbf8f4;--ink:#241c27;--muted:#5c5058;--studio-acc
 .hero-directory .home-arrow{color:#a53160}
 
 /* The first scroll opens onto a bright editorial library, with the dark treatment contained inside its media. */
-.home-work{background:linear-gradient(180deg,#f6eff1 0%,#eee5e8 68%,#f8f4f0 100%);color:#241c27;padding-block:clamp(80px,10vw,145px)}
+.home-work{background:linear-gradient(180deg,#f6eff1 0%,#eee5e8 68%,#f8f4f0 100%);color:#241c27;padding-block:clamp(70px,7vw,105px)}
 .home-work .eyebrow,.home-depth .eyebrow{color:#8b4464}
 .home-work h2 span,.home-depth .chapter-heading h2 span{color:#b13b68}
 .home-work .chapter-heading>p,.home-depth .chapter-heading>p{color:#5e515a}
@@ -71,6 +71,7 @@ body.composition-page{--paper:#fbf8f4;--ink:#241c27;--muted:#5c5058;--studio-acc
 .all-designs{margin-top:30px}
 
 .home-depth{background:#f8f4f0;color:#241c27;padding-block:clamp(80px,9vw,135px);border-top:1px solid #d8c8cb}
+.has-depth-carousel .depth-carousel-stage{height:clamp(600px,95svh,850px)}
 .depth-carousel-viewport{border-color:#c6b4c2;background:radial-gradient(ellipse at 50% 25%,#dbc8d3,#9e859c 64%,#5a4058);border-radius:3px}
 .depth-carousel-card{background:#fffaf8;color:#271e29;border-color:#e2d7d9;border-radius:3px}
 .has-depth-carousel .depth-carousel-card{box-shadow:0 20px 35px #39273b50}
