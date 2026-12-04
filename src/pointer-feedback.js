@@ -1,132 +1,138 @@
-import { keepTap } from './touch-gesture.js';
+// Element feedback only. The operating system owns the pointer on every page.
+// Kept at pointer.js so existing pages receive the fix without a route migration.
+(() => {
+  if (window.__veloryzInteractions) return;
+  window.__veloryzInteractions = true;
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const enabled = () => window.StudioMotion?.enabled?.() ??
+    (!reduced.matches && !['paused', 'reduced'].includes(root.dataset.motion));
+  const controls = 'a[href],button,summary,[role="tab"],[role="radio"]';
+  const native = 'input,select,textarea,[contenteditable],canvas,iframe,[role="slider"],[data-pointer-mode]';
+  const presses = new Map();
+  const running = new Set();
+  const seen = new WeakSet();
 
-const root = document.documentElement;
-const precise = matchMedia('(any-pointer: fine)');
-const lowMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const interactive = 'a[href],button:not(:disabled),summary,label:has(input),[data-pointer-mode]';
-const native = '.page-library,[data-native-pointer],input:not([type=range]),select,textarea,[contenteditable],iframe,canvas,[role=slider]';
-const gestureControl = 'input,select,textarea,canvas,[contenteditable],[role=slider],[data-key],[data-pointer-mode="Rotate"],[data-pointer-mode="Scrub"]';
-let hovered;
-let cursor;
-let cursorFrame = 0;
-let pointerX = 0;
-let pointerY = 0;
-
-function guidePointer(x, y, target) {
-  if (!cursor) {
-    cursor = document.createElement('span');
-    cursor.className = 'studio-pointer';
-    cursor.setAttribute('aria-hidden', 'true');
-    cursor.innerHTML = '<svg width="31" height="34" viewBox="0 0 31 34"><path class="pointer-tip" d="M2 2 23 14l-9 2-5 10Z"/><path class="pointer-fold" d="m2 2 12 14-5 10Z"/><path class="pointer-spark" d="m23 21 5-2m-8 9 3 5"/></svg>';
-  }
-  const layer = target.closest('dialog[open]') || document.body;
-  if (cursor.parentNode !== layer) layer.append(cursor);
-  pointerX = x - 2;
-  pointerY = y - 2;
-  cursor.hidden = false;
-  if (!cursorFrame) cursorFrame = requestAnimationFrame(() => {
-    cursorFrame = 0;
-    cursor.style.transform = `translate3d(${pointerX}px,${pointerY}px,0)`;
-    root.dataset.studioPointer = '';
+  // Clear attributes left by an older bundle, including a restored history entry.
+  for (const key of ['studioPointer', 'studioCursor', 'studioPress']) delete root.dataset[key];
+  document.querySelectorAll('.studio-pointer,.atlas-touch,.touchx-mark').forEach(node => node.remove());
+  document.querySelectorAll('[data-pointer-target],[data-press-id],[data-touch-press]').forEach(node => {
+    for (const name of ['data-pointer-target', 'data-press-id', 'data-touch-press']) node.removeAttribute(name);
   });
-}
 
-function clear() {
-  cancelAnimationFrame(cursorFrame);
-  cursorFrame = 0;
-  if (cursor) cursor.hidden = true;
-  delete root.dataset.studioPointer;
-  delete root.dataset.studioCursor;
-  hovered?.removeAttribute('data-pointer-target');
-  hovered = null;
-}
-
-function update(event) {
-  if (event.pointerType !== 'mouse' || !event.target.closest) return;
-  if (!precise.matches || root.dataset.motion === 'paused' || root.dataset.motion === 'reduced') { clear(); return; }
-  if (event.target.closest(native)) { clear(); return; }
-  const target = event.target.closest(interactive);
-  if (target !== hovered) {
-    hovered?.removeAttribute('data-pointer-target');
-    hovered = target;
-    if (hovered) hovered.dataset.pointerTarget = 'true';
+  function controlFor(node) {
+    if (!(node instanceof Element) || node.closest(native)) return null;
+    const target = node.closest(controls);
+    return target && !target.closest(':disabled,[aria-disabled="true"],[inert],[hidden]') ? target : null;
   }
-  const tone = event.target.closest('[data-cursor-tone]')?.dataset.cursorTone;
-  root.dataset.studioCursor = target ? (tone === 'ink' ? 'mint' : 'rose') : (tone === 'ink' ? 'light' : 'indigo');
-  guidePointer(event.clientX,event.clientY,event.target);
-  cursor.dataset.mode = target?.dataset.pointerMode || '';
-  if (!target) return;
-  const rect = target.getBoundingClientRect();
-  const percent = (point, edge, length) => `${Math.max(0, Math.min(100, (point - edge) / Math.max(1, length) * 100)).toFixed(1)}%`;
-  target.style.setProperty('--pointer-light-x', percent(event.clientX, rect.left, rect.width));
-  target.style.setProperty('--pointer-light-y', percent(event.clientY, rect.top, rect.height));
-}
-
-document.addEventListener('pointermove', update, { passive: true });
-document.addEventListener('pointerout', event => { if (!event.relatedTarget) clear(); });
-document.addEventListener('focusin', event => { if (!event.target.closest?.('dialog[open]') && cursor?.parentNode?.matches('dialog')) clear(); });
-document.addEventListener('visibilitychange', () => { if(document.hidden) clear(); });
-window.addEventListener('blur', clear);
-precise.addEventListener('change', clear);
-
-const presses = new Map();
-
-function release(id) {
-  const hit = presses.get(id);
-  if (!hit) return;
-  if (hit.target.dataset.pressId === String(id)) {
-    delete hit.target.dataset.pressId;
-    delete hit.target.dataset.touchPress;
+  function release(id) {
+    const hit = presses.get(id);
+    if (!hit) return;
+    hit.target.removeAttribute('data-feedback-pressed');
+    presses.delete(id);
   }
-  if (!hit.touch) delete root.dataset.studioPress;
-  presses.delete(id);
-}
-function startFeedback(event) {
-  if (event.button !== 0 || !event.target.closest) return;
-  if (event.isPrimary === false) {
-    [...presses.keys()].forEach(release);
-    return;
+  function clearPresses() { [...presses.keys()].forEach(release); }
+  function cancelAnimations() {
+    running.forEach(animation => animation.cancel());
+    running.clear();
   }
-  const target = event.target.closest(interactive);
-  if (!target || target.matches('[aria-disabled=true]') || event.target.closest(gestureControl)) return;
-  const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
-  if (!touch) update(event);
-  presses.set(event.pointerId, { target, touch, x:event.clientX, y:event.clientY });
-  target.dataset.pressId = String(event.pointerId);
-  if (touch) {
-    clear();
-    target.dataset.touchPress = '';
-  } else if (root.dataset.studioCursor) {
-    root.dataset.studioPress = 'true';
+  function play(node, frames, options = {}) {
+    if (!enabled() || !node.isConnected || !node.animate) return;
+    const animation = node.animate(frames, {
+      duration: 340, easing: 'cubic-bezier(.16,1,.3,1)', ...options,
+    });
+    running.add(animation);
+    animation.finished.then(() => running.delete(animation), () => running.delete(animation));
   }
-}
 
-function playPressMark(event, target, touch) {
-  if (lowMotion.matches || root.dataset.motion === 'paused') return;
-  const mark = document.createElement('span');
-  mark.className = 'atlas-touch touchx-mark';
-  mark.dataset.input = touch ? 'touch' : 'mouse';
-  mark.setAttribute('aria-hidden', 'true');
-  mark.style.cssText = `left:${event.clientX}px;top:${event.clientY}px`;
-  for (let index = 0; index < 4; index++) mark.append(document.createElement('i'));
-  (target.closest('dialog[open]') || document.body).append(mark);
-  mark.addEventListener('animationend', () => mark.remove(), { once:true });
-  setTimeout(() => mark.remove(), 350);
-}
+  document.addEventListener('pointerdown', event => {
+    if (event.isPrimary === false) { clearPresses(); return; }
+    if (event.button !== 0) return;
+    const target = controlFor(event.target);
+    if (!target) return;
+    clearPresses();
+    target.dataset.feedbackPressed = '';
+    presses.set(event.pointerId, { target, x: event.clientX, y: event.clientY });
+  }, { passive: true });
+  window.addEventListener('pointermove', event => {
+    const hit = presses.get(event.pointerId);
+    if (!hit) return;
+    // Moving away, scrolling, or crossing the viewport never leaves a pressed control.
+    const dx = hit.x - event.clientX, dy = hit.y - event.clientY;
+    if (dx * dx + dy * dy > 121 || !hit.target.isConnected ||
+        event.clientX < 0 || event.clientY < 0 || event.clientX >= innerWidth || event.clientY >= innerHeight) release(event.pointerId);
+  }, { passive: true });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    window.addEventListener(name, event => release(event.pointerId), { passive: true });
+  }
+  document.addEventListener('pointerout', event => { if (!event.relatedTarget) clearPresses(); }, { passive: true });
+  document.addEventListener('scroll', clearPresses, { passive: true, capture: true });
+  document.addEventListener('close', clearPresses, true);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') clearPresses(); });
+  for (const name of ['blur', 'pagehide']) window.addEventListener(name, () => { clearPresses(); cancelAnimations(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearPresses(); cancelAnimations(); }
+  });
+  reduced.addEventListener('change', () => { clearPresses(); if (!enabled()) cancelAnimations(); });
 
-document.addEventListener('pointerdown', startFeedback, { passive:true });
-window.addEventListener('pointermove', event => {
-  const hit = presses.get(event.pointerId);
-  if (hit && !keepTap(hit,event,hit.touch ? undefined : 7)) release(event.pointerId);
-}, { passive:true });
-window.addEventListener('pointerup', event => {
-  const hit = presses.get(event.pointerId);
-  release(event.pointerId);
-  if (!hit || !keepTap(hit,event,hit.touch ? undefined : 7) || !hit.target.isConnected) return;
-  const at = document.elementFromPoint(event.clientX,event.clientY);
-  if (at && hit.target.contains(at)) playPressMark(event,hit.target,hit.touch);
-}, { passive:true });
-for (const name of ['pointercancel','lostpointercapture']) {
-  window.addEventListener(name, event=>release(event.pointerId), { passive:true });
-}
-window.addEventListener('blur', () => [...presses.keys()].forEach(release));
+  // Controls stay anchored. A short local response also covers keyboard activation.
+  document.addEventListener('click', event => {
+    const target = controlFor(event.target);
+    if (!target || target.matches('a[href],summary') || event.defaultPrevented) return;
+    play(target, [{ filter: 'brightness(.93)' }, { filter: 'brightness(1)' }], { duration: 180 });
+  });
+  document.addEventListener('toggle', event => {
+    const details = event.target;
+    if (!(details instanceof HTMLDetailsElement) || !details.open) return;
+    [...details.children].filter(node => node.tagName !== 'SUMMARY').slice(0, 5).forEach((node, index) => {
+      play(node, [{ opacity: .7, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { delay: index * 20 });
+    });
+  }, true);
+
+  // Reveal only unclaimed surfaces; existing 3D/GSAP scenes retain their timelines.
+  const revealSelector = '.guide-tile,.studio-information-card,.legal-overview li,.bp-heading,.bp-choices,.bp-section,.bp-review-section';
+  const watched = new Set();
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target); watched.delete(entry.target);
+      play(entry.target, [{ opacity: .78, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], {
+        duration: 440, delay: Number(entry.target.dataset.feedbackDelay || 0),
+      });
+    }
+  }, { threshold: .08 }) : null;
+  function discover(node) {
+    if (!(node instanceof Element)) return;
+    const nodes = [...(node.matches(revealSelector) ? [node] : []), ...node.querySelectorAll(revealSelector)];
+    for (const element of nodes) {
+      if (seen.has(element)) continue;
+      seen.add(element);
+      if (!observer) continue;
+      if (element.matches('.guide-tile,.studio-information-card')) {
+        element.dataset.feedbackDelay = String(([...element.parentElement.children].indexOf(element) % 4) * 35);
+      }
+      watched.add(element); observer.observe(element);
+    }
+  }
+  discover(document.body);
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'childList') record.addedNodes.forEach(discover);
+      if (record.type === 'attributes' && record.attributeName === 'open') {
+        const dialog = record.target;
+        if (dialog instanceof HTMLDialogElement) {
+          clearPresses();
+          // The studio menu already has opening and closing choreography.
+          if (dialog.open && !dialog.matches('[data-studio-menu]')) {
+            play(dialog, [{ opacity: .5, translate: '0 12px' }, { opacity: 1, translate: '0 0' }], { duration: 260 });
+          }
+        }
+      }
+      if (record.target === root && !enabled()) cancelAnimations();
+    }
+    for (const element of watched) {
+      if (!element.isConnected) { observer?.unobserve(element); watched.delete(element); }
+    }
+    for (const [id, hit] of presses) if (!hit.target.isConnected) release(id);
+  }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-motion'] });
+})();

@@ -112,11 +112,3 @@ if (motionEnabled() && 'IntersectionObserver' in window) {
   document.querySelectorAll('.chapter-heading,.atlas-intro:not(.docs-intro) .intro-text,.atlas-band .section-head').forEach(heading => observer.observe(heading));
 }
 
-// Use the same tactile response for mouse, trackpad click, and keyboard focus.
-const buttons='a[href],button:not(:disabled),summary';
-document.addEventListener('pointerover',event=>{
-  const target=event.target.closest?.(buttons);
-  if(!target||target.contains(event.relatedTarget)||!motionEnabled()||event.pointerType==='touch')return;
-  const glyph=target.querySelector('svg');
-  if(glyph)glyph.animate([{transform:'rotate(0deg) scale(1)'},{transform:'rotate(-9deg) scale(1.2)'},{transform:'rotate(0deg) scale(1)'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
-},{passive:true});

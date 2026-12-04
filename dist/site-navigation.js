@@ -1,1 +1,114 @@
-(()=>{var r=document.querySelector("[data-studio-menu]"),m=r?.querySelector("[data-studio-menu-close]"),g=matchMedia("(prefers-reduced-motion: reduce)"),s,a,d,i,o=()=>window.StudioMotion?.enabled?.()??(!g.matches&&document.documentElement.dataset.motion!=="paused"),u=[...document.querySelectorAll("[data-policy-highlights]")];if(u.length&&"IntersectionObserver"in window){let e=new IntersectionObserver(t=>{t.forEach(n=>{n.isIntersecting&&(o()&&n.target.querySelectorAll("[data-policy-card]").forEach((c,p)=>{c.animate?.([{transform:"translateY(16px)",opacity:.65},{transform:"translateY(0)",opacity:1}],{duration:480,delay:p*65,easing:"cubic-bezier(.16,1,.3,1)"})}),e.unobserve(n.target))})},{threshold:.12});u.forEach(t=>e.observe(t))}var f=e=>!e.defaultPrevented&&e.button===0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey;function h(e){if(r.open)return;s=e,r.showModal(),o()&&(r.animate([{transform:"translateX(100%)",opacity:.35},{transform:"translateX(0)",opacity:1}],{duration:480,easing:"cubic-bezier(.16,1,.3,1)"}),[...r.querySelectorAll(".studio-menu-groups section,.studio-menu-tiles a")].forEach((n,c)=>n.animate([{transform:"translateY(22px)",opacity:.25},{transform:"translateY(0)",opacity:1}],{duration:490,delay:65+c*40,fill:"backwards",easing:"cubic-bezier(.2,.75,.2,1)"}))),e.setAttribute("aria-expanded","true");let t=window.VeloryzScroll?.engine;t&&!t.isStopped&&(t.stop(),d=t),m.focus({preventScroll:!0})}function l(){if(!(i||!r.open)){if(!o()||!r.animate){r.close();return}i=r.animate([{transform:"translateX(0)",opacity:1},{transform:"translateX(20px)",opacity:0}],{duration:160,easing:"ease-in",fill:"forwards"}),i.finished.then(()=>r.close()).catch(()=>{})}}typeof r?.showModal=="function"&&(document.addEventListener("click",e=>{let t=e.target.closest("[data-studio-menu-open]");!t||!f(e)||(e.preventDefault(),h(t))}),m.addEventListener("click",l),r.addEventListener("cancel",e=>{e.preventDefault(),l()}),r.addEventListener("click",e=>{if(!f(e))return;let t=e.target.closest("a[href]");if(t&&!t.target&&!t.hasAttribute("download")){t.pathname===location.pathname&&t.hash&&(a=document.getElementById(t.hash.slice(1))?.querySelector("h1,h2")),r.close();return}if(e.target!==r||!e.detail)return;let n=r.getBoundingClientRect();(e.clientX<n.left||e.clientX>n.right||e.clientY<n.top||e.clientY>n.bottom)&&l()}),r.addEventListener("close",()=>{i?.cancel(),i=null,document.querySelector("dialog[open]")||d?.start(),d=null,s?.setAttribute("aria-expanded","false"),a?(a.tabIndex=-1,a.focus({preventScroll:!0})):s?.focus({preventScroll:!0}),a=null,s=null}));if(o()&&"IntersectionObserver"in window){let e=new IntersectionObserver(t=>{for(let n of t)n.isIntersecting&&(e.unobserve(n.target),o()&&n.target.animate([{transform:"translateY(8px)",opacity:.82},{transform:"translateY(0)",opacity:1}],{duration:430,easing:"cubic-bezier(.2,.7,.2,1)"}))},{threshold:.15});document.querySelectorAll(".chapter-heading,.atlas-intro:not(.docs-intro) .intro-text,.atlas-band .section-head").forEach(t=>e.observe(t))}var b="a[href],button:not(:disabled),summary";document.addEventListener("pointerover",e=>{let t=e.target.closest?.(b);if(!t||t.contains(e.relatedTarget)||!o()||e.pointerType==="touch")return;let n=t.querySelector("svg");n&&n.animate([{transform:"rotate(0deg) scale(1)"},{transform:"rotate(-9deg) scale(1.2)"},{transform:"rotate(0deg) scale(1)"}],{duration:460,easing:"cubic-bezier(.2,.8,.2,1)"})},{passive:!0});})();
+const menu = document.querySelector('[data-studio-menu]');
+const closeControl = menu?.querySelector('[data-studio-menu-close]');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let trigger;
+let destinationHeading;
+let pausedEngine;
+let menuExit;
+
+const motionEnabled = () => window.StudioMotion?.enabled?.() ?? (!reducedMotion.matches && document.documentElement.dataset.motion !== 'paused');
+
+const policyHighlights = [...document.querySelectorAll('[data-policy-highlights]')];
+if (policyHighlights.length && 'IntersectionObserver' in window) {
+  const policyObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      if (motionEnabled()) entry.target.querySelectorAll('[data-policy-card]').forEach((card,index) => {
+        card.animate?.([{transform:'translateY(16px)',opacity:.65},{transform:'translateY(0)',opacity:1}], {duration:480,delay:index*65,easing:'cubic-bezier(.16,1,.3,1)'});
+      });
+      policyObserver.unobserve(entry.target);
+    });
+  }, { threshold: .12 });
+  policyHighlights.forEach(section => policyObserver.observe(section));
+}
+const normalClick = event => !event.defaultPrevented && event.button === 0 &&
+  !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+
+function openMenu(opener) {
+  if (menu.open) return;
+  trigger = opener;
+  menu.showModal();
+  if (motionEnabled()) {
+    menu.animate([{transform:'translateX(100%)',opacity:.35},{transform:'translateX(0)',opacity:1}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});
+    [...menu.querySelectorAll('.studio-menu-groups section,.studio-menu-tiles a')].forEach((node,index)=>node.animate([{transform:'translateY(22px)',opacity:.25},{transform:'translateY(0)',opacity:1}],{duration:490,delay:65+index*40,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'}));
+  }
+  opener.setAttribute('aria-expanded', 'true');
+  const engine = window.VeloryzScroll?.engine;
+  if (engine && !engine.isStopped) {
+    engine.stop();
+    pausedEngine = engine;
+  }
+  closeControl.focus({ preventScroll: true });
+}
+
+function dismissMenu() {
+  if (menuExit || !menu.open) return;
+  if (!motionEnabled() || !menu.animate) {
+    menu.close();
+    return;
+  }
+  menuExit = menu.animate([
+    { transform: 'translateX(0)', opacity: 1 },
+    { transform: 'translateX(20px)', opacity: 0 },
+  ], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+  menuExit.finished.then(() => menu.close()).catch(() => {});
+}
+
+if (typeof menu?.showModal === 'function') {
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-studio-menu-open]');
+    if (!opener || !normalClick(event)) return;
+    event.preventDefault();
+    openMenu(opener);
+  });
+  closeControl.addEventListener('click', dismissMenu);
+  menu.addEventListener('cancel', event => {
+    event.preventDefault();
+    dismissMenu();
+  });
+  menu.addEventListener('click', event => {
+    if (!normalClick(event)) return;
+    const link = event.target.closest('a[href]');
+    if (link && !link.target && !link.hasAttribute('download')) {
+      if (link.pathname === location.pathname && link.hash) {
+        destinationHeading = document.getElementById(link.hash.slice(1))?.querySelector('h1,h2');
+      }
+      menu.close();
+      return;
+    }
+    if (event.target !== menu || !event.detail) return;
+    const bounds = menu.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      dismissMenu();
+    }
+  });
+  menu.addEventListener('close', () => {
+    menuExit?.cancel();
+    menuExit = null;
+    if (!document.querySelector('dialog[open]')) pausedEngine?.start();
+    pausedEngine = null;
+    trigger?.setAttribute('aria-expanded', 'false');
+    if (destinationHeading) {
+      destinationHeading.tabIndex = -1;
+      destinationHeading.focus({ preventScroll: true });
+    } else trigger?.focus({ preventScroll: true });
+    destinationHeading = null;
+    trigger = null;
+  });
+}
+
+// Bring headings in when their section is reached. Content starts visible and remains readable at every frame.
+if (motionEnabled() && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (motionEnabled()) entry.target.animate([
+        { transform: 'translateY(8px)', opacity: .82 },
+        { transform: 'translateY(0)', opacity: 1 },
+      ], { duration: 430, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+  }, { threshold: .15 });
+  document.querySelectorAll('.chapter-heading,.atlas-intro:not(.docs-intro) .intro-text,.atlas-band .section-head').forEach(heading => observer.observe(heading));
+}
+
