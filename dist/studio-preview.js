@@ -241,6 +241,26 @@
   $('top').addEventListener('click',() => command('top'));
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());
+  const review = $('review-dialog');
+  const reviewKey = () => 'veloryz-v2-design-review:' + current.id;
+  $('review-button').addEventListener('click',()=>{
+    $('review-design').textContent = current.name;
+    $('review-notes').value = '';
+    try { $('review-notes').value = localStorage.getItem(reviewKey()) || ''; } catch {}
+    $('review-status').textContent = 'Drafts stay in this browser until you export them.';
+    review.showModal();
+  });
+  $('review-save').addEventListener('click',()=>{
+    try { localStorage.setItem(reviewKey(),$('review-notes').value); $('review-status').textContent='Draft saved in this browser.'; }
+    catch { $('review-status').textContent='Storage unavailable. Export your review instead.'; }
+  });
+  $('review-export').addEventListener('click',()=>{
+    const payload = {designId:current.id,name:current.name,source:current.source,preview:address.value,notes:$('review-notes').value};
+    const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=current.id+'-review.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  review.addEventListener('close',()=> $('review-button').focus());
   const fullscreen = $('fullscreen');
   fullscreen.hidden = !document.fullscreenEnabled || !stage.requestFullscreen;
   fullscreen.addEventListener('click',async () => {

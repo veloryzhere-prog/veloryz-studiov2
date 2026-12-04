@@ -1,6 +1,5 @@
 from pathlib import Path
 from html import escape
-from live_demo import render_demo
 import json
 import os
 import re
@@ -607,7 +606,7 @@ def workspace_handoff(kind):
 def alias(page, destination):
     target = relative(page,destination)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Continue to VELORYZ</title><script>
-const destination = new URL({json.dumps(target)}, location.href); destination.search = location.search; destination.hash = location.hash; location.replace(destination);
+const destination = new URL({json.dumps(target)}, location.href); for(const [key,value] of new URLSearchParams(location.search)) if(!destination.searchParams.has(key)) destination.searchParams.set(key,value); destination.hash = location.hash; location.replace(destination);
 </script></head><body><a href="{h(target)}">Continue to VELORYZ</a></body></html>'''
 
 def main():
