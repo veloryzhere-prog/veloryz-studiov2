@@ -140,11 +140,19 @@ def composed_home(records, relative):
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="text-link hero-link">Selected work {arrow()}</a></div>
       </div>
       <div class="hero-art" data-hero-art>
-        <figure class="hero-card hero-card-main" data-cursor-tone="ink">
-          <div class="hero-media"><video class="hero-film" data-studio-film="assets/signal/studio-film.mp4" poster="assets/signal/studio-film.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="VELORYZ Signal, a short film about the studio’s design, engineering and motion work"></video></div>
-          <figcaption><div><span>VELORYZ Signal</span><div class="hero-film-controls" data-film-controls hidden>
-            <button type="button" data-film-play>Play film</button><button type="button" data-film-sound aria-label="Film sound" aria-pressed="false">Sound off</button>
-          </div></div>
+        <figure class="hero-card hero-card-main" data-cursor-tone="paper">
+          <div class="hero-media">
+            <video class="hero-film" data-studio-film="assets/production/VELORYZ-Production-30s-Edited.mp4" poster="assets/production/production-poster.webp" width="1080" height="1920" muted loop playsinline preload="none" aria-label="VELORYZ Studio production film"></video>
+            <div class="hero-film-controls" data-film-controls role="group" aria-label="Film controls" hidden>
+              <button type="button" data-film-play aria-label="Play film" title="Play film">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path data-play-icon d="m9 5 11 7-11 7z"/><path data-pause-icon d="M9 5v14m6-14v14" stroke-linecap="round" hidden/></svg>
+              </button>
+              <button type="button" data-film-sound aria-label="Film sound" title="Turn sound on" aria-pressed="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 5 9H2v6h3l5 4z"/><path data-sound-on d="M14 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" hidden/><path data-sound-off d="m15 9 6 6m0-6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <figcaption><div><span>VELORYZ Studio film</span></div>
           <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
             <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
           </div></figcaption>

@@ -55,41 +55,54 @@ const film = $('[data-studio-film]');
 const filmControls = $('[data-film-controls]');
 const filmPlay = $('[data-film-play]');
 const filmSound = $('[data-film-sound]');
-let filmVisible = false;
-let manualPlayback;
-let autoBlocked = false;
+let wantsPlayback = motionPermitted();
 
-function syncFilm() {
-  const autoplay = motionPermitted() && !navigator.connection?.saveData && !autoBlocked;
-  if (!filmVisible || document.hidden || !(manualPlayback ?? autoplay)) {
+function showFilmState(label) {
+  filmPlay.setAttribute('aria-label', label);
+  filmPlay.title = label;
+  $('[data-play-icon]', filmPlay).toggleAttribute('hidden', label === 'Pause film');
+  $('[data-pause-icon]', filmPlay).toggleAttribute('hidden', label !== 'Pause film');
+}
+
+function playFilm() {
+  if (!wantsPlayback || document.hidden || film.error) return;
+  if (!film.hasAttribute('src')) {
+    film.src = film.dataset.studioFilm;
+    film.autoplay = true;
+  }
+  if (film.paused) film.play().catch(() => showFilmState('Play film'));
+}
+
+film.addEventListener('playing', () => showFilmState('Pause film'));
+film.addEventListener('pause', () => showFilmState('Play film'));
+film.addEventListener('error', () => showFilmState('Retry film'));
+filmPlay.addEventListener('click', () => {
+  if (!film.paused) {
+    wantsPlayback = false;
+    film.autoplay = false;
     film.pause();
     return;
   }
-  if (!film.hasAttribute('src')) film.src = film.dataset.studioFilm;
-  film.play().catch(error => {
-    if (error.name === 'NotAllowedError') autoBlocked = true;
-  });
-}
-
-film.addEventListener('playing', () => { filmPlay.textContent = 'Pause film'; });
-film.addEventListener('pause', () => { filmPlay.textContent = 'Play film'; });
-film.addEventListener('error', () => { filmPlay.textContent = 'Retry film'; });
-filmPlay.addEventListener('click', () => {
-  manualPlayback = film.paused;
+  wantsPlayback = true;
+  film.autoplay = true;
   if (film.error) film.load();
-  syncFilm();
+  playFilm();
 });
 filmSound.addEventListener('click', () => { film.muted = !film.muted; });
 film.addEventListener('volumechange', () => {
   filmSound.setAttribute('aria-pressed', String(!film.muted));
-  filmSound.textContent = film.muted ? 'Sound off' : 'Sound on';
+  filmSound.title = film.muted ? 'Turn sound on' : 'Mute film';
+  $('[data-sound-on]', filmSound).toggleAttribute('hidden', film.muted);
+  $('[data-sound-off]', filmSound).toggleAttribute('hidden', !film.muted);
 });
-near(film.closest('figure'), () => { filmVisible = true; syncFilm(); }, () => {
-  filmVisible = false;
-  syncFilm();
-});
-document.addEventListener('visibilitychange', syncFilm);
+film.addEventListener('canplay', playFilm);
+document.addEventListener('visibilitychange', playFilm);
+document.addEventListener('pointerdown', playFilm, {once: true, passive: true});
+document.addEventListener('keydown', playFilm, {once: true});
+window.addEventListener('pageshow', playFilm);
+near(film, playFilm);
 filmControls.hidden = false;
+playFilm();
 
 const mark=$('.hero-mark');
 const loadHomeEffects=()=>loadModule('home-effects.js').then(()=>window.VeloryzHomeEffects);

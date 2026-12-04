@@ -35,7 +35,7 @@ def save(path, html):
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
             'atlas.css', 'trust-pages.js'), 'trust-v2')
-        updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'studio-signal'))
+        updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'production-film'))
         updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
         updated_assets['trust-pages.js']='connected-20261204-2'
         def versioned(match):
