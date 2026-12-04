@@ -2,8 +2,10 @@ from html import escape
 from pathlib import Path
 from studio_desk import WA, EMAIL, SUPPORT
 from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, STUDIO_SUMMARY
+from trust_pages import social_bar
 
 PRIMARY = (
+    ('work/index.html', 'Work'),
     ('design/index.html', 'Design library'),
     ('services/index.html', 'Services'),
     ('motion-hub/index.html', 'Motion'),
@@ -14,12 +16,13 @@ GROUPS = (
         ('index.html', 'Home'), ('work/index.html', 'Selected work'),
         ('design/index.html', 'Design library'), ('motion-hub/index.html', 'Motion Hub'),
         ('studio/index.html', 'About the studio'), ('services/index.html', 'Services'),
+        ('teamjob/index.html', 'Studio collective'), ('process/index.html', 'Process'),
         ('index.html#notes', 'Studio notes'),
         ('index.html#carousel', '3D design carousel'),
     )),
     ('Plan a project', (
         ('create/index.html', 'Start a project'), ('pricing/index.html', 'Pricing and scope'),
-        ('book/index.html', 'Book a call'), ('client/index.html', 'Client workspace'),
+        ('book/index.html', 'Book a call'), ('client-workspace/index.html', 'Client workspace'),
     )),
     ('Docs and guides', (
         ('docs/index.html', 'All documentation'), ('docs/studio/index.html', 'Studio guides'),
@@ -28,6 +31,7 @@ GROUPS = (
     ('Get help', (
         ('help/studio/index.html', 'Help centre'), ('support/index.html', 'Support'),
         ('help/assistant/index.html', 'Help assistant'), ('contact/index.html', 'Contact the studio'),
+        ('trust-centre/index.html', 'Trust centre'),
     )),
 )
 MENU_TILES = (
@@ -67,7 +71,7 @@ def menu(page, relative):
 <div class="studio-menu-heading"><h2 id="studio-menu-title">Explore VELORYZ</h2><button type="button" data-studio-menu-close autofocus>Close <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
 <nav aria-label="Featured destinations" class="studio-menu-tiles">{tiles}</nav>
 <nav aria-label="Site menu" class="studio-menu-groups">{groups}</nav>
-<div class="studio-menu-bottom">{link(page,'sitemap/index.html','All pages',relative)}{link(page,'source-map.html','Source credits',relative)}</div>
+<div class="studio-menu-bottom">{link(page,'sitemap/index.html','All pages',relative)}{link(page,'source-credits/index.html','Source credits',relative)}</div>
 </dialog>'''
 
 
@@ -78,9 +82,10 @@ def footer(page, relative):
         +'<div class="studio-footer-contact"><span>Support &amp; existing projects</span>'+link(page,SUPPORT,SUPPORT_EMAIL,relative)+'</div>'
         +link(page,WA,'WhatsApp',relative,' target="_blank" rel="noopener noreferrer"'))
     legal = ''.join(link(page,path,label,relative) for path,label in (
-        ('sitemap/index.html','Site map'),('source-map.html','Source credits'),('trust/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('refunds/index.html','Refunds'),('cookies/index.html','Cookies')))
+        ('sitemap/index.html','Site map'),('source-credits/index.html','Source credits'),('trust-centre/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('refunds/index.html','Refunds'),('cookies/index.html','Cookies')))
     return f'''<footer class="studio-footer" data-cursor-tone="ink"><div class="studio-footer-inner">
-<div class="studio-footer-brand"><div class="studio-footer-identity"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><p>{escape(STUDIO_SUMMARY)}<span>Based in India.</span></p></div><div class="studio-footer-contact-list">{contacts}</div></div>
+<div class="studio-footer-brand"><div class="studio-footer-identity"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><p>{escape(STUDIO_SUMMARY)}</p></div><div class="studio-footer-contact-list">{contacts}</div></div>
+{social_bar(page,relative)}
 <nav class="studio-footer-groups" aria-label="Footer">{groups}</nav>
 <details class="studio-footer-index"><summary>All public pages</summary><ul>{directory}</ul></details>
 <div class="studio-footer-legal"><p>© 2026 VELORYZ Studio</p><nav aria-label="Site information">{legal}</nav></div>
@@ -90,7 +95,7 @@ def footer(page, relative):
 
 def policy_highlights(page, relative):
     policies = (
-        ('privacy/index.html', 'Privacy Policy', 'Your information, browser drafts and choices.', 'privacy'),
+        ('privacy/index.html', 'Privacy Policy', 'Your information, enquiry handoff and choices.', 'privacy'),
         ('terms/index.html', 'Terms of Service', 'Scope, responsibilities, delivery and ownership.', 'terms'),
         ('refunds/index.html', 'Refunds & cancellations', 'Completed work, unused funds and next steps.', 'refunds'),
     )
@@ -99,7 +104,7 @@ def policy_highlights(page, relative):
 
 
 def menu_assets(page, relative):
-    return f'<script src="{relative(page,"motion-settings.js?v=2")}"></script><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=legal-editorial-20261204")}">'
+    return f'<script src="{relative(page,"motion-settings.js?v=trust-v2")}"></script><link rel="stylesheet" href="{relative(page,"trust-pages.css?v=1")}"><link rel="stylesheet" href="{relative(page,"site-navigation.css?v=trust-v2")}">'
 
 
 def menu_script(page, relative):

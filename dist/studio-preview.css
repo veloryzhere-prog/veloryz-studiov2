@@ -97,3 +97,5 @@ dialog dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:350px){.utility button#top{display:none}}
 @media(prefers-reduced-motion:reduce){.device{transition:none}}
 .stage:fullscreen{background:var(--paper);width:100%;height:100%}
+
+.preview-credit{display:inline-block;margin-top:.32rem;color:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:.2em}

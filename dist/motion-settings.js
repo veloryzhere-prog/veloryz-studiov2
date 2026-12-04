@@ -52,7 +52,6 @@
     const close=document.createElement('button');close.type='button';close.textContent='Close';close.addEventListener('click',()=>prompt.close());
     prompt.append(title,copy,on,reduced,automatic,close);document.body.append(prompt);
     control.addEventListener('click',()=>{prompt.showModal();on.focus();});
-    if(!motion.enabled()){prompt.showModal();on.focus();}
   });
   system.addEventListener('change',()=>{
     let saved;try{saved=localStorage.getItem(key);}catch{}

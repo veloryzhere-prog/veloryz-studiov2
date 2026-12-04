@@ -6,29 +6,29 @@ import math
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0'
+VERSION = '1.1'
 EFFECTIVE = '4 December 2026'
 POLICIES = {
     'privacy': {
-        'label': 'Privacy Policy', 'theme': 'cyan', 'reference': 'VLZ-PRIVACY-1.0',
+        'label': 'Privacy Policy', 'theme': 'cyan', 'reference': 'VLZ-PRIVACY-1.1',
         'title': 'Your trust.', 'title_end': 'Our responsibility.',
         'description': 'Understand what stays on your device, what you choose to share, and how to ask us for help.',
         'summary': 'Your project deserves a clear explanation of how its information is handled.',
-        'points': [('Local drafts', 'Saving in your browser is different from sending a message.'), ('Clear choices', 'Privacy questions, corrections and deletion requests have a direct contact.'), ('Real context', 'Hosting, email routing and third-party previews are explained here.')],
+        'points': [('Brief handoff', 'You decide when to send your enquiry from your messaging app.'), ('Clear choices', 'Privacy questions, corrections and deletion requests have a direct contact.'), ('Real context', 'Hosting, email routing and third-party previews are explained here.')],
         'contact_subject': 'Privacy request — VELORYZ Studio', 'contact_label': 'Email a privacy request',
         'sources': [('MeitY: DPDP Rules and enforcement documents', 'https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa'), ('GitHub Pages: hosting and data collection', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages'), ('Cloudflare: email routing', 'https://developers.cloudflare.com/email-service/get-started/route-emails/')],
     },
     'terms': {
-        'label': 'Terms of Service', 'theme': 'violet', 'reference': 'VLZ-TERMS-1.0',
+        'label': 'Terms of Service', 'theme': 'violet', 'reference': 'VLZ-TERMS-1.1',
         'title': 'A clear start.', 'title_end': 'A better partnership.',
         'description': 'A considered foundation for planning, creating, reviewing and handing over your project.',
         'summary': 'Good work starts with a shared understanding of what is being made.',
-        'points': [('Scope first', 'Deliverables, responsibilities, timing and fees are agreed in writing.'), ('Rights explained', 'Custom work and third-party licences have different ownership rules.'), ('No hidden agreement', 'An enquiry or a saved brief is not automatically a paid booking.')],
+        'points': [('Scope first', 'Deliverables, responsibilities, timing and fees are agreed in writing.'), ('Rights explained', 'Custom work and third-party licences have different ownership rules.'), ('No hidden agreement', 'Preparing an enquiry is not automatically a paid booking.')],
         'contact_subject': 'Question about studio terms — VELORYZ Studio', 'contact_label': 'Ask about these terms',
         'sources': [('Department of Consumer Affairs: acts and rules', 'https://consumeraffairs.gov.in/pages/consumer-protection-acts'), ('IP India: Copyright Act, section 19', 'https://ipindia.gov.in/acts/copyright-act-1957/section-19-2')],
     },
     'refunds': {
-        'label': 'Refund & Cancellation Policy', 'theme': 'green', 'reference': 'VLZ-REFUNDS-1.0',
+        'label': 'Refund & Cancellation Policy', 'theme': 'green', 'reference': 'VLZ-REFUNDS-1.1',
         'title': 'Fair by design.', 'title_end': 'Clear at every step.',
         'description': 'Know how cancellation, completed work, committed costs and approved refunds are handled.',
         'summary': 'A fair settlement should be understandable, itemised and supported by the work.',
@@ -64,7 +64,7 @@ def policy_page(key, page, relative, markdown):
     contents = ''.join(f'<section class="legal-section" id="{ident}" data-legal-section><span class="legal-chapter" aria-hidden="true">{number:02d}</span><h2>{safe(title)}</h2>{body_markup(body)}</section>' for number,(ident,title,body) in enumerate(sections,1))
     links = ''.join(f'<li><a href="{safe(url)}" target="_blank" rel="noopener noreferrer">{safe(label)}<span class="legal-external-label">Official source</span></a></li>' for label,url in meta['sources'])
     mail = 'mailto:help@veloryz.online?' + urlencode({'subject':meta['contact_subject']})
-    downloads = safe(route('legal/downloads/'+key+'-v1.0.txt'))
+    downloads = safe(route(f'legal/downloads/{key}-v{VERSION}.txt'))
     title = {'privacy':'Privacy Policy','terms':'Terms of Service','refunds':'Refunds & Cancellation'}[key]
     controls = ''
     if key == 'privacy':

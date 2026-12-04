@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createVehicleWorld, obstacles } from './vehicle-world.js';
+import { canRunHeavyMotion } from './motion-budget.js';
 
 const canvas = document.querySelector('#track');
 const status = document.querySelector('#status');
@@ -205,7 +206,18 @@ async function start() {
     }
   }).observe(canvas);
 }
-start().catch(error => {
+function showPoster() {
+  const host = canvas.closest('[data-track-host]');
+  host?.setAttribute('data-mobile-poster', '');
+  canvas.hidden = true;
+  controls.forEach(button => { button.disabled = true; });
+  const reset = document.getElementById('reset');
+  if (reset) reset.disabled = true;
+  status.textContent = 'Static track preview. The interactive track is available on supported desktop devices.';
+}
+
+if (canRunHeavyMotion()) start().catch(error => {
   console.error('Vehicle physics could not start:', error);
-  status.textContent = 'Vehicle physics could not start in this browser.';
+  showPoster();
 });
+else showPoster();

@@ -1,8 +1,8 @@
 ## A fair basis for every settlement
 
-This policy covers cancellation and refunds for VELORYZ Studio's custom design, development and related services. Read it with the scope supplied before paying. A separately sold digital product must also explain its supplier, licence, delivery and purchase-specific conditions before checkout.
+VELORYZ Studio is an independent creative and software studio operating out of India. This policy covers cancellation and refunds for VELORYZ Studio's custom design, development and related services. Read it with the scope supplied before paying. A separately sold digital product must also explain its supplier, licence, delivery and purchase-specific conditions before checkout.
 
-**You should pay for agreed work properly performed and authorised costs. Money for work we will not provide should be returned through a fair, documented settlement.** An advance is a payment towards work; the word “advance” does not automatically make it earned or non-refundable.
+**You should pay for agreed work properly performed and authorised costs. Money for work we will not provide should be returned through a fair, documented settlement.** The 30% kickoff deposit is a payment towards agreed work; the word “advance” does not automatically make it earned or non-refundable.
 
 Nothing in this policy limits mandatory remedies for deficient, misdescribed, undelivered or otherwise legally actionable services. A project-specific agreement cannot remove rights that the applicable law does not allow it to remove.
 

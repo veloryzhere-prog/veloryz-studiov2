@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { doorGlance } from './upstream/itom/door-glance.js';
 import { motionPermitted } from './section-techniques.js';
+import { canRunHeavyMotion } from './motion-budget.js';
 
 const route = document.querySelector('.corridor');
 if (route) {
@@ -66,7 +67,7 @@ if (route) {
   }).observe(frame);
   select(0,true);
 
-  if (motionPermitted()) {
+  if (canRunHeavyMotion()) {
     let last=-1;
     ScrollTrigger.create({
       trigger:route,start:'top 95%',end:'bottom 40%',
@@ -131,7 +132,7 @@ if (route) {
     }};
   }
   try {
-    scene=location.protocol!=='file:' && galleryScene();
+    scene=location.protocol!=='file:' && canRunHeavyMotion() && galleryScene();
     if(scene) frame.classList.add('corridor-webgl');
   } catch(error) { console.warn('Corridor preview:',error); }
   canvas.addEventListener('webglcontextlost',()=>frame.classList.remove('corridor-webgl'),{once:true});

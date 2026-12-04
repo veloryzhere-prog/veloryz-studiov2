@@ -21,7 +21,7 @@ STAGES = [
     ('Deliver', 'Review the release and agree on ownership, documentation, and ongoing support.'),
 ]
 HELP_TOPICS = [
-    ('Can I save my brief before sending it?', 'Yes. Use the project creator to prepare and download your brief. Drafts may be saved in this browser; a saved draft is not a submitted enquiry. Use a personal device for private project information.'),
+    ('How does my brief reach the studio?', 'Choose email or WhatsApp after completing the project form. Send the prepared message from your app to deliver it. You can also copy the brief before you leave this page.'),
     ('Which email should I use?', 'Use contact@veloryz.online for new projects and collaborations. For an existing project, access question or technical issue, use help@veloryz.online and include your project reference if you have one.'),
     ('What should my first enquiry include?', 'Share your business, audience, goals, required pages or features, and any timing or budget preferences. References help, but a finished specification is not required.'),
     ('When are scope and fees confirmed?', 'We clarify the requirements and agree deliverables, timing and fees in writing before work begins. Creator estimates and design references are planning aids, not a confirmed booking.'),

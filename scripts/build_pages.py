@@ -10,8 +10,8 @@ from studio_desk import desk, channels
 from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, contact_information, delivery_information
 from agency_page import agency_page
 from composed_home import composed_home
-from legal_pages import POLICIES, policy_page, policy_text
-from project_blueprint import project_blueprint
+from legal_pages import POLICIES, VERSION as POLICY_VERSION, policy_page, policy_text
+from trust_pages import PILLARS, brief_form, concept_demo, handoff, project_tour, selected_work, trust_centre
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
 from site_content import COLLECTIONS, HELP_TOPICS, SERVICES, STAGES, STUDIES
 from site_navigation import header, menu, menu_assets, menu_script, menu_trigger, policy_highlights, footer as studio_footer
@@ -21,6 +21,7 @@ DIST = ROOT / 'dist'
 CONTENT = ROOT / 'content'
 MARKDOWN = MarkdownIt('commonmark', {'html': False}).enable('table')
 INDEX = 'index.html'
+SITE_URL = 'https://veloryzhere-prog.github.io/veloryz-studiov2/'
 
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8'))
@@ -29,19 +30,44 @@ def save(path, html):
     source = DIST / path
     source.parent.mkdir(parents=True, exist_ok=True)
     if path.endswith('.html'):
-        updated_assets = {'atlas.js', 'studio-desk.js', 'studio-desk.css', 'creator-v4.js', 'creator-proposal.js'}
+        html = add_share_metadata(path, html)
+        updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
+            'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
+            'atlas.css', 'trust-pages.js'), 'trust-v2')
+        updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
         def versioned(match):
             url = urlsplit(match.group(2))
-            if url.path.rsplit('/',1)[-1] not in updated_assets:
+            version = updated_assets.get(url.path.rsplit('/',1)[-1])
+            if not version:
                 return match.group(0)
             query = '&'.join(part for part in url.query.split('&') if part and not part.startswith('v='))
-            query += ('&' if query else '') + 'v=contact-20261204'
+            query += ('&' if query else '') + 'v=' + version
             return match.group(1) + urlunsplit((url.scheme,url.netloc,url.path,query,url.fragment)) + match.group(3)
         html = re.sub(r'''(\b(?:src|href)=["'])([^"']+)(["'])''',versioned,html)
     source.write_text(html, encoding='utf-8')
 
 def h(value):
     return escape(str(value), quote=True)
+
+def add_share_metadata(path, html):
+    title = re.search(r'<title>(.*?)</title>', html, re.I | re.S)
+    desc = re.search(r'<meta name="description" content="([^"]+)"', html, re.I)
+    description = desc[1] if desc else h(routes.get(path, {}).get('desc') or (
+        'Explore a credited live design reference in the VELORYZ Studio library.' if path.startswith('design/live/')
+        else 'Explore VELORYZ Studio, an independent digital design and engineering studio based in India.'))
+    title_text = title[1] if title else 'VELORYZ Studio'
+    tags = '' if title else f'<title>{title_text}</title>'
+    if not desc:
+        tags += f'<meta name="description" content="{description}">'
+    for prop, value in (
+        ('og:type', 'website'), ('og:site_name', 'VELORYZ Studio'), ('og:title', title_text),
+        ('og:description', description), ('og:url', SITE_URL + path.removesuffix('index.html')),
+        ('og:image', SITE_URL + 'assets/frame-cut/scarf.jpg'),
+        ('og:image:alt', 'VELORYZ Studio scarf and geometric mark'),
+    ):
+        if f'property="{prop}"' not in html:
+            tags += f'<meta property="{prop}" content="{value}">'
+    return html.replace('</head>', tags + '</head>', 1)
 
 def relative(current, target):
     url = urlsplit(target)
@@ -58,9 +84,15 @@ for line in (CONTENT / 'routes.tsv').read_text().splitlines():
 
 catalog = read_json(DIST/'assets/library/catalog.json')
 listjs = (DIST/'assets/library/catalog.js').read_text().strip()
-previews = set(json.loads(listjs.removeprefix('window.VELORYZ_CATALOG = ').removesuffix(';')).get('localPreviews', []))
+catalog_data = json.loads(listjs.removeprefix('window.VELORYZ_CATALOG = ').removesuffix(';'))
+previews = set(catalog_data.get('localPreviews', []))
 active = [item for item in catalog['items'] if item['enabled']]
 reference_source = {item['id']: item for item in active}
+
+def reference_badge(item):
+    license_name = item.get('license', '')
+    openly_licensed = re.match(r'^(?:MIT(?:$| \(| on template repos)|BSD-3-Clause|A?GPL-)', license_name)
+    return 'Open-Source Reference' if openly_licensed and 'repo claim' not in license_name else 'Source Reference'
 
 docs = {}
 for source, key, convert in (
@@ -77,9 +109,14 @@ for source, key, convert in (
             docs[entry['path']] = entry
 
 for item in active:
+    item['referenceBadge'] = reference_badge(item)
     item['path'] = 'design/'+item['id']+'/index.html'
 
-path_map = {'/': 'index.html', '/designs': 'design/index.html', '/docs.html': 'docs/index.html'}
+path_map = {'/': 'index.html', '/designs': 'design/index.html', '/docs.html': 'docs/index.html',
+            '/client': 'client-workspace/index.html', '/trust': 'trust-centre/index.html',
+            '/start-a-project': 'create/index.html'}
+for legacy in ('client', 'trust', 'start-a-project'):
+    path_map.update({f'/{legacy}/': path_map[f'/{legacy}'], f'/{legacy}/index.html': path_map[f'/{legacy}']})
 legacy_markdown = {a['filename']: 'docs/'+a['id']+'.html' for a in read_json(CONTENT/'project-docs.json')['documents']}
 for path in [*routes, *docs, *(item['path'] for item in active)]:
     stem = path.removesuffix('/index.html').removesuffix('.html')
@@ -89,6 +126,23 @@ for path in [*routes, *docs, *(item['path'] for item in active)]:
 def a(page, url, label, classes='', extra=''):
     css = f' class="{classes}"' if classes else ''
     return f'<a{css} href="{h(relative(page, url))}" {extra}>{h(label)}</a>'
+
+def credit_badge(page, item):
+    return a(page, 'source-credits/index.html#' + item['id'], reference_badge(item), 'studio-reference-badge')
+
+def source_credits(r):
+    page = r['path']
+    rows = []
+    for item in sorted(active, key=lambda item: item['name'].casefold()):
+        original = a(page, item['source'], 'Original source and license', extra='target=_blank rel=noopener')
+        folder = 'design-source-previews/' + item['id'] + '/'
+        bundled = ''.join(a(page, folder + filename, label, extra='target=_blank rel=noopener')
+                          for filename, label in (('LICENSE', 'Bundled license'), ('CREDITS.md', 'Asset credits'))
+                          if (DIST / folder / filename).is_file())
+        rows.append(f'<article class="trust-card" id="{h(item["id"])}"><p class="atlas-kicker">{reference_badge(item)}</p>'
+                    f'<h2>{h(item["name"])}</h2><p>{h(item.get("author") or "See the upstream publisher")}'
+                    f' · {h(item.get("license") or "See publisher terms")}</p><div class="atlas-actions">{original}{bundled}</div></article>')
+    return intro(r) + '<section class="atlas-band trust-stack"><p>Local interactive demos illustrate each reference. The publishers retain their rights. Review the named license and any separate asset terms before reuse.</p>' + ''.join(rows) + '</section>'
 
 def img(page, asset, alt='', extra=''):
     return f'<img src="{h(relative(page, asset))}" alt="{h(alt)}" {extra}>'
@@ -151,7 +205,7 @@ def gallery_cards(r, records=STUDIES):
         target = reference_source[item]['path']
         cards.append(f'<article class="atlas-card" data-gallery-card data-title="{h(title)}" data-label="{h(kind)}" data-deck="{h(copy)}" data-file="{relative(page,target)}">'
             f'<a class="card-image" href="{relative(page,target)}" data-file-open data-transition="pixels">{img(page,image,title+" source preview","loading=lazy decoding=async")}</a>'
-            f'<div class="card-copy"><p class="atlas-kicker">{h(kind)}</p><h2>{a(page,target,title,extra="data-file-open")}</h2><p>{h(copy)}</p></div></article>')
+            f'<div class="card-copy"><p class="atlas-kicker">{h(kind)}</p><h2>{a(page,target,title,extra="data-file-open")}</h2><p>{h(copy)}</p>{credit_badge(page,reference_source[item])}</div></article>')
     return ''.join(cards)
 
 def faqs():
@@ -190,25 +244,34 @@ def topic_page(r):
             result += contact_information(page,relative)
         result += f'<section class="atlas-band atlas-callout contact-desk-band"><h2>{"Other ways to connect" if mode == "contact" else "Find the right support"}</h2><p>New work: {CONTACT_EMAIL}. Existing projects and technical help: {SUPPORT_EMAIL}.</p>{channels(page,relative)}<button class="desk-inline" data-desk-open="assistant" type="button">Ask the studio guide</button></section>'
     if mode == 'support':
-        result += f'<section class="atlas-band">{group_links(r,[("Find an answer","Search the help centre.","help/studio/index.html"),("Report an issue","Prepare the details the studio needs to reproduce it.","report-bug/index.html"),("Get help with a project","Open the live client workspace.","client/index.html")],"guide-grid support-tiles")}</section>'
+        result += f'<section class="atlas-band">{group_links(r,[("Find an answer","Search the help centre.","help/studio/index.html"),("Report an issue","Prepare the details the studio needs to reproduce it.","report-bug/index.html"),("Get help with a project","Open the live client workspace.","client-workspace/index.html")],"guide-grid support-tiles")}</section>'
         result += f'<section class="atlas-band two-up"><div>{subheading("Contact the studio","For existing projects, include the project reference.")}{a(page,"mailto:help@veloryz.online","Email VELORYZ","atlas-button solid")}</div><div>{subheading("Common questions")}{faqs()}</div></section>'
     if mode == 'sitemap':
         for group in ('Studio','Work','Design','Motion','Docs','Help'):
             links = [entry for entry in routes.values() if entry['group']==group]
             result += f'<section class="atlas-band site-directory">{subheading(group)}<ul>' + ''.join(
                 f'<li>{a(page,entry["path"],entry["label"],extra="data-file-open")}</li>' for entry in links) + '</ul></section>'
-    if mode in {'developers','trust','platform','team','profile','contact','pricing'}:
+    if mode == 'trust':
+        result += trust_centre(page, relative, len(active))
+        result += '<section class="atlas-band">' + group_links(r, [
+            ('Privacy policy', 'How enquiries and site data are handled.', 'privacy/index.html'),
+            ('Terms of service', 'Scope, milestones and ownership.', 'terms/index.html'),
+            ('Refunds and cancellations', 'How completed work and unearned funds are assessed.', 'refunds/index.html'),
+        ], 'guide-grid') + '</section>'
+    if mode in {'developers','platform','team','contact','pricing'}:
         rows = {
             'developers': [('Technical architecture','Read about the Studio application and its data flow.','docs/architecture.html'),('Motion accessibility','Review motion controls and performance guidance.','docs/studio/motion/accessibility-performance.html'),('Support','Report an integration issue.','support/index.html')],
-            'trust': [('Privacy policy','Understand browser drafts, communications and your choices.','privacy/index.html'),('Terms of service','Review scope, delivery and ownership.','terms/index.html'),('Refunds and cancellations','Read how completed work and unused funds are assessed.','refunds/index.html'),('Design notices','Read the original source notices.','legal/design-notices/index.html')],
-            'platform': [('Project creator','Prepare a brief for a new project.','create/index.html'),('Design library','Choose an open-source reference.','design/index.html'),('Client workspace','Continue with an existing project.','client/index.html')],
-            'team': [('Founder','Meet Aryan Raj.','founder/index.html'),('Services','See how the studio can help.','services/index.html'),('Contact','Get in touch about working together.','contact/index.html')],
-            'profile': [('The studio','Explore VELORYZ’s approach and creative work.','studio/index.html'),('Design studies','See selections from the catalog.','design/featured/index.html'),('Get in touch','Contact the studio.','contact/index.html')],
-            'contact': [('New project','Tell us what you want to build.','create/index.html'),('Existing project','Open the live workspace.','client/index.html'),('Technical issue','Contact support or report a bug.','support/index.html')],
+            'platform': [('Project creator','Prepare a brief for a new project.','create/index.html'),('Design library','Choose an open-source reference.','design/index.html'),('Client workspace','Continue with an existing project.','client-workspace/index.html')],
+            'team': [('About the studio','See the studio’s engineering workflow.','studio/index.html'),('Process','Review the stages and decisions for each project.','process/index.html'),('Contact','Discuss a project or collaboration.','contact/index.html')],
+            'contact': [('New project','Tell us what you want to build.','create/index.html'),('Existing project','Open the live workspace.','client-workspace/index.html'),('Technical issue','Contact support or report a bug.','support/index.html')],
             'pricing': [('Prepare your scope','Define the goals, budget, and timing.','create/index.html'),('Planning and estimates','Read the studio’s guide to budgets and scope.','docs/pricing.html'),('Need a live quote?','Open the studio’s current pricing page.','https://veloryz.online/pricing/')],
         }[mode]
         result += f'<section class="atlas-band">{group_links(r,rows,"guide-grid")}</section>'
         if mode=='pricing': result += delivery_information(page,relative)
+    if mode == 'team':
+        result += f'<section class="atlas-band trust-stack"><img class="trust-brand-avatar" src="{relative(page,"assets/brand/veloryz-mark.svg")}" alt="VELORYZ Studio mark"><div class="trust-card"><h2>How the studio collaborates</h2><p>Design establishes the visual direction and interaction model. Engineering turns that direction into a working build. The project scope names the responsible contacts and identifies any agreed specialist collaboration.</p></div></section>'
+    if mode in {'payments', 'workspace', 'booking'}:
+        result += handoff(mode, page, relative)
     if mode == 'report':
         result += f'''<section class="atlas-band report-band"><form data-report><label>Page or feature<input name="page" required></label>
 <label>Browser and device<input name="device" required></label><label>What happened?<textarea name="observed" rows="4" required></textarea></label>
@@ -232,23 +295,18 @@ def catalog_page(r):
       <div class="library-tools"><p id="library-count" role="status">110 designs</p><div class="library-views" role="group" aria-label="Library layout"><button aria-pressed="true" data-layout="grid" type="button">Grid</button><button aria-pressed="false" data-layout="rows" type="button">List</button></div></div>
       <div class="library-grid" data-layout="grid" id="library-grid"></div>
       <div class="library-pagination"><button id="library-previous" type="button">Previous</button><output id="library-page" aria-live="polite">1 / 10</output><button id="library-next" type="button">Next</button></div>'''
-    return doc_shell(r,intro(r,links)+f'<section class="atlas-band catalog-band">{catalog_ui}</section>',
+    credits = a(page, 'source-credits/index.html', 'Source credits')
+    return doc_shell(r,intro(r,links)+f'<section class="atlas-band catalog-band"><p>Find each upstream author and license in {credits}.</p>{catalog_ui}</section>',
         scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','assets/library/catalog.js','catalog-page.js'))
 
 def build_preview():
-    location = DIST / 'design-source-previews'
-    installed = {}
+    # Preserve upstream notices. Use the labelled local demo for old snapshots.
     for item in active:
-        bundle = location / item['id']
-        if (bundle / 'index.html').is_file():
-            installed[item['id']] = {
-                'poster': (bundle / 'poster.webp').is_file(),
-                'credits': (bundle / 'CREDITS.md').is_file(),
-            }
-    manifest = json.dumps(installed).replace('<', r'\u003c')
+        old = 'design-source-previews/' + item['id'] + '/index.html'
+        if (DIST / old).is_file():
+            save(old, alias(old, 'design/live/' + item['id'] + '/index.html'))
     template = (CONTENT / 'design-preview.html').read_text(encoding='utf-8')
-    save('design/preview/index.html', template.replace('<!-- installed-previews -->',
-         f'<script id="studio-installed-previews" type="application/json">{manifest}</script>'))
+    save('design/preview/index.html', template)
     for asset_name in ('demo.css', 'demo.js'):
         save('assets/design-demos/' + asset_name,
              (CONTENT / 'live-demo' / asset_name).read_text(encoding='utf-8'))
@@ -267,7 +325,7 @@ def design_file(item):
                f'{a(page,item["source"],"Open original source","atlas-button",extra="target=_blank rel=noopener")}</div>')
     media = f'<figure class="file-hero {"has-image" if preview else ""}" data-file-image>{img(page,asset,item["name"] + " source preview" if preview else "", "fetchpriority=high")}</figure>'
     meta = [('Category',item['category']),('Creator',item.get('author','See upstream source')),('License',item.get('license','See upstream terms'))]
-    contents = intro(r,actions)+f'<div class="atlas-band">{media}<dl class="file-meta">'+''.join(f'<div><dt>{h(key)}</dt><dd>{h(value)}</dd></div>' for key,value in meta)+'</dl>'
+    contents = intro(r,credit_badge(page,item)+actions)+f'<div class="atlas-band">{media}<dl class="file-meta">'+''.join(f'<div><dt>{h(key)}</dt><dd>{h(value)}</dd></div>' for key,value in meta)+'</dl>'
     contents += f'<p class="file-notice">{h(item.get("studioDeliverable","Scope and upstream terms are confirmed before customization."))}</p>{a(page,"design/index.html","Back to the design library","atlas-button")}</div>'
     return doc_shell(r,contents)
 
@@ -277,24 +335,26 @@ def scene_page(r):
     art = ''
     sections = ''
     if mode == 'work':
-        selection = [('Tabler in motion','A real product dashboard in a wireframe scene.','design/wireframe/index.html'),
-                     ('Scroll-led design','A real Svelte and GSAP design shown in perspective.','design/scroll-study/index.html'),
-                     ('Grilli Restaurant','A hospitality design with a glass hover.','design/restaurant-study/index.html')]
-        sections = f'<section class="atlas-band">{subheading("Interactive design previews")}{group_links(r,selection,"guide-grid")}</section><section class="atlas-band">{subheading("Catalog references")}<div class="work-grid">{gallery_cards(r)}</div></section>'
-    if mode in {'studio','wire','cinema','glass','type-orbit'}:
+        return doc_shell(r, intro(r) + selected_work(page, relative))
+    if mode == 'studio':
+        sections = '<section class="atlas-band trust-stack">' + ''.join(
+            f'<article class="trust-card"><h2>{h(title)}</h2><p>{h(copy)}</p></article>' for title,copy in PILLARS) + '</section>'
+        links = [('Studio collective','See how the studio collaborates.','teamjob/index.html'),
+                 ('Process','See how a brief reaches staging and handover.','process/index.html'),
+                 ('Trust centre','Review the payment schedule and ownership terms.','trust-centre/index.html')]
+        mark = img(page, 'assets/brand/veloryz-mark.svg', 'VELORYZ Studio mark', 'class=trust-brand-avatar')
+        return doc_shell(r, '<div class="scene-hero">' + intro(r) + mark + '</div>' + sections +
+                         f'<section class="atlas-band">{group_links(r,links,"guide-grid")}</section>' + delivery_information(page,relative),
+                         extra_css=('scenes.css',))
+    if mode in {'wire','cinema','glass','type-orbit'}:
         key, name = COVERS[mode]
-        additions = {'studio':'<canvas data-model-canvas aria-hidden="true"></canvas>',
-                     'wire':'<span class="catalog-wire" aria-hidden="true"></span>',
+        additions = {'wire':'<span class="catalog-wire" aria-hidden="true"></span>',
                      'type-orbit':'<div class="glyph-orbit" aria-hidden="true"></div>'}
         art = (f'<figure class="atlas-object art-{mode}" data-object data-cursor-tone="ink">'
                f'{img(page,asset(key),name+" source preview")}{additions.get(mode,"")}</figure>')
-        if mode=='studio':
-            sections = f'<section class="atlas-band two-up">{subheading("What we make","Websites, products, and identities with motion that belongs to the experience.")}{group_links(r,[("Services","Explore the studio’s design and development work.","services/index.html"),("Our process","See what happens from brief to release.","process/index.html"),("Meet the founder","About Aryan Raj and the studio.","founder/index.html")])}</section>'
-            sections += delivery_information(page,relative)
-        else:
-            links = [('Open the design record','See the project and its upstream source.',reference_source[key]['path']),
-                     ('Browse related designs','Open more projects from the design library.','design/index.html')]
-            sections = f'<section class="atlas-band two-up">{subheading("About the design",r["desc"])}{group_links(r,links)}</section>'
+        links = [('Open the design record','See the project and its upstream source.',reference_source[key]['path']),
+                 ('Browse related designs','Open more projects from the design library.','design/index.html')]
+        sections = f'<section class="atlas-band two-up">{subheading("About the design",r["desc"])}{group_links(r,links)}</section>'
     if mode == 'journey':
         art = f'<figure class="curtain-preview" data-cursor-tone="ink">{img(page,asset(COVERS["journey"][0]),"8B Architecture source preview")}<span></span><span></span></figure>'
         sections = '<section class="atlas-band journey-lane">'+''.join(f'<article>{subheading(name,copy)}</article>' for name,copy in STAGES)+'</section>'
@@ -326,7 +386,7 @@ def scene_page(r):
     if mode == 'process':
         art = '<svg class="process-art" role="img" aria-label="A looping outline representing the studio process" viewBox="0 0 640 400"><path data-spline fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
         sections = '<section class="atlas-band process-table">'+''.join(f'<details><summary>{h(name)}</summary><p>{h(copy)}</p></details>' for name,copy in STAGES)+'</section>'
-        sections += delivery_information(page,relative)
+        sections += f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
     if mode == 'field':
         art = f'<div class="shader-deck" data-cursor-tone="ink">{img(page,asset(COVERS["field"][0]),"Refine source preview")}<canvas data-field aria-label="Pointer-responsive shader"></canvas></div>'
         sections = f'<section class="atlas-band atlas-callout"><h2>Shift the field</h2><label for="field-strength">Intensity</label><input type="range" id="field-strength" min="0" max="100" value="44"></section>'
@@ -366,7 +426,7 @@ def legacy_assets(page, markup):
         m[1]+'="'+relative(page,m[2])+'"' if urlsplit(m[2]).path and not urlsplit(m[2]).scheme else m[0]),markup)
 
 def project_page(r):
-    return project_blueprint(r['path'], relative, studio_footer)
+    return doc_shell(r, intro(r) + brief_form(r['path'], relative, active), scripts=('trust-pages.js',))
 
 def article_url(page, raw):
     url = urlsplit(raw)
@@ -539,15 +599,14 @@ def workspace_handoff(kind):
 
 def alias(page, destination):
     target = relative(page,destination)
-    return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Continue to VELORYZ</title><script>
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Continue to VELORYZ</title><script>
 const destination = new URL({json.dumps(target)}, location.href); destination.search = location.search; destination.hash = location.hash; location.replace(destination);
-</script><a href="{h(target)}">Continue to VELORYZ</a></html>'''
+</script></head><body><a href="{h(target)}">Continue to VELORYZ</a></body></html>'''
 
 def main():
     for page,r in routes.items():
         mode=r['variant']
-        if page=='client/index.html': html=workspace_handoff('client')
-        elif mode=='home': html=add_legacy_menu(page,refresh_home())
+        if mode=='home': html=add_legacy_menu(page,refresh_home())
         elif mode=='agency': html=composed_home(reference_source,relative)
         elif mode=='sillage': html=add_legacy_menu(page,agency_page(CONTENT,reference_source,HOME_REEL,relative).replace('data-source="8"','',1))
         elif mode=='track': html=refresh_drive()
@@ -556,12 +615,24 @@ def main():
             key=page.split('/')[0]
             html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1',),extra_css=('legal.css?v=minimal-3',),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
+        elif mode=='credits': html=doc_shell(r,source_credits(r))
+        elif mode=='concept': html=doc_shell(r,intro(r)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))
         elif mode in {'work','studio','journey','rooms','services','posters','process','wire','field','scarf','controls','corridor','cinema','seam','perspective','depth','reel','ring','glass','type-orbit','featured','compare'}:
             html=scene_page(r)
         else: html=topic_page(r)
         save(page,html)
-    for old,new in REPLACED.items(): save(old,alias(old,new))
-    for key in POLICIES: save('legal/downloads/'+key+'-v1.0.txt',policy_text(key))
+    aliases = {'start-a-project/index.html':'create/index.html',
+               'trust/index.html':'trust-centre/index.html', **REPLACED}
+    for old,new in aliases.items(): save(old,alias(old,new))
+    save('client/index.html', workspace_handoff('client'))
+    for retired in ('founder/index.html','reviews/index.html'):
+        (DIST / retired).unlink(missing_ok=True)
+    for item in catalog_data['items']:
+        item['referenceBadge'] = reference_badge(item)
+    save('assets/library/catalog.js','window.VELORYZ_CATALOG = '+json.dumps(catalog_data,ensure_ascii=False)+';')
+    for key in POLICIES:
+        save(f'legal/downloads/{key}-v{POLICY_VERSION}.txt',policy_text(key))
+        (DIST / f'legal/downloads/{key}-v1.0.txt').unlink(missing_ok=True)
     for doc in docs.values(): save(doc['path'],article_page(doc))
     for item in active: save(item['path'],design_file(item))
     build_preview()

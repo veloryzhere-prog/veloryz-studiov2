@@ -1,6 +1,6 @@
 # VELORYZ Studio
 
-Extract the ZIP and open **dist/index.html**. The homepage combines VELORYZ studio artwork, Bizarro’s linear and circular WebGL galleries, a Codrops scroll-driven 3D carousel, an ONDA-style service deck, and three playable studies. The original VELORYZ project creator and Studio desk are included.
+Extract the ZIP and open **dist/index.html**. The homepage combines VELORYZ studio artwork, Bizarro’s linear and circular WebGL galleries, a Codrops scroll-driven 3D carousel, an ONDA-style service deck, and three playable studies. The project enquiry and Studio desk are included.
 
 For the shader galleries, room corridor and other WebGL effects, serve the unpacked files on localhost.
 
@@ -12,7 +12,9 @@ Open http://localhost:8080/. Bundled fonts, screenshots, documentation, motion d
 
 | Destination | What to try |
 | --- | --- |
-| `dist/create/index.html` | Original VELORYZ creator with quick or detailed briefs, one question per screen and the studio planner. Save a planning estimate and export the editable brief. |
+| `dist/create/index.html` | Prepare a brief and open an email or WhatsApp message. |
+| `dist/work/index.html` | Explore original studio concept builds and try the working previews. |
+| `dist/trust-centre/index.html` | Read the milestone, payment, ownership and reference policies. |
 | `dist/agency-experience.html` | The 8B Creative Agency template with VELORYZ content. |
 | `dist/design-experience.html` | The ONDA layout, with scroll-driven work cards, the official V and the scarf sequence. |
 | `dist/motion/rooms/index.html` | Navigate the VELORYZ corridor with room buttons, drag or arrows. |
@@ -20,13 +22,11 @@ Open http://localhost:8080/. Bundled fonts, screenshots, documentation, motion d
 | `dist/transitions/index.html` | Choose from eleven upstream seam effects. |
 | `dist/source-map.html` | Thirty motion reference destinations. [SOURCES.md](SOURCES.md) lists which features use upstream code and which adapt a technique. |
 
-The catalog contains 110 records and the documentation contains 169 guides. Use **All public pages** in the footer for the 54 public destinations. The homepage pairs six featured design references with three guides on planning, responsive review, and motion quality. Use the header’s Docs link or open Menu for project tools, guides, and support. Menu supports keyboard dismissal and gives focus back to its opener. Click and tap feedback distinguishes a deliberate press from a pan, swipe, or drag. The scarf film plays while visible. The scroll study follows the page position, and the range control lets you inspect individual frames. Touch keeps native scroll inertia and pinch zoom. The desktop pointer changes over navigation and drag surfaces.
+The catalog contains 110 records and the documentation contains 169 guides. Use **All public pages** in the footer for the public destinations. The homepage pairs six featured design references with three guides on planning, responsive review, and motion quality. Use the header’s Docs link or open Menu for project tools, guides, and support. Menu supports keyboard dismissal and gives focus back to its opener. Click and tap feedback distinguishes a deliberate press from a pan, swipe, or drag. The scarf film plays while visible. The scroll study follows the page position, and the range control lets you inspect individual frames. Touch keeps native scroll inertia and pinch zoom. The browser retains its native pointer.
 
-## Drafts and estimates
+## Project enquiries
 
-The editable brief and saved planning range can be downloaded as JSON. The browser also keeps the non-contact draft and most recent saved estimate in local storage for that site. Direct contact fields stay in session storage. Clearing site data removes the local copy. Save the JSON to retain the estimate across devices or after clearing a browser. The estimate uses the supplied planning table and catalog values. Final prices come from the studio’s written quote.
-
-The preview prepares a local brief. Submit a real project by opening the live creator and importing the JSON. The live client portal, bookings and WhatsApp remain external destinations.
+The brief has six fields and does not save answers in browser storage. Email and WhatsApp open a prepared message that visitors send themselves. Configure official social accounts, bookings and workspace access in `content/siteConfig.json`. Optional links stay hidden when unset.
 
 ## Rebuild
 

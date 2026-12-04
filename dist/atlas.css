@@ -150,7 +150,6 @@ button:enabled,summary{cursor:pointer}
 .file-notice{max-width:63ch;color:var(--sub)}
 .page-file .atlas-intro{padding-top:clamp(33px,5vw,72px)}
 .page-file .atlas-intro h1{font-size:clamp(2.5rem,6.4vw,5.8rem)}
-@view-transition{navigation:auto}
 ::view-transition-old(root){animation:cut-away .31s ease both}
 ::view-transition-new(root),::view-transition-new(document-surface){animation:page-reveal .46s cubic-bezier(.2,.73,.28,1) both}
 ::view-transition-new(file-art){animation:file-open .55s cubic-bezier(.21,.79,.23,1) both}

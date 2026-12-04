@@ -1,5 +1,6 @@
 from html import escape
 from studio_desk import channels, desk
+from trust_pages import STUDIO_SUMMARY, project_tour
 from site_navigation import header, menu, menu_assets, menu_script, footer
 
 FEATURED = (
@@ -55,9 +56,9 @@ def feature_cards(records):
     for key,category,desc in FEATURED:
         record=records[key]
         name=e(record['name'])
-        cards.append(f'''<li class="project-file" data-project data-title="{name}" data-category="{e(category)}" data-description="{e(desc)}" data-id="{e(key)}">
+        cards.append(f'''<li class="project-file" data-project data-title="{name}" data-category="{e(category)}" data-description="{e(desc)}" data-id="{e(key)}" data-reference-badge="{e(record["referenceBadge"])}">
   <a href="{e(record['path'])}" data-project-open><span class="project-thumb library-art"><img src="{asset(key)}" alt="" loading="lazy" width="500" height="315"></span>
-  <span class="project-file-copy"><strong>{name}</strong><small>{e(category)}</small></span></a>
+  <span class="project-file-copy"><strong>{name}</strong><small>{e(category)}</small></span></a><a class="reference-credit" href="source-credits/index.html#{e(key)}">{e(record["referenceBadge"])}</a>
 </li>''')
     return ''.join(cards)
 
@@ -110,7 +111,7 @@ def local_studies():
  <div class="corridor-tools"><button type="button" data-room-step="-1">Previous room</button><output class="corridor-position" aria-live="polite"></output><button type="button" data-room-step="1">Next room</button><a class="corridor-visit" href="design/index.html">Open selected room</a></div>
 </div></div>
 <div class="inline-study" data-room-panel="drive" hidden>
- <div class="track-wrap"><canvas id="track" tabindex="0" aria-label="Use arrow keys to drive, Shift to boost and Space to brake"></canvas><p id="status" role="status">Loading vehicle physics…</p></div>
+ <div class="track-wrap" data-track-host><div class="track-static" role="img" aria-label="Plan view of the test track with a loop and central obstacles."></div><canvas id="track" tabindex="0" aria-label="Use arrow keys to drive, Shift to boost and Space to brake"></canvas><p id="status" role="status">Loading vehicle physics…</p></div>
  <div class="track-buttons">{drive_buttons}<button type="button" id="reset">Reset</button></div>
 </div>
 <div class="inline-study" data-room-panel="field" hidden>
@@ -129,7 +130,7 @@ def composed_home(records, relative):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VELORYZ Studio · Design, development and motion</title>
-<meta name="description" content="VELORYZ is an independent creative and technology studio for websites, digital products, and motion.">
+<meta name="description" content="{STUDIO_SUMMARY}">
 <link rel="icon" href="assets/brand/veloryz-mark.svg">{links}{menu_assets('index.html',relative)}</head>
 <body class="composition-page" data-root="./" data-source="8">
 <a href="#main" class="home-skip">Skip to content</a>
@@ -139,10 +140,10 @@ def composed_home(records, relative):
   <section id="hero" class="home-hero">
     <div class="wrap home-hero-grid">
       <div class="hero-editorial">
-        <p class="eyebrow">Independent digital studio</p>
+        <p class="eyebrow">{STUDIO_SUMMARY}</p>
         <h1 class="hero-word">Design and<br> engineering<br> for the web<span>.</span></h1>
         <p class="hero-description">Websites, digital products and brand experiences for businesses and creative teams. Clear scope, considered design and thoughtful engineering, from the first brief to handover.</p>
-        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="#work" class="text-link hero-link">Explore designs {arrow('down')}</a></div>
+        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="text-link hero-link">Selected work {arrow()}</a></div>
       </div>
       <div class="hero-art" data-hero-art>
         <figure class="hero-card hero-card-main" data-cursor-tone="ink">
@@ -155,7 +156,7 @@ def composed_home(records, relative):
       </div>
     </div>
     <nav class="wrap hero-directory" aria-label="Popular destinations">
-      <a href="design/index.html"><span><strong>Design library</strong><small>110 open-source references</small></span>{arrow()}</a>
+      <a href="design/index.html"><span><strong>Design library</strong><small>110 credited design references</small></span>{arrow()}</a>
       <a href="docs/index.html"><span><strong>Documentation</strong><small>Project and studio guides</small></span>{arrow()}</a>
       <a href="help/studio/index.html"><span><strong>Help centre</strong><small>Answers and support</small></span>{arrow()}</a>
     </nav>
@@ -163,7 +164,7 @@ def composed_home(records, relative):
 
   <section id="work" class="home-work" data-cursor-tone="ink">
     <div class="wrap"><span id="library" class="route-anchor"></span>
-      <header class="chapter-heading work-heading"><div><p class="eyebrow">Design library</p><h2>Design references<span>.</span></h2></div><p>Preview real open-source designs. Choose one as a reference for your project brief.</p></header>
+      <header class="chapter-heading work-heading"><div><p class="eyebrow">Design library</p><h2>Design references<span>.</span></h2></div><p>Explore third-party designs through working HTML demos with credits. Choose a reference for your brief.</p></header>
       <div class="home-gallery" data-home-gallery>
         <div class="gallery-toolbar">
           <div class="gallery-modes" role="group" aria-label="Gallery view"><button type="button" data-view-mode="reel" aria-pressed="false">Reel</button><button type="button" data-view-mode="orbit" aria-pressed="true">Orbit</button></div>
@@ -180,7 +181,7 @@ def composed_home(records, relative):
         <div class="project-index-head"><h3>Featured references</h3><div role="group" aria-label="Project index layout"><button type="button" data-project-layout="grid" aria-pressed="true">Grid</button><button type="button" data-project-layout="list" aria-pressed="false">List</button></div></div>
         <ol class="project-files" data-layout="grid">{feature_cards(records)}</ol>
       </div>
-      <a class="text-link all-designs" href="design/index.html">Browse the full design library {arrow()}</a>
+      <a class="text-link all-designs" href="design/index.html">Browse the full design library {arrow()}</a> <a class="text-link" href="work/index.html">See original studio concepts {arrow()}</a>
     </div>
   </section>
 
@@ -188,7 +189,7 @@ def composed_home(records, relative):
 
   <section id="services" class="home-services">
     <div class="wrap home-services-grid">
-      <header class="chapter-heading service-heading"><p class="eyebrow">What we do</p><h2>From direction<br>to delivery<span>.</span></h2><p>One team for design, development, and the details in between.</p><a href="services/index.html" class="text-link">Explore services {arrow()}</a></header>
+      <header class="chapter-heading service-heading"><p class="eyebrow">What we do</p><h2>From direction<br>to delivery<span>.</span></h2><p>Design and engineering from the first layout through release.</p><a href="services/index.html" class="text-link">Explore services {arrow()}</a></header>
       <ol class="service-stack" data-onda-deck>{services(records)}</ol>
     </div>
   </section>
@@ -217,6 +218,7 @@ def composed_home(records, relative):
         <li><h3>Build</h3><p>Develop and review the agreed features on staging, across devices and input methods.</p></li>
         <li><h3>Deliver</h3><p>Confirm launch, agreed files, account access, documentation and the support included in your scope.</p></li>
       </ol>
+      {project_tour("index.html", relative)}
       <a href="studio/index.html" class="text-link">More about the studio {arrow()}</a>
     </div>
   </section>
@@ -251,7 +253,7 @@ def composed_home(records, relative):
 
 <dialog id="project-preview" class="home-preview-dialog" aria-labelledby="preview-title" data-lenis-prevent>
   <div class="dialog-top"><p class="eyebrow" data-preview-category>Design reference</p><button type="button" data-preview-dismiss>Close</button></div>
-  <div class="preview-body"><figure class="preview-cover"><img src="{asset(FEATURED[0][0])}" alt="" width="1200" height="750"></figure><div class="preview-copy"><h2 id="preview-title">Design reference</h2><p data-preview-description></p><div class="preview-actions"><a href="design/index.html" data-preview-record class="home-button primary">Open catalog record {arrow()}</a><a href="create/index.html" data-preview-brief class="text-link">Use in my brief {arrow()}</a></div></div></div>
+  <div class="preview-body"><figure class="preview-cover"><img src="{asset(FEATURED[0][0])}" alt="" width="1200" height="750"></figure><div class="preview-copy"><h2 id="preview-title">Design reference</h2><p data-preview-description></p><a class="studio-reference-badge" data-preview-credit href="source-credits/index.html">Source Reference</a><div class="preview-actions"><a href="design/index.html" data-preview-record class="home-button primary">Open catalog record {arrow()}</a><a href="create/index.html" data-preview-brief class="text-link">Use as a reference {arrow()}</a></div></div></div>
   <div class="preview-transition" aria-hidden="true"></div>
 </dialog>
 {desk('index.html','./',relative)}{menu('index.html',relative)}{loads}{menu_script('index.html',relative)}</body></html>'''

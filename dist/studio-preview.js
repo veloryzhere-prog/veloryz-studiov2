@@ -1,7 +1,6 @@
 (() => {
   const records = window.VELORYZ_CATALOG.items.filter(item => item.enabled);
   const byId = new Map(records.map(record => [record.id, record]));
-  const installed = JSON.parse(document.getElementById('studio-installed-previews').textContent);
   const root = new URL(document.body.dataset.root, location.href);
   const $ = id => document.getElementById(id);
   const search = $('design-search');
@@ -14,10 +13,9 @@
   const rail = $('catalog');
   const browse = $('browse');
   const credits = $('credits');
-  const sourceSwitch = $('switch-demo');
   const presets = [...document.querySelectorAll('[data-device]')].filter(control => control.tagName === 'BUTTON');
   const narrow = matchMedia('(max-width: 550px)');
-  let current, frame, timer, mode;
+  let current, frame, timer;
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
@@ -61,7 +59,7 @@
       const index = records.indexOf(item);
       tile.style.setProperty('--tile',['#eadfec','#e6e8ce','#f1dbcd','#e0e9f0'][index % 4]);
       const label = node('span','', '');
-      label.append(node('strong','',item.name),node('small','',item.category));
+      label.append(node('strong','',item.name),node('small','',item.category + ' · ' + item.referenceBadge));
       anchor.append(tile,label);
       return anchor;
     }));
@@ -86,7 +84,7 @@
     if (failed) {
       const retry = node('button','','Try again');
       retry.type = 'button';
-      retry.addEventListener('click',() => load(mode));
+      retry.addEventListener('click',load);
       message.append(retry);
     }
   }
@@ -95,25 +93,19 @@
     frame?.contentWindow?.postMessage({type:'veloryz:preview-command',id:current.id,command:action},'*');
   }
 
-  function load(nextMode, switchedForFailure = false) {
+  function load() {
     clearTimeout(timer);
     frame?.remove();
-    mode = nextMode;
-    const source = mode === 'source';
-    const url = new URL((source ? 'design-source-previews/' : 'design/live/') + current.id + '/index.html',root);
-    if (source) url.pathname = url.pathname.replace(/index\.html$/,'');
-    else url.searchParams.set('v','1');
+    const url = new URL('design/live/' + current.id + '/index.html?v=1',root);
     let preference;
     try { preference = localStorage.getItem('veloryz-motion-preference'); } catch {}
     if (preference === 'paused' || preference !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
       url.searchParams.set('motion','reduced');
     }
-    link('open-demo',source ? '' : url.href);
-    showMessage(switchedForFailure ? 'Opening the Veloryz HTML demo…' : 'Opening the HTML demo…');
+    link('open-demo',url.href);
+    showMessage('Opening the HTML demo…');
     $('top').hidden = true;
-    status.textContent = source ? 'Loading source demo…' : 'Loading Veloryz demo…';
-    sourceSwitch.hidden = !Object.hasOwn(installed,current.id);
-    sourceSwitch.textContent = source ? 'Try Veloryz demo' : 'Try source demo';
+    status.textContent = 'Loading reference demo…';
     const next = document.createElement('iframe');
     next.title = current.name + ' interactive HTML demo';
     next.setAttribute('sandbox','allow-scripts');
@@ -125,9 +117,9 @@
     device.append(frame);
     timer = setTimeout(() => {
       if (frame !== next || device.dataset.state === 'ready') return;
-      if (source) load('concept',true);
-      else { showMessage('The HTML demo could not load.',true); status.textContent = 'Demo unavailable'; }
-    },source ? 5500 : 8000);
+      showMessage('The HTML demo could not load.',true);
+      status.textContent = 'Demo unavailable';
+    },8000);
   }
 
   window.addEventListener('message',event => {
@@ -138,43 +130,41 @@
     message.hidden = true;
     frame.tabIndex = 0;
     $('top').hidden = false;
-    status.textContent = mode === 'source' ? 'Source HTML demo' + (event.data.degraded ? ' · some media may be unavailable' : '') : 'Original Veloryz HTML demo';
+    status.textContent = 'Interactive reference demo';
   });
 
-  function openRecord(item, sourceMode, updateUrl = true) {
+  function openRecord(item, updateUrl = true) {
     if (!item) return;
     current = item;
     $('current-name').textContent = item.name;
     $('current-category').textContent = item.category;
     document.title = item.name + ' · Live Design Gallery · Veloryz Studio V2';
-    const original = Object.hasOwn(installed,item.id);
-    const nextMode = original && sourceMode !== 'concept' ? 'source' : 'concept';
     const url = cardUrl(item.id);
-    if (original && nextMode === 'concept') url.searchParams.set('mode','concept');
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
     link('use-design',new URL('create/index.html?reference='+encodeURIComponent(item.id),root).href);
-    $('use-design').firstChild.textContent = item.rights === 'restricted' ? 'Use as inspiration ' : 'Use this design ';
+    $('use-design').textContent = 'Use as reference';
+    const credit = new URL('source-credits/index.html#' + encodeURIComponent(item.id), root).href;
+    $('current-credit').textContent = item.referenceBadge;
+    link('current-credit', credit);
+    link('credit-record', credit);
     $('credits-name').textContent = item.name;
     $('credits-author').textContent = item.author || 'See source';
     $('credits-license').textContent = item.license || 'See publisher terms';
     $('credits-note').textContent = 'The Veloryz demo uses an original interface and fictional data. The listed source retains its own terms.';
     link('source-site',safeExternal(item.source));
     link('publisher-site',safeExternal(item.liveDemo));
-    const bundle = 'design-source-previews/'+item.id+'/';
-    link('source-license',original ? new URL(bundle+'LICENSE',root).href : '');
-    link('source-assets',original && installed[item.id].credits ? new URL(bundle+'CREDITS.md',root).href : '');
     for (const anchor of list.querySelectorAll('[data-id]')) {
       if (anchor.dataset.id === item.id) anchor.setAttribute('aria-current','true');
       else anchor.removeAttribute('aria-current');
     }
-    load(nextMode);
+    load();
   }
 
   function restore() {
     const params = new URLSearchParams(location.search);
     const selectedDevice = params.get('viewport');
     selectDevice(presets.some(control => control.dataset.device === selectedDevice) ? selectedDevice : narrow.matches ? 'phone' : 'desktop');
-    openRecord(byId.get(params.get('design')) || records[0],params.get('mode'),false);
+    openRecord(byId.get(params.get('design')) || records[0],false);
   }
   window.addEventListener('popstate',restore);
   search.addEventListener('input',renderList);
@@ -204,9 +194,8 @@
   $('previous').addEventListener('click',() => step(-1));
   $('next').addEventListener('click',() => step(1));
   for (const button of presets) button.addEventListener('click',() => selectDevice(button.dataset.device,true));
-  $('reload').addEventListener('click',() => load(mode));
+  $('reload').addEventListener('click',load);
   $('top').addEventListener('click',() => command('top'));
-  sourceSwitch.addEventListener('click',() => openRecord(current,mode === 'source' ? 'concept' : 'source'));
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());
   const fullscreen = $('fullscreen');
