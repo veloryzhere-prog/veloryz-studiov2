@@ -11,6 +11,9 @@ OUT.mkdir(exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(DIST),**kwargs)
     def log_message(self,*args): pass
+    def handle(self):
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+            super().handle()
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
@@ -28,9 +31,16 @@ with sync_playwright() as pw:
                                args=['--no-sandbox', '--enable-unsafe-swiftshader'])
     ctx=browser.new_context(viewport={'width':1440,'height':1000},reduced_motion='reduce')
     ctx.route('**/*',mock)
-    page=ctx.new_page()
+    # Upstream frames can throw when their external dependencies are intentionally blocked.
     errors=[]
-    page.on('pageerror',lambda error: errors.append(str(error)))
+    ctx.add_init_script('''if (window === window.top) {
+        window.addEventListener('error', event => {
+            if (event.error) console.error('Studio QA: ' + event.error.stack);
+        });
+        window.addEventListener('unhandledrejection', event => console.error('Studio QA: ' + event.reason));
+    }''')
+    ctx.on('console',lambda message: errors.append(message.text) if message.text.startswith('Studio QA:') else None)
+    page=ctx.new_page()
     page.goto(base+'design/index.html')
     page.wait_for_selector('.product')
     assert page.locator('.results-bar h2').inner_text()=='110 designs'
@@ -124,7 +134,6 @@ with sync_playwright() as pw:
     page.close()
     for w,h in [(768,1024),(390,844),(320,720)]:
         page=ctx.new_page()
-        page.on('pageerror',lambda error: errors.append(str(error)))
         page.set_viewport_size({'width':w,'height':h})
         page.goto(base+'design/index.html')
         page.wait_for_selector('.product')
