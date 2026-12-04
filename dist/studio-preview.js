@@ -107,6 +107,10 @@
       result.push({kind:'original',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href});
     const live = safeExternal(item.liveDemo);
     if(live) result.push({kind:'live',label:'Publisher live website',url:live});
+    if (!result.length && item.originalChildren?.length) {
+      const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
+      if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name});
+    }
     return result;
   }
   function taggedUrl(value) {
@@ -141,15 +145,17 @@
     address.value = source ? taggedUrl(source.url) : '';
     link('open-demo',source ? address.value : '');
     if(!source) {
-      showMessage(current.originalChildren?.length ? 'Choose an individual original design from the collection below.' : 'No verified original HTML or publisher demo is recorded. This is a source reference only.');
+      showMessage(current.sourceAvailabilityNote || 'No verified original HTML or publisher demo is recorded. This is a source reference only.');
+      const screenshot=safeExternal(current.referenceScreenshot || (current.previewImageKind==='upstream-screenshot' ? current.previewImage : ''));
+      if(screenshot){const img=node('img','reference-screenshot','');img.src=screenshot;img.alt=current.name+' — original source screenshot';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();message.append(img,node('p','reference-screenshot-label','Source screenshot only — not an interactive preview'));}
       device.dataset.state = 'unavailable';
       status.textContent = 'No original preview available';
       return;
     }
     showMessage('Opening the original website…');
-    status.textContent = 'Loading original source; embedding is not verified';
+    status.textContent = (source.childName ? 'Collection example: '+source.childName+' · ' : '')+'Loading original source; embedding is not verified';
     const next = document.createElement('iframe');
-    next.title = current.name + ' original website';
+    next.title = (source.childName || current.name) + ' original website';
     const externalPublisher = source.kind==='live' && new URL(address.value).origin !== location.origin;
     next.setAttribute('sandbox',externalPublisher?'allow-scripts allow-same-origin allow-modals allow-pointer-lock':'allow-scripts allow-modals allow-pointer-lock');
     next.referrerPolicy = 'no-referrer';
@@ -160,7 +166,7 @@
       clearTimeout(timer);
       device.dataset.state = 'ready';
       message.hidden = true;
-      status.textContent = (current.liveDemoEvidence ? current.liveDemoEvidence + ' · ' : '') + 'Frame load is not proof of rendering. If blank, try another source or open original.';
+      status.textContent = (source.childName ? 'Collection example: '+source.childName+' · ' : '')+(current.liveDemoEvidence ? current.liveDemoEvidence + ' · ' : '') + 'Frame load is not proof of rendering. If blank, try another source or open original.';
     });
     frame=next;
     device.append(next);
@@ -184,7 +190,7 @@
     document.title = item.name + ' · Live Design Gallery · Veloryz Studio V2';
     const url = cardUrl(item.id);
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
-    link('use-design',new URL('create/index.html?reference='+encodeURIComponent(item.id),root).href);
+    link('use-design',new URL('create/planner/index.html?reference='+encodeURIComponent(item.id),root).href);
     $('use-design').textContent = 'Use as reference';
     const credit = safeExternal(item.originalLicenseUrl || item.source) || new URL('source-credits/index.html', root).href;
     $('current-credit').textContent = item.referenceBadge || 'Source reference';
