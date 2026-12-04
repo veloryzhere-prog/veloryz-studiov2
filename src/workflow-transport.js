@@ -21,15 +21,15 @@ async function post(record){
  write(DONE,{body:record.body,result});remove(KEY);return result;
 }
 let active;
-async function send(data){
+async function send(data,mode){
  if(active)return active;
- const brief=snapshot(data),done=read(DONE);
+ const brief=mode==='quick'?Object.fromEntries(['name','email','projectName','projectType','reference','timeline','budget','goal','consent'].map(k=>[k,data[k]])):snapshot(data),done=read(DONE);
  if(done?.result&&JSON.stringify(done.body.brief)===JSON.stringify(brief))return done.result;
  const old=pending();
  if(old&&JSON.stringify(old.body.brief)!==JSON.stringify(brief))throw Error('A previous submission is unconfirmed. Retry its saved original details before sending a changed brief.');
- const record=old||{body:{version:1,requestId:crypto.randomUUID(),website:'',brief}};
+ const record=old||{body:{version:1,requestId:crypto.randomUUID(),website:'',...(mode==='quick'?{mode:'quick'}:{}),brief}};
  write(KEY,record);active=post(record);try{return await active}finally{active=null}
 }
 async function retry(){const record=pending();if(!record)throw Error('There is no unconfirmed submission.');if(active)return active;active=post(record);try{return await active}finally{active=null}}
-window.VeloryzWorkflow={send,retry,pending,clientUrl:'https://veloryz.online/client/',adminUrl:'https://veloryz.online/admin/'};
+window.VeloryzWorkflow={send,sendQuick:data=>send(data,'quick'),retry,pending,clientUrl:'https://veloryz.online/client/',adminUrl:'https://veloryz.online/admin/'};
 })();

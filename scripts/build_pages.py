@@ -11,6 +11,7 @@ from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, contact_information
 from agency_page import agency_page
 from composed_home import composed_home
 from legal_pages import POLICIES, VERSION as POLICY_VERSION, policy_page, policy_text
+from project_blueprint import project_blueprint
 from trust_pages import PILLARS, brief_form, concept_demo, handoff, project_tour, selected_work, trust_centre
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
 from site_content import COLLECTIONS, HELP_TOPICS, SERVICES, STAGES, STUDIES
@@ -36,6 +37,7 @@ def save(path, html):
             'atlas.css', 'trust-pages.js'), 'trust-v2')
         updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'studio-signal'))
         updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
+        updated_assets['trust-pages.js']='connected-20261204-2'
         def versioned(match):
             url = urlsplit(match.group(2))
             version = updated_assets.get(url.path.rsplit('/',1)[-1])
@@ -427,7 +429,8 @@ def legacy_assets(page, markup):
         m[1]+'="'+relative(page,m[2])+'"' if urlsplit(m[2]).path and not urlsplit(m[2]).scheme else m[0]),markup)
 
 def project_page(r):
-    return doc_shell(r, intro(r) + brief_form(r['path'], relative, active), scripts=('trust-pages.js',))
+    planner='<section class="atlas-band"><div class="trust-card"><h2>Build a complete project brief</h2><p>Use the seven-stage planner for business context, design, scope, budget and contact details. Submit the full brief to the same studio inbox.</p>'+a(r['path'],'create/planner/index.html','Open detailed project planner','atlas-button solid')+'</div></section>'
+    return doc_shell(r, intro(r) + planner + brief_form(r['path'], relative, active), scripts=('workflow-transport.js?v=2','trust-pages.js',))
 
 def article_url(page, raw):
     url = urlsplit(raw)
@@ -630,6 +633,7 @@ def main():
     aliases['drive.html'] = 'motion-hub/index.html'
     for old,new in aliases.items(): save(old,alias(old,new))
     save('client/index.html', workspace_handoff('client'))
+    save('create/planner/index.html',project_blueprint('create/planner/index.html',relative,None))
     for retired in ('founder/index.html','reviews/index.html'):
         (DIST / retired).unlink(missing_ok=True)
     for item in catalog_data['items']:
@@ -679,4 +683,5 @@ def main():
     print(f'Generated {len(routes)} public pages, {len(docs)} guide pages and {len(active)} design records.')
 
 if __name__ == '__main__': main()
+
 

@@ -29,10 +29,10 @@
 <section class="legal-section" id="who-this-policy-covers" data-legal-section><span class="legal-chapter" aria-hidden="true">01</span><h2>Who this policy covers</h2><p>This policy explains how VELORYZ Studio handles personal information in connection with this website, project enquiries, studio communications and agreed design or development services. VELORYZ Studio is an independent creative and software studio operating out of India. For a commissioned project, the service provider's legal identity, contact details and any applicable registration details are identified in the written project agreement and invoice.</p>
 <p>For privacy requests or concerns, contact <strong>help@veloryz.online</strong>. For a new project or collaboration, use <strong>contact@veloryz.online</strong>. These channels are different from a third-party demo, a local guide assistant or an unsent brief.</p>
 <p>This notice describes the Studio V2 website and related studio communications. The private client workspace stays on veloryz.online and handles sign-in and project access there. A linked service or external provider may have an additional notice for its own processing. We identify the relevant service when you move to it.</p>
-</section><section class="legal-section" id="information-you-choose-to-share" data-legal-section><span class="legal-chapter" aria-hidden="true">02</span><h2>Information you choose to share</h2><p>The brief asks for a name or alias, work email, project type, optional reference design ID, target timeline and budget range. We use the information you choose to send to discuss your project and reply. A message sent through WhatsApp may also reveal the sender’s account details to the studio.</p>
+</section><section class="legal-section" id="information-you-choose-to-share" data-legal-section><span class="legal-chapter" aria-hidden="true">02</span><h2>Information you choose to share</h2><p>The short enquiry asks for a name or alias, work email, project name and goal, project type, optional reference design ID, target timeline and budget range. The optional detailed planner also asks about business context, audience, design, materials, pages, features, technical needs, later phases and contact preferences. We use the information you choose to send to discuss your project and reply. A message sent through WhatsApp may also reveal the sender’s account details to the studio.</p>
 <p>Once a project is agreed, we may receive authorised contact details, brand and content assets, specifications, approvals, billing details, payment references and support messages. We use these to carry out the agreement and manage the project.</p>
 <p>Do not include passwords, private API keys, OTPs, UPI PINs, full payment-card details, government identity documents or confidential customer records in an ordinary enquiry, preview or guide conversation. If restricted information is genuinely needed for agreed work, we arrange a suitable access or transfer method first.</p>
-</section><section class="legal-section" id="brief-handoff-and-motion-preferences" data-legal-section><span class="legal-chapter" aria-hidden="true">03</span><h2>Brief handoff and motion preferences</h2><p>Your answers remain in the open page while you prepare the brief. This website does not store brief answers in browser storage or send them to a studio server. Choose email or WhatsApp, then send the prepared message in that app to deliver it. Copying a brief puts the text on your device clipboard.</p>
+</section><section class="legal-section" id="brief-handoff-and-motion-preferences" data-legal-section><span class="legal-chapter" aria-hidden="true">03</span><h2>Brief handoff and motion preferences</h2><p>Selecting Submit sends the reviewed brief and contact details to the existing private VELORYZ backend in Supabase. The studio can review the enquiry and accept it into the existing client-workspace process. A registration email is attempted through the configured Gmail service. Submission does not itself grant workspace access or confirm a paid booking. A pending request snapshot and confirmed reference remain in browser session storage for safe retries and duplicate prevention. The detailed planner also stores non-contact draft answers in local storage; contact details and consent stay in the browser session and are excluded from its editable draft export. Clearing website data removes these local copies, not a record already submitted. WhatsApp and direct email links prepare messages for you to send in those apps. Copying a brief puts its text on the device clipboard.</p>
 <p>The motion control can remember your selected setting locally. Browser controls can clear that preference and any data retained by an older version of the site. Clearing website data does not affect messages you have already sent.</p>
 </section><section class="legal-section" id="technical-information-and-infrastructure" data-legal-section><span class="legal-chapter" aria-hidden="true">04</span><h2>Technical information and infrastructure</h2><p>Serving a website involves processing technical information such as IP addresses, browser/device information, request times and security-related logs. These can be personal information; they are not automatically anonymous.</p>
 <div class="legal-table-wrap"><table>
@@ -50,7 +50,7 @@
 <td>Web requests and provider security logs; GitHub documents IP logging for Pages visitors</td>
 </tr>
 <tr>
-<td>Cloudflare email routing</td>
+<td>Supabase private VELORYZ backend</td><td>Saves project enquiries, activity and mail-delivery jobs; supports existing workspaces</td><td>Reviewed briefs, contact details and workflow records</td></tr><tr><td>Cloudflare email routing</td>
 <td>Routes messages for configured studio-domain addresses</td>
 <td>Email routing and message information needed to deliver mail</td>
 </tr>
@@ -61,8 +61,8 @@
 </tr>
 <tr>
 <td>Browser storage</td>
-<td>Remembers the motion preference on your device</td>
-<td>Selected motion setting</td>
+<td>Remembers motion preferences, planner drafts and session-only submission state</td>
+<td>Selected motion setting, non-contact draft answers, and session-only contact/retry details</td>
 </tr>
 <tr>
 <td>External payment providers</td>

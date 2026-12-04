@@ -8,7 +8,7 @@ This notice describes the Studio V2 website and related studio communications. T
 
 ## Information you choose to share
 
-The brief asks for a name or alias, work email, project type, optional reference design ID, target timeline and budget range. We use the information you choose to send to discuss your project and reply. A message sent through WhatsApp may also reveal the sender’s account details to the studio.
+The short enquiry asks for a name or alias, work email, project name and goal, project type, optional reference design ID, target timeline and budget range. The optional detailed planner also asks about business context, audience, design, materials, pages, features, technical needs, later phases and contact preferences. We use the information you choose to send to discuss your project and reply. A message sent through WhatsApp may also reveal the sender’s account details to the studio.
 
 Once a project is agreed, we may receive authorised contact details, brand and content assets, specifications, approvals, billing details, payment references and support messages. We use these to carry out the agreement and manage the project.
 
@@ -16,7 +16,7 @@ Do not include passwords, private API keys, OTPs, UPI PINs, full payment-card de
 
 ## Brief handoff and motion preferences
 
-Your answers remain in the open page while you prepare the brief. This website does not store brief answers in browser storage or send them to a studio server. Choose email or WhatsApp, then send the prepared message in that app to deliver it. Copying a brief puts the text on your device clipboard.
+Selecting Submit sends the reviewed brief and contact details to the existing private VELORYZ backend in Supabase. The studio can review the enquiry and accept it into the existing client-workspace process. A registration email is attempted through the configured Gmail service. Submission does not itself grant workspace access or confirm a paid booking. A pending request snapshot and confirmed reference remain in browser session storage for safe retries and duplicate prevention. The detailed planner also stores non-contact draft answers in local storage; contact details and consent stay in the browser session and are excluded from its editable draft export. Clearing website data removes these local copies, not a record already submitted. WhatsApp and direct email links prepare messages for you to send in those apps. Copying a brief puts its text on the device clipboard.
 
 The motion control can remember your selected setting locally. Browser controls can clear that preference and any data retained by an older version of the site. Clearing website data does not affect messages you have already sent.
 
@@ -28,9 +28,10 @@ Serving a website involves processing technical information such as IP addresses
 | Service or feature | What it does | Information involved |
 | --- | --- | --- |
 | GitHub Pages | Hosts this Studio V2 edition | Web requests and provider security logs; GitHub documents IP logging for Pages visitors |
+| Supabase private VELORYZ backend | Saves project enquiries, activity and mail-delivery jobs; supports existing workspaces | Reviewed briefs, contact details and workflow records |
 | Cloudflare email routing | Routes messages for configured studio-domain addresses | Email routing and message information needed to deliver mail |
 | Studio email mailbox | Receives and manages communications; configured forwarding can deliver to a Google/Gmail mailbox | Message contents, attachments, sender/recipient details and delivery metadata |
-| Browser storage | Remembers the motion preference on your device | Selected motion setting |
+| Browser storage | Remembers motion preferences, planner drafts and session-only submission state | Selected motion setting, non-contact draft answers, and session-only contact/retry details |
 | External payment providers | Handle invoice and payment details when you use a verified external payment link | Details you provide to the provider and transaction information needed for reconciliation |
 | External images, sources and previews | Displays reference material or opens a creator's service | Requests, device/network details and any information you enter there |
 
@@ -87,3 +88,4 @@ Our paid services are intended to be commissioned by people with the authority a
 We publish a version and effective date so you can identify the notice in use. A material change in processing is explained appropriately, and additional consent is obtained where required. A later notice does not retrospectively authorise an unrelated use of your information.
 
 Indian data-protection requirements, including applicable Information Technology Act requirements and the phased Digital Personal Data Protection framework, are considered according to their scope and commencement. This policy does not claim that every provision is already in force or that VELORYZ holds a government privacy certification. Other mandatory laws may apply to particular projects or people.
+

@@ -8,7 +8,6 @@
     const open = form.querySelector('[data-brief-open]');
     let message = '';
     // Retired planners kept contact information in the tab or old portable draft.
-    try { sessionStorage.removeItem('veloryz.blueprint.contact.v5'); } catch {}
     try { localStorage.removeItem('veloryz.creator.v4'); } catch {}
     form.hidden = false;
     form.addEventListener('input', () => {
@@ -17,7 +16,7 @@
       message = '';
       open.removeAttribute('href');
     });
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
       const data = new FormData(form);
@@ -26,12 +25,31 @@
         'Hello VELORYZ Studio,', '', 'I’d like to discuss a new project.', '',
         ['Name or alias', data.get('name').trim()].join(': '),
         ['Work email', data.get('email').trim()].join(': '),
+        ['Project', data.get('projectName').trim()].join(': '),
         ['Project type', data.get('projectType')].join(': '),
+        ['Goal', data.get('goal').trim()].join(': '),
         ['Reference design ID', data.get('reference') || 'None'].join(': '),
         ['Target timeline', data.get('timeline')].join(': '),
         ['Budget range', data.get('budget')].join(': '),
       ].join('\n');
       const whatsapp = event.submitter?.value === 'whatsapp';
+      if (!whatsapp) {
+        const controls=[...form.querySelectorAll('input,select,textarea,button')];
+        const states=controls.map(node=>node.disabled);controls.forEach(node=>node.disabled=true);
+        status.textContent='Submitting securely…';form.setAttribute('aria-busy','true');
+        try {
+          if(!window.VeloryzWorkflow?.sendQuick)throw Error('The submission connection did not load. Reload; keep a copy of your brief.');
+          const result=await window.VeloryzWorkflow.sendQuick({name:data.get('name').trim(),email:data.get('email').trim(),projectName:data.get('projectName').trim(),projectType:data.get('projectType'),reference:data.get('reference'),timeline:data.get('timeline'),budget:data.get('budget'),goal:data.get('goal').trim(),consent:data.get('consent')==='on'});
+          status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review; no payment is due. '+(result.receipt==='queued'?'A registration email attempt is queued. Check Inbox and Spam.':'Automatic email is not configured; keep your reference and contact the studio.');
+          open.href='https://veloryz.online/client/';open.textContent='Open client workspace';open.removeAttribute('target');actions.hidden=false;open.focus();
+        } catch(error) {
+          status.textContent=error.message||'Submission was not confirmed. Your details remain here.';
+          if(window.VeloryzWorkflow?.pending()&&!form.querySelector('[data-brief-retry]')){
+            const retry=document.createElement('button');retry.type='button';retry.className='atlas-button';retry.dataset.briefRetry='';retry.textContent='Retry saved original submission';retry.onclick=async()=>{retry.disabled=true;try{const result=await window.VeloryzWorkflow.retry();status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review.';retry.remove()}catch(error){status.textContent=error.message}finally{retry.disabled=false}};status.after(retry);
+          }
+        } finally {controls.forEach((node,index)=>node.disabled=states[index]);form.removeAttribute('aria-busy');}
+        return;
+      }
       const channel = whatsapp ? 'WhatsApp' : 'email';
       const body = encodeURIComponent(message);
       open.href = whatsapp ? form.dataset.whatsapp + '?text=' + body :
@@ -111,3 +129,4 @@
     }));
   }
 })();
+

@@ -115,15 +115,18 @@ def brief_form(page, relative, references):
     direct = link(page, relative, 'mailto:' + CONTACT_EMAIL, CONTACT_EMAIL)
     return f'''<section class="atlas-band trust-enquiry">
 <form class="trust-card trust-form" data-project-brief data-email="{CONTACT_EMAIL}" data-whatsapp="{WHATSAPP}" hidden>
-<h2>Prepare your brief</h2>
+<h2>Send a short project enquiry</h2>
 <div class="trust-form-grid">
 <label>Name or alias<input name="name" autocomplete="off" maxlength="80" pattern=".*[^ ]+.*" required></label>
 <label>Work email<input name="email" type="email" autocomplete="off" maxlength="180" required></label>
+<label>Project name<input name="projectName" minlength="2" maxlength="200" required></label>
 {selects['projectType']}<label>Reference design (optional)<select name="reference"><option value="">No reference</option>{ids}</select></label>
 {selects['timeline']}{selects['budget']}
 </div>
-<p>Your answers stay on this page until you choose to open your email or WhatsApp app. {policy}</p>
-<div class="atlas-actions"><button type="submit" class="atlas-button solid">Prepare email</button><button type="submit" name="channel" value="whatsapp" class="atlas-button">Prepare WhatsApp message</button></div>
+<label>What would you like to build?<textarea name="goal" minlength="10" maxlength="1000" rows="5" required></textarea></label>
+<label><input type="checkbox" name="consent" style="width:18px;height:18px;min-height:0;display:inline-block;vertical-align:middle;padding:0" required> I want VELORYZ to review this enquiry and contact me. I understand the {policy}. This is not a paid booking.</label>
+<p>Submit sends your answers to the existing private studio project inbox and queues a registration email attempt. Workspace access follows studio review. WhatsApp opens a message for you to send.</p>
+<div class="atlas-actions"><button type="submit" class="atlas-button solid">Submit project enquiry</button><button type="submit" name="channel" value="whatsapp" class="atlas-button">Prepare WhatsApp message</button></div>
 <p data-brief-status role="status" aria-live="polite"></p><div class="atlas-actions" data-brief-actions hidden><a data-brief-open class="atlas-button solid" rel="noopener noreferrer">Open message</a><button type="button" class="atlas-button" data-brief-copy>Copy brief</button></div>
 </form><aside class="trust-card"><h2>Contact the studio directly</h2><p>Email {direct} for a project or collaboration. For a short audio or screen-share conversation, {link(page, relative, 'book/index.html', 'request a discovery call')}.</p>
 <p>Share only what is needed for your first brief. Keep personal IDs, credentials and payment details out of the enquiry.</p></aside></section>'''
@@ -175,3 +178,4 @@ def concept_demo(slug):
 <button type="button" class="atlas-button" data-filter="Objects" aria-pressed="false">Objects</button>
 <button type="button" class="atlas-button" data-filter="Paper" aria-pressed="false">Paper</button></div>
 <div class="trust-product-grid">{cards}</div><h3>Basket</h3><ul data-basket></ul><p data-total role="status">Your basket is empty.</p></section>'''
+
