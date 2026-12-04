@@ -117,13 +117,12 @@ dialog dd{margin:0;overflow-wrap:anywhere}
 .source-toolbar :is(input,select,button,a) { min-height:36px; }
 .source-toolbar select { max-width:min(100%,24rem); }
 .source-toolbar #open-demo { display:inline-flex; align-items:center; color:var(--accent); font-weight:750; padding-inline:.35rem; }
-.source-toolbar #open-demo:hover, .placeholder-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.source-toolbar #open-demo:hover { text-decoration:underline; text-underline-offset:3px; }
 .current-name h2 { white-space:normal; overflow-wrap:anywhere; }
 .preview-field { background-image:radial-gradient(#cfbfb2 1px,transparent 1px); }
 .placeholder { min-height:0; overflow:auto; align-content:safe center; }
 .placeholder:has(.reference-screenshot) { display:flex; flex-direction:column; align-items:center; justify-content:safe center; }
 .reference-screenshot { max-height:calc(100% - 3rem); margin:0; }
-.placeholder-link { color:var(--accent); font-weight:730; }
 #show-screenshot[aria-pressed=true] { background:#f2e2d9; border-color:#ddad9d; color:#842215; }
 @media (max-width:550px) {
   .source-toolbar { gap:.35rem; font-size:.82rem; }

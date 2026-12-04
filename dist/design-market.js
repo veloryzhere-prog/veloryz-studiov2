@@ -22,8 +22,8 @@
   const catalogueUrl = 'design/index.html';
   const detail = id => url('design/' + encodeURIComponent(id) + '/index.html');
   const preview = id => url('design/preview/index.html?design=' + encodeURIComponent(id) + '&veloryz-studios');
-  const brief = id => url('create/planner/index.html?reference=' + encodeURIComponent(id));
-  const hasSource = item => Boolean(item.localSource || item.originalHtmlPath || safeExternal(item.liveDemo));
+  const brief = id => url('create/index.html?reference=' + encodeURIComponent(id));
+  const hasSource = item => Boolean(item.v2Archive || item.localSource || item.originalHtmlPath || safeExternal(item.liveDemo));
   const hasChildren = item => Boolean(item.originalChildren?.some(id => byId.has(id)));
   const sourceLabel = item => hasSource(item) ? 'Original demo' : hasChildren(item) ? 'Collection' : 'Source reference';
   const sourceAction = item => hasSource(item) ? 'Open preview' : hasChildren(item) ? 'Browse examples' : 'Inspect source';
@@ -440,12 +440,14 @@
       element('p', '', 'Confirm responsive layouts, integrations and asset rights during scoping.'),
       element('h2', '', 'Design and source'), specs);
     if (item.sourceAvailabilityNote || item.caution) scope.append(element('p', '', item.sourceAvailabilityNote || item.caution));
+    if (item.studioLicense) scope.append(element('p', '', item.studioLicense));
     scope.append(sourceLinks);
     const quote = element('aside', 'buybox', element('p', 'eyebrow', 'STUDIO CUSTOMIZATION'),
       cost(item), element('p', '', 'Estimated starting price. Your quote depends on scope, integrations and asset costs.'),
       link(brief(item.id), 'Use in my project brief', 'primary'),
       element('div', 'buy-actions', saveButton(item, true), compareButton(item)),
-      link(url('payments/index.html'), 'Payments and milestones', 'text-link'));
+      link(url('payments/index.html'), 'Payments and milestones', 'text-link'),
+      link(url('client-workspace/index.html'), 'Client workspace', 'text-link'));
     const children = (item.originalChildren || []).map(id => byId.get(id)).filter(Boolean);
     const recommendations = [...children, ...items.filter(candidate => candidate.id !== item.id
       && candidate.category === item.category && core.has(candidate.id) && !children.includes(candidate))]

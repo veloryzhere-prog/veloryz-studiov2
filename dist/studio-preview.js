@@ -17,12 +17,14 @@
   const credits = $('credits');
   const presets = [...document.querySelectorAll('[data-device]')].filter(control => control.tagName === 'BUTTON');
   const narrow = matchMedia('(max-width: 550px)');
-  let current, frame, timer, sourceMode = '', tagged = true;
+  let current, frame, timer, controller;
+  let sourceMode = '', tagged = true, generation = 0, renderToken = '';
   const sourceSelect = $('source-mode');
   const tagButton = $('url-tag');
   const address = $('preview-address');
   const children = $('collection-children');
   const screenshotButton = $('show-screenshot');
+  const top = $('top');
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
@@ -101,30 +103,50 @@
     const image = node('img', 'reference-screenshot', '');
     image.alt = title + ' source image';
     image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error', () => showMessage(fallback || 'The source image could not load.', 'unavailable'));
+    image.addEventListener('error', () => {
+      if (message.contains(image)) showMessage(fallback || 'The source image could not load.', 'unavailable');
+    }, { once: true });
     image.src = url;
     message.prepend(image);
     if (fallback) message.append(node('p', '', fallback));
   }
 
-  function finishFrame(text) {
+  function revealFrame() {
     device.dataset.state = 'ready';
     message.hidden = true;
-    status.textContent = text;
+    top.hidden = frame.dataset.scrollable !== 'true';
+    status.textContent = frame.dataset.previewStatus;
   }
 
-  // The existing V1 backend provides the pinned HTML relay; the viewer and catalogue live in V2.
+  function markFrame(text, scrollable = false) {
+    frame.dataset.loaded = 'true';
+    frame.dataset.previewStatus = text;
+    frame.dataset.scrollable = String(scrollable);
+    if (screenshotButton.getAttribute('aria-pressed') !== 'true') revealFrame();
+  }
+
+  // The V1 relay supplies original asset URLs and any HTML without a bundled V2 archive.
   const relay = 'https://veloryz.online';
   function sources(item) {
     const result = [];
-    if (item.localSource && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource))
-      result.push({kind:'archived',label:'Archived original HTML',url:new URL(item.localSource,relay).href});
-    if (item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath) && !item.originalHtmlPath.split('/').some(x=>x==='.'||x==='..'))
-      result.push({kind:'pinned',label:'Pinned original HTML',url:new URL(item.originalHtmlPath,relay).href});
+    if (item.v2Archive && /^assets\/original-html\/[a-z0-9-]+\.txt$/.test(item.v2Archive)) {
+      result.push({kind:'archive', label:'Archived original HTML', url:new URL(item.v2Archive, root).href,
+        base:new URL(item.localSource || item.originalHtmlPath, relay).href});
+    } else {
+      if (item.localSource && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource)) {
+        const url = new URL(item.localSource, relay).href;
+        result.push({kind:'relay-archived', label:'Archived original HTML', url, base:url});
+      }
+      if (item.originalHtmlPath && /^\/studio-original\/[a-z0-9-]+\/[a-z0-9-]+\/[a-zA-Z0-9_./-]+\.html$/.test(item.originalHtmlPath)
+        && !item.originalHtmlPath.split('/').some(part => part === '.' || part === '..')) {
+        const url = new URL(item.originalHtmlPath, relay).href;
+        result.push({kind:'relay-pinned', label:'Pinned original HTML', url, base:url});
+      }
+    }
     const live = safeExternal(item.liveDemo);
     if(live) result.push({kind:'live',label:'Publisher live website',url:live});
     if (!result.length && item.originalChildren?.length) {
-      const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
+      const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.v2Archive || x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
       if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name,childId:child.id});
     }
     return result;
@@ -152,68 +174,140 @@
     }
     children.hidden = !children.childElementCount;
   }
-  function load() {
+  function archiveDocument(html,base,token) {
+    if(typeof html!=='string'||html.length>5000000||!/<(?:!doctype\s+html|html\b)/i.test(html))throw Error('Not a complete original HTML document');
+    if(new URL(base).origin!=='https://veloryz.online')throw Error('Unexpected archive origin');
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    doc.querySelectorAll('base,meta[http-equiv],iframe,object,embed').forEach(n=>n.remove());
+    for(const n of doc.querySelectorAll('[src],[href],[poster]'))for(const key of ['src','href','poster']){
+      const val=n.getAttribute(key);if(!val||val.startsWith('#')||/^(data:|blob:|mailto:|tel:|javascript:)/i.test(val))continue;
+      try{
+        const relativeRoot=val.startsWith('/')&&!val.startsWith('//')&&!/^\/(studio-original|studio-preview-assets(?:-v2)?|veloryz-preview-motion-bridge)/.test(val)&&base.includes('/studio-original/');
+        const resolved=new URL(relativeRoot?val.slice(1):val,base);
+        if(resolved.protocol==='https:')n.setAttribute(key,resolved.href);
+      }catch{}
+    }
+    const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; script-src https: 'unsafe-inline' 'unsafe-eval'; style-src https: 'unsafe-inline'; img-src https: data: blob:; font-src https: data:; media-src https: blob: data:; connect-src https://veloryz.online https://raw.githubusercontent.com; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri https://veloryz.online; worker-src 'none'";
+    const b=doc.createElement('base');b.href=base;
+    const bridge=doc.createElement('script');
+    bridge.textContent="(()=>{const t="+JSON.stringify(token)+";function report(){const b=document.body;if(!b)return;parent.postMessage({type:'vz-archive-render',token:t,chars:(b.innerText||'').trim().length,children:b.children.length,height:b.scrollHeight},'*')}addEventListener('DOMContentLoaded',report);addEventListener('load',()=>{report();setTimeout(report,900)});addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='vz-archive-top'&&e.data.token===t)scrollTo(0,0)});})();";
+    doc.head.prepend(csp,b,bridge);
+    return '<!doctype html>\n'+doc.documentElement.outerHTML;
+  }
+
+  window.addEventListener('message', event => {
+    if (event.source !== frame?.contentWindow || event.origin !== 'null' ||
+      event.data?.type !== 'vz-archive-render' || event.data.token !== renderToken) return;
+    const {children, chars, height} = event.data;
+    if (children > 0 && (chars > 30 || height > 240)) {
+      clearTimeout(timer);
+      markFrame('Archived HTML displayed. Some publisher assets may still be unavailable.', true);
+    }
+  });
+
+  async function load() {
+    const seq = ++generation;
     clearTimeout(timer);
-    frame?.remove(); frame = null;
+    controller?.abort();
+    controller = null;
+    frame?.remove();
+    frame = null;
+    renderToken = '';
+    top.hidden = true;
+
     const source = sources(current).find(candidate => candidate.kind === sourceMode);
     const screenshotItem = source?.childId ? byId.get(source.childId) : current;
     const screenshot = screenshotFor(screenshotItem);
+    let issue = '';
+    const child = source?.childName ? source.childName + ' · ' : '';
+
+    const unavailable = (text, useScreenshot = true) => {
+      issue = text;
+      if (screenshotButton.getAttribute('aria-pressed') === 'true') return;
+      if (screenshot && useScreenshot) {
+        showScreenshot(screenshot, screenshotItem.name, text);
+        device.dataset.state = 'unavailable';
+      } else {
+        showMessage(text, 'unavailable');
+      }
+      status.textContent = child + (source ? 'Live preview unavailable' : 'No original preview available');
+    };
+
     screenshotButton.hidden = !source || !screenshot;
     screenshotButton.setAttribute('aria-pressed', 'false');
     screenshotButton.onclick = () => {
       const show = screenshotButton.getAttribute('aria-pressed') !== 'true';
       screenshotButton.setAttribute('aria-pressed', String(show));
       if (show) {
+        top.hidden = true;
         showScreenshot(screenshot, screenshotItem.name);
         status.textContent = 'Showing a static source image.';
       } else if (frame?.dataset.loaded) {
-        finishFrame('If the frame is blank, open the original website.');
+        revealFrame();
+      } else if (issue) {
+        unavailable(issue, false);
       } else {
         showMessage('Connecting to the original website…');
-        status.textContent = 'Loading original source';
+        status.textContent = child + 'Loading original source';
       }
     };
+
     $('reload').disabled = !source;
     tagButton.textContent = tagged ? 'Retry without tag' : 'Add URL tag';
-    address.value = source ? taggedUrl(source.url) : '';
-    link('open-demo', source ? address.value : '');
+    address.value = source ? taggedUrl(source.base || source.url) : '';
+    link('open-demo', source ? address.value : safeExternal(current.source));
+    $('open-demo').textContent = source ? 'Open original' : 'Open source';
     if (!source) {
-      const note = current.sourceAvailabilityNote || 'This design has a source reference. A live demo is unavailable.';
-      if (screenshot) {
-        showScreenshot(screenshot, current.name, note);
-        device.dataset.state = 'unavailable';
-      } else showMessage(note, 'unavailable');
-      status.textContent = 'No original preview available';
+      unavailable(current.sourceAvailabilityNote || 'This design has a source reference. A live demo is unavailable.');
       return;
     }
+
     showMessage('Connecting to the original website…');
-    const child = source.childName ? source.childName + ' · ' : '';
     status.textContent = child + 'Loading original source';
     const next = document.createElement('iframe');
     next.title = (source.childName || current.name) + ' original website';
-    const externalPublisher = source.kind==='live' && new URL(address.value).origin !== location.origin;
-    next.setAttribute('sandbox',externalPublisher?'allow-scripts allow-same-origin allow-modals allow-pointer-lock':'allow-scripts allow-modals allow-pointer-lock');
     next.referrerPolicy = 'no-referrer';
     next.allow = 'fullscreen';
-    next.src = address.value;
+    const externalPublisher = source.kind === 'live' && new URL(source.url).origin !== location.origin;
+    next.setAttribute('sandbox', externalPublisher
+      ? 'allow-scripts allow-same-origin allow-modals allow-pointer-lock'
+      : 'allow-scripts allow-modals allow-pointer-lock');
+
+    if (source.kind !== 'live') {
+      const request = new AbortController();
+      controller = request;
+      const fetchTimer = setTimeout(() => request.abort(), 12000);
+      try {
+        const response = await fetch(source.url, { credentials: 'omit', signal: request.signal });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const html = await response.text();
+        if (seq !== generation) return;
+        renderToken = crypto.randomUUID();
+        next.srcdoc = archiveDocument(html, source.base, renderToken);
+        frame = next;
+        device.append(next);
+        timer = setTimeout(() => {
+          if (seq === generation) unavailable('The archived source did not report visible content.');
+        }, 12000);
+      } catch {
+        if (seq === generation) unavailable('The archived source could not be loaded.');
+      } finally {
+        clearTimeout(fetchTimer);
+        if (controller === request) controller = null;
+      }
+      return;
+    }
+
+    next.src = taggedUrl(source.url);
     next.addEventListener('load', () => {
-      if (next !== frame) return;
+      if (next !== frame || seq !== generation) return;
       clearTimeout(timer);
-      next.dataset.loaded = 'true';
-      if (screenshotButton.getAttribute('aria-pressed') === 'true') return;
-      finishFrame(child + 'If the frame is blank, open the original website.');
+      markFrame(child + 'If the frame is blank, open the original website.');
     });
     frame = next;
     device.append(next);
     timer = setTimeout(() => {
-      if (next !== frame || screenshotButton.getAttribute('aria-pressed') === 'true') return;
-      showMessage('The source is taking longer to load.', 'unavailable');
-      const original = node('a', 'placeholder-link', 'Open original website');
-      original.href = address.value;
-      original.target = '_blank';
-      original.rel = 'noopener noreferrer';
-      message.append(original);
-      status.textContent = child + 'Still waiting for the original website';
+      if (seq === generation) unavailable('The publisher is taking longer to load.');
     }, 10000);
   }
   sourceSelect.addEventListener('change',()=>{sourceMode=sourceSelect.value;load();});
@@ -229,7 +323,7 @@
     document.title = item.name + ' · Design Preview · Veloryz Studio V2';
     const url = cardUrl(item.id);
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
-    link('use-design',new URL('create/planner/index.html?reference='+encodeURIComponent(item.id),root).href);
+    link('use-design',new URL('create/index.html?reference='+encodeURIComponent(item.id),root).href);
     link('design-details',new URL('design/'+encodeURIComponent(item.id)+'/index.html',root).href);
     const credit = safeExternal(item.originalLicenseUrl || item.source) || new URL('source-credits/index.html', root).href;
     $('current-credit').textContent = item.referenceBadge || 'Source reference';
@@ -283,6 +377,9 @@
   $('next').addEventListener('click',() => step(1));
   for (const button of presets) button.addEventListener('click',() => selectDevice(button.dataset.device,true));
   $('reload').addEventListener('click',load);
+  top.addEventListener('click', () => {
+    frame?.contentWindow?.postMessage({type:'vz-archive-top', token:renderToken}, '*');
+  });
   $('credits-button').addEventListener('click',() => credits.showModal());
   credits.addEventListener('close',() => $('credits-button').focus());
   const review = $('review-dialog');

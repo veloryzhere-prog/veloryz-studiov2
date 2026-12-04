@@ -167,7 +167,7 @@ def composed_home(records, relative):
             <div class="showcase-description">
               <h2>Turn an idea into a clear brief.</h2>
               <p>Define your project, design direction, scope and budget in the seven-step planner.</p>
-              <a href="create/planner/index.html">Open the detailed planner {arrow()}</a>
+              <a href="create/index.html">Open Project Creator {arrow()}</a>
             </div>
           </div>
         </div>

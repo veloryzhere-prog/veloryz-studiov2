@@ -16,6 +16,8 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
 def mock(route):
     if route.request.url.startswith(base): route.continue_()
+    elif route.request.resource_type=='fetch' and route.request.url.startswith('https://veloryz.online/'):
+        route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<!doctype html><html><head><title>QA fixture</title></head><body><main>Sandbox fixture for test only; not an original website.</main></body></html>')
     elif route.request.resource_type=='document':
         route.fulfill(status=200,content_type='text/html',body='<title>QA fixture — not original source</title><main>Sandbox fixture</main>')
     else: route.abort()
@@ -71,7 +73,7 @@ with sync_playwright() as pw:
         page.goto(base+'design/'+item['id']+'/index.html',wait_until='domcontentloaded')
         page.wait_for_selector('.info h1')
         assert page.locator('.info h1').inner_text()==item['name'],item['id']
-        assert page.locator('.buybox a.primary').get_attribute('href').endswith('reference='+item['id'])
+        assert page.locator('.buybox a.primary').get_attribute('href')==base+'create/index.html?reference='+item['id']
         assert page.locator('.media-panel a.primary').get_attribute('href').find('design='+item['id'])>=0
         assert '₹' in page.locator('.buybox .price').inner_text()
         width(page)
@@ -83,6 +85,23 @@ with sync_playwright() as pw:
             assert 'veloryz-studios' in page.locator('#preview-address').input_value()
         else:
             assert page.locator('#device').get_attribute('data-state')=='unavailable'
+    # Exact archived HTML, not a mock-generated demo. External assets are still intercepted.
+    titles=[]
+    for design_id in ('os-template-libraries-start-bootstrap-agency','os-template-libraries-start-bootstrap-freelancer'):
+        page.goto(base+'design/preview/index.html?design='+design_id,wait_until='domcontentloaded')
+        page.wait_for_selector('#device iframe',state='attached')
+        frame=page.locator('#device iframe')
+        assert 'allow-same-origin' not in frame.get_attribute('sandbox')
+        assert 'srcdoc' in frame.evaluate('(n) => Array.from(n.attributes).map(a=>a.name)')
+        inner=frame.element_handle().content_frame()
+        inner.wait_for_load_state('domcontentloaded')
+        title=inner.title()
+        assert 'Bootstrap Theme' in title,title
+        titles.append(title)
+    assert titles[0]!=titles[1],titles
+    page.locator('#use-design').click()
+    page.wait_for_url('**/create/index.html?reference=os-template-libraries-start-bootstrap-freelancer')
+    assert page.get_by_text('Start Bootstrap Freelancer',exact=True).first.is_visible()
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
     page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
     page.wait_for_selector('#review-dialog[open]')
@@ -126,4 +145,4 @@ with sync_playwright() as pw:
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('PASS: 110 exact product/preview routes, comparison, filters, saving, quote handoff, URL tag, review, source image, homepage links, desktop/tablet/mobile layout. External content used test fixtures.')
+print('PASS: 110 exact product/preview routes, comparison, filters, saving, quote handoff, URL tag, review, source image, distinct bundled archives, homepage links, desktop/tablet/mobile layout. External content used test fixtures.')
