@@ -245,11 +245,12 @@
   function card(item) {
     const cover = link(detail(item.id), artwork(item, { showLabel: true }), 'product-cover');
     cover.setAttribute('aria-label', 'View ' + item.name);
-    const action = link(preview(item.id), sourceAction(item, true), 'primary');
+    const action = link(preview(item.id), sourceAction(item, true) + ' ↗', 'primary');
     action.setAttribute('aria-label', sourceAction(item) + ': ' + item.name);
     return element('article', 'product', cover, saveButton(item),
       element('div', 'product-copy', element('span', 'meta', item.category),
         element('h3', '', link(detail(item.id), item.name)),
+        element('p', 'product-author', 'By ' + (item.author || 'Independent creator')),
         element('p', 'product-description', item.description),
         element('div', 'product-price', cost(item), badge(item)),
         element('div', 'card-actions', action, compareButton(item))));
@@ -273,7 +274,7 @@
       ['Motion & Components', 'UI components'],
     ];
     const heroIds = ['os-portfolio-and-agencies-8b-architecture', 'os-dashboards-and-saas-tabler',
-      'os-grocery-and-delivery-nextorders-food'];
+      'os-template-libraries-start-bootstrap-agency'];
     const selected = heroIds.map(id => byId.get(id)).filter(item => item && localImages.has(item.id));
     const featureRail = element('div', 'feature-wall', ...selected.map(feature));
     const form = element('form', 'search-form');
@@ -288,10 +289,10 @@
     const searchButton = element('button', '', 'Search');
     searchButton.type = 'submit';
     form.append(search, searchButton);
-    const copy = element('div', 'market-heading-copy', element('h1', '', 'Design marketplace'),
-      element('p', 'market-description', items.length + ' website and UI design references.'));
+    const copy = element('div', 'market-heading-copy', element('p','market-kicker','THE DESIGN COLLECTION'), element('h1', '', 'Design marketplace'),
+      element('p', 'market-description', 'Explore original websites and interfaces. Find a starting point for your next project.'), element('p','market-edition', items.length + ' references · Studio customization from ₹6,000'));
     const heading = element('section', 'market-heading', copy, form);
-    const featuredTitle = element('h2', '', 'Featured designs');
+    const featuredTitle = element('h2', '', 'Editor’s selection');
     featuredTitle.id = 'market-featured-title';
     const featuredStrip = element('section', 'market-featured', featuredTitle, featureRail);
     featuredStrip.setAttribute('aria-labelledby', featuredTitle.id);
@@ -466,7 +467,7 @@
       ['Recorded license', item.license || 'See source'], ['Preview option', sourceLabel(item)],
     ].map(([term, value]) => element('div', '', element('dt', '', term), element('dd', '', value))));
     const sourceLinks = element('div', 'source-links');
-    for (const [label, value] of [['Publisher demo', item.liveDemo], ['Original source and license', item.source]]) {
+    for (const [label, value] of [['Publisher demo', item.retiredDemo ? '' : item.liveDemo], ['Original source and license', item.source]]) {
       const href = safeExternal(value);
       if (href) sourceLinks.append(link(href, label, 'text-link'));
     }
@@ -478,7 +479,7 @@
     if (item.studioLicense) scope.append(element('p', '', item.studioLicense));
     scope.append(sourceLinks);
     const quote = element('aside', 'buybox', element('p', 'eyebrow', 'STUDIO CUSTOMIZATION'),
-      cost(item), element('p', '', 'Estimated starting price. Your quote depends on scope, integrations and asset costs.'),
+      cost(item), element('p', '', 'Starting estimate for VELORYZ services, not a purchase of third-party rights. Final scope and price are agreed in writing.'),
       link(brief(item.id), 'Use in my project brief', 'primary'),
       element('div', 'buy-actions', saveButton(item, true), compareButton(item)),
       link(url('payments/index.html'), 'Payments and milestones', 'text-link'),

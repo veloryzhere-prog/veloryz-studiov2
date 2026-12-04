@@ -1,0 +1,5 @@
+# Premium marketplace and footer
+
+Design research: Framer Marketplace (https://www.framer.com/marketplace/templates/), Webflow Marketplace (https://webflow.com/marketplace), Locomotive footer reference (https://www.footer.design/sites/locomotive), and Refokus contact (https://www.refokus.com/contact). Adopt category discovery, image-led cards, clearly named creator/source, quiet type, a contact-first footer and a short link hierarchy. No copied layouts or invented social proof.
+
+The existing 748 catalogue records, source statuses, saved/compare IDs, budget filters, responsive previews and brief handoff remain unchanged. Footer links retain privacy, terms, refund, cancellation, cookies and source credits. Shared HTML template is regenerated for market details and studio public pages by the existing build; authenticated external V1 portals are outside scope. Generated home/catalog/work are included for review. The browser QA now selects Case Study before testing it, matching the intentionally film-first homepage, and checks footer links. No claim of publisher preview availability or new license rights. Production deployment requires merge and passing checks.

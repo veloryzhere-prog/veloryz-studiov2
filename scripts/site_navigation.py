@@ -78,21 +78,9 @@ def menu(page, relative):
 
 
 def footer(page, relative):
-    groups = ''.join(f'<section><h2>{escape(title)}</h2>'+''.join(link(page,path,label,relative) for path,label in entries)+'</section>' for title,entries in GROUPS)
-    directory = ''.join('<li>'+link(page,path,label,relative)+'</li>' for _,path,_,_,_,label,_ in PUBLIC_ROUTES)
-    contacts = ('<div class="studio-footer-contact"><span>Projects &amp; collaborations</span>'+link(page,EMAIL,CONTACT_EMAIL,relative)+'</div>'
-        +'<div class="studio-footer-contact"><span>Support &amp; existing projects</span>'+link(page,SUPPORT,SUPPORT_EMAIL,relative)+'</div>'
-        +link(page,WA,'WhatsApp',relative,' target="_blank" rel="noopener noreferrer"'))
-    legal = ''.join(link(page,path,label,relative) for path,label in (
-        ('sitemap/index.html','Site map'),('source-credits/index.html','Source credits'),('trust-centre/index.html','Trust centre'),('privacy/index.html','Privacy'),('terms/index.html','Terms'),('refunds/index.html','Refunds'),('cancellation/index.html','Cancellation'),('cookies/index.html','Cookies')))
-    return f'''<footer class="studio-footer" data-cursor-tone="ink"><div class="studio-footer-inner">
-<div class="studio-footer-brand"><div class="studio-footer-identity"><a href="{relative(page,'index.html')}" aria-label="VELORYZ homepage"><img src="{relative(page,'assets/brand/wordmark.webp')}" alt="VELORYZ" width="174" height="53"></a><p>{escape(STUDIO_SUMMARY)}</p></div><div class="studio-footer-contact-list">{contacts}</div></div>
-{social_bar(page,relative)}
-<nav class="studio-footer-groups" aria-label="Footer">{groups}</nav>
-<details class="studio-footer-index"><summary>All public pages</summary><ul>{directory}</ul></details>
-<div class="studio-footer-legal"><p>© 2026 VELORYZ Studio</p><nav aria-label="Site information">{legal}</nav></div>
-{policy_highlights(page,relative)}
-</div></footer>'''
+    template = (Path(__file__).resolve().parents[1] / 'content/premium-footer.html').read_text(encoding='utf-8')
+    root = relative(page, 'index.html').removesuffix('index.html')
+    return template.replace('__ROOT__', escape(root, quote=True)).replace('__WA__', escape(WA, quote=True))
 
 
 def policy_highlights(page, relative):
