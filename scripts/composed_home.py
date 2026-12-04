@@ -66,14 +66,22 @@ def services(records):
 </li>''')
     return ''.join(cards)
 
+EDITORIAL_REEL = (
+    'os-portfolio-and-agencies-8b-design-studio',
+    'os-dashboards-and-saas-tabler',
+    'os-portfolio-and-agencies-8b-coworking',
+    'os-grocery-and-delivery-8b-restaurant-site',
+    'os-portfolio-and-agencies-8b-creative-agency',
+)
+
 def carousel_section(records):
     panels = ''.join(f'''<li class="depth-carousel-card" data-title="{e(records[key]['name'])}" data-file="{e(records[key]['path'])}">
-      <a href="{e(records[key]['path'])}"><img src="{asset(key)}" alt="" width="640" height="405" loading="lazy" decoding="async"><span>{e(records[key]['name'])}</span></a></li>''' for key,*_ in FEATURED)
-    return f'''<section id="carousel" class="home-depth" data-cursor-tone="paper" data-home-carousel>
-    <div class="wrap"><header class="chapter-heading"><div><p class="eyebrow">THE EDITORIAL REEL</p><h2>Six perspectives.<br>One next idea<span>.</span></h2></div><p>Scroll through six design references, then open one to inspect its layout.</p></header>
+      <a href="{e(records[key]['path'])}"><img src="{asset(key)}" alt="" width="640" height="405" loading="lazy" decoding="async"><span>{e(records[key]['name'])}</span></a></li>''' for key in EDITORIAL_REEL)
+    return f'''<section id="carousel" aria-label="spatial reel" class="home-depth" data-cursor-tone="paper" data-home-carousel>
+    <div class="wrap"><header class="chapter-heading"><div><p class="eyebrow">MOTION LAB / EDITORIAL REEL</p><h2>A different<br>point of view<span>.</span></h2></div><p>Explore five additional design references through a spatial interface. Open any design to see its original source and details.</p></header>
       <div class="depth-carousel-stage"><div class="depth-carousel-sticky">
-        <div class="depth-carousel-viewport"><ol class="depth-carousel-wheel" aria-label="Featured designs">{panels}</ol></div>
-        <div class="depth-carousel-caption"><div><button type="button" data-carousel-step="-1" aria-label="Previous design">{arrow('back')}</button><button type="button" data-carousel-step="1" aria-label="Next design">{arrow('next')}</button></div><strong data-carousel-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</strong><a class="home-button gallery-open" data-carousel-open href="{e(records[FEATURED[0][0]]['path'])}">Inspect design {arrow()}</a></div>
+        <div class="depth-carousel-viewport"><ol class="depth-carousel-wheel" aria-label="Additional design references">{panels}</ol></div>
+        <div class="depth-carousel-caption"><div><button type="button" data-carousel-step="-1" aria-label="Previous design">{arrow('back')}</button><button type="button" data-carousel-step="1" aria-label="Next design">{arrow('next')}</button></div><strong data-carousel-name aria-live="polite">{e(records[EDITORIAL_REEL[0]]['name'])}</strong><a class="home-button gallery-open" data-carousel-open href="{e(records[EDITORIAL_REEL[0]]['path'])}">Inspect design {arrow()}</a></div>
       </div></div>
     </div></section>'''
 
@@ -102,7 +110,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=studio-film-4')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=editorial-20261205')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -116,22 +124,22 @@ def composed_home(records, relative):
 <body class="composition-page" data-root="./" data-source="8">
 <a href="#main" class="home-skip">Skip to content</a>
 <div class="home-progress" aria-hidden="true"></div>
-{header('index.html', relative, primary=(('work/index.html', 'Work'), ('#services', 'Services'), ('#process', 'Process'), ('design/index.html', 'Design library'), ('docs/index.html', 'Docs')))}
+{header('index.html', relative, primary=(('work/index.html', 'Work'), ('#services', 'Services'), ('design/index.html', 'Design library'), ('docs/index.html', 'Docs')))}
 <main id="main" tabindex="-1">
   <section id="hero" class="home-hero">
     <div class="wrap home-hero-grid">
       <div class="hero-editorial">
-        <p class="eyebrow">VELORYZ STUDIO · DIGITAL DESIGN &amp; ENGINEERING · INDIA</p>
+        <p class="eyebrow">INDEPENDENT CREATIVE STUDIO · INDIA</p>
         <h1 class="hero-word">Websites worth<br><span class="hero-word-focus">remembering.</span></h1>
-        <p class="hero-description">Considered design and production-ready engineering, from your first brief through launch and agreed code handover.</p>
+        <p class="hero-description">We design and build websites, digital products and expressive interactive experiences — from first idea to launch.</p>
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="home-button hero-link">Explore studio work {arrow()}</a></div>
-        <p class="hero-index" aria-label="Studio commitments"><span>Written milestones</span><span>Staging reviews</span><span>Agreed code handover</span></p>
+        <span class="hero-brand-signature" aria-hidden="true"><img src="assets/brand/veloryz-mark.svg" alt="" width="28" height="28"><span>Design × Engineering × Motion</span></span><p class="hero-index" aria-label="Studio commitments"><span>Written milestones</span><span>Staging reviews</span><span>Agreed code handover</span></p>
       </div>
       <div class="hero-art" data-hero-art>
         <div class="hero-showcase-tabs" role="tablist" aria-label="Explore the studio">
-          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">01 / Studio work</button>
-          <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">02 / Project creator</button>
-          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">03 / VELORYZ Studio</button>
+          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">Studio work</button>
+          <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">Project creator</button>
+          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">VELORYZ Studio</button>
         </div>
         <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work" hidden>
           <div class="showcase-project">
@@ -180,14 +188,51 @@ def composed_home(records, relative):
     </nav>
   </div>
 
-  <section id="services" class="home-services">
+  <section id="services" aria-label="capabilities" class="home-services">
     <div class="wrap home-services-grid">
       <header class="chapter-heading service-heading"><p class="eyebrow">What we do</p><h2>From direction<br>to delivery<span>.</span></h2><p>Design and engineering from the first layout through release.</p><a href="services/index.html" class="text-link">Explore services {arrow()}</a></header>
       <ol class="service-stack" data-onda-deck>{services(records)}</ol>
     </div>
   </section>
 
-  <section id="starting-prices" class="home-capabilities">
+  <section id="engineering-lab" aria-label="design library" class="home-work" data-cursor-tone="paper">
+    <div class="wrap"><span id="library" class="route-anchor"></span><span id="work" class="route-anchor"></span>
+      <header class="chapter-heading work-heading"><div><p class="eyebrow">DESIGN LIBRARY / CURATED REFERENCES</p><h2>Find your<br>visual direction<span>.</span></h2></div><p>Browse credited independent design references. Explore the composition, compare directions and choose a starting point for your own brief.</p></header>
+      <div class="home-gallery" data-home-gallery>
+        <div class="gallery-toolbar">
+          <div class="gallery-modes" role="group" aria-label="Gallery view"><button type="button" data-view-mode="reel" aria-pressed="false">Reel</button><button type="button" data-view-mode="orbit" aria-pressed="true">Orbit</button></div>
+          <div class="gallery-navigation"><span class="gallery-position" data-gallery-position aria-hidden="true">1 / {len(FEATURED)}</span><button type="button" data-gallery-step="-1" aria-label="Previous project">{arrow('back')}</button><button type="button" data-gallery-step="1" aria-label="Next project">{arrow('next')}</button></div>
+        </div>
+        <div class="home-gallery-stage" data-gallery-mode="orbit" data-pointer-mode="Drag" tabindex="0" aria-label="Design gallery. Use left and right arrows to change the design.">
+          <img class="gallery-neighbor gallery-neighbor-prev" alt="" aria-hidden="true" width="500" height="315" loading="lazy">
+          <div class="gallery-art"><img src="{asset(FEATURED[0][0])}" alt="8B Architecture source preview" width="1200" height="750" decoding="async"></div>
+          <img class="gallery-neighbor gallery-neighbor-next" alt="" aria-hidden="true" width="500" height="315" loading="lazy">
+        </div>
+        <div class="gallery-caption"><div><p class="eyebrow" data-gallery-category>Architecture</p><h3 data-gallery-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</h3></div><a href="{e(records[FEATURED[0][0]]['path'])}" data-gallery-open data-project-open class="home-button gallery-open">Open design {arrow()}</a></div>
+      </div>
+      <div class="project-index">
+        <div class="project-index-head"><h3>Explore the collection</h3><div role="group" aria-label="Project index layout"><button type="button" data-project-layout="grid" aria-pressed="true">Grid</button><button type="button" data-project-layout="list" aria-pressed="false">List</button></div></div>
+        <ol class="project-files" data-layout="grid">{feature_cards(records)}</ol>
+      </div>
+      <a class="text-link all-designs" href="design/index.html">Browse the full design library {arrow()}</a>
+    </div>
+  </section>
+
+  <section id="process" aria-label="project journey" class="home-process">
+    <span id="studio" class="route-anchor"></span>
+    <div class="wrap">
+      <header class="chapter-heading"><div><p class="eyebrow">THE PROCESS</p><h2>Clear decisions from<br>brief to handover<span>.</span></h2></div><p>Four reviewable milestones, with clear decisions and deliverables at each step.</p></header>
+      <ol class="process-grid">
+        <li><span class="process-number">01</span><h3>Discover</h3><p>Agree on audience, goals, deliverables, budget and timing.</p><details><summary>Written scope and milestone schedule</summary><p>Define what is included, the launch target and who approves each milestone.</p></details></li>
+        <li><span class="process-number">02</span><h3>Design</h3><p>Review the visual direction, responsive layouts and key flows.</p><details><summary>Reviewable design direction</summary><p>Review priority screens and give consolidated feedback before the build.</p></details></li>
+        <li><span class="process-number">03</span><h3>Build</h3><p>Test the agreed features on staging across devices and input methods.</p><details><summary>Live staging build</summary><p>Check responsive layout, keyboard access and the integrations included in your scope.</p></details></li>
+        <li><span class="process-number">04</span><h3>Deliver</h3><p>Confirm launch, agreed files, account access and documentation.</p><details><summary>Launch and handover pack</summary><p>After approval and final payment, receive the agreed repository access, files and launch notes.</p></details></li>
+      </ol>
+      <a href="process/index.html" class="text-link">Explore the full process {arrow()}</a>
+    </div>
+  </section>
+
+  <section id="starting-prices" aria-label="investment" class="home-capabilities">
       <div class="wrap">
       <header class="chapter-heading">
       <div>
@@ -223,48 +268,21 @@ def composed_home(records, relative):
       </div>
       </section>
 
-  <section id="process" class="home-process">
-    <span id="studio" class="route-anchor"></span>
+  <section id="scarf" aria-label="signature motion" class="home-scarf" data-cursor-tone="ink">
     <div class="wrap">
-      <header class="chapter-heading"><div><p class="eyebrow">THE PROCESS</p><h2>Clear decisions from<br>brief to handover<span>.</span></h2></div><p>Clear decisions from the first conversation through launch.</p></header>
-      <ol class="process-grid">
-        <li><span class="process-number">01</span><h3>Discover</h3><p>Agree on audience, goals, deliverables, budget and timing.</p><details><summary>Written scope and milestone schedule</summary><p>Define what is included, the launch target and who approves each milestone.</p></details></li>
-        <li><span class="process-number">02</span><h3>Design</h3><p>Review the visual direction, responsive layouts and key flows.</p><details><summary>Reviewable design direction</summary><p>Review priority screens and give consolidated feedback before the build.</p></details></li>
-        <li><span class="process-number">03</span><h3>Build</h3><p>Test the agreed features on staging across devices and input methods.</p><details><summary>Live staging build</summary><p>Check responsive layout, keyboard access and the integrations included in your scope.</p></details></li>
-        <li><span class="process-number">04</span><h3>Deliver</h3><p>Confirm launch, agreed files, account access and documentation.</p><details><summary>Launch and handover pack</summary><p>After approval and final payment, receive the agreed repository access, files and launch notes.</p></details></li>
-      </ol>
-      <a href="process/index.html" class="text-link">Explore the full process {arrow()}</a>
+      <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>A signature study in form, rhythm and material. Scroll through the folds or inspect individual frames.</p></header>
+      <div class="scarf-scroll" data-scarf-scroll>
+        <figure class="scarf-sticky">
+          <div class="scarf-fabric" data-pointer-mode="Scrub"><img src="assets/frame-cut/frames/000.webp" id="scarf-frame" alt="The VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy"></div>
+          <figcaption class="scarf-toolbar"><label for="scarf-scrub">Scarf timeline</label><input type="range" id="scarf-scrub" min="0" max="999" step="1" value="0" aria-valuetext="Frame 1 of 1000"><button type="button" data-scarf-play aria-label="Play scarf sequence" hidden>Play</button><span class="scarf-position" aria-hidden="true">1 / 1000</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <section id="engineering-lab" class="home-work" data-cursor-tone="paper">
-    <div class="wrap"><span id="library" class="route-anchor"></span><span id="work" class="route-anchor"></span>
-      <header class="chapter-heading work-heading"><div><p class="eyebrow">ENGINEERING LAB / DESIGN LIBRARY</p><h2>Explore. Test.<br>Choose a direction<span>.</span></h2></div><p>Explore 110 credited open-source references for your brief, then try the studio’s experiments in scroll, light and interaction.</p></header>
-      <div class="home-gallery" data-home-gallery>
-        <div class="gallery-toolbar">
-          <div class="gallery-modes" role="group" aria-label="Gallery view"><button type="button" data-view-mode="reel" aria-pressed="false">Reel</button><button type="button" data-view-mode="orbit" aria-pressed="true">Orbit</button></div>
-          <div class="gallery-navigation"><span class="gallery-position" data-gallery-position aria-hidden="true">1 / {len(FEATURED)}</span><button type="button" data-gallery-step="-1" aria-label="Previous project">{arrow('back')}</button><button type="button" data-gallery-step="1" aria-label="Next project">{arrow('next')}</button></div>
-        </div>
-        <div class="home-gallery-stage" data-gallery-mode="orbit" data-pointer-mode="Drag" tabindex="0" aria-label="Design gallery. Use left and right arrows to change the design.">
-          <img class="gallery-neighbor gallery-neighbor-prev" alt="" aria-hidden="true" width="500" height="315" loading="lazy">
-          <div class="gallery-art"><img src="{asset(FEATURED[0][0])}" alt="8B Architecture source preview" width="1200" height="750" decoding="async"></div>
-          <img class="gallery-neighbor gallery-neighbor-next" alt="" aria-hidden="true" width="500" height="315" loading="lazy">
-        </div>
-        <div class="gallery-caption"><div><p class="eyebrow" data-gallery-category>Architecture</p><h3 data-gallery-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</h3></div><a href="{e(records[FEATURED[0][0]]['path'])}" data-gallery-open data-project-open class="home-button gallery-open">Open design {arrow()}</a></div>
-      </div>
-      <div class="project-index">
-        <div class="project-index-head"><h3>Three directions to explore</h3><div role="group" aria-label="Project index layout"><button type="button" data-project-layout="grid" aria-pressed="true">Grid</button><button type="button" data-project-layout="list" aria-pressed="false">List</button></div></div>
-        <ol class="project-files" data-layout="grid">{feature_cards(records)}</ol>
-      </div>
-      <a class="text-link all-designs" href="design/index.html">Browse the full design library {arrow()}</a>
-    </div>
-  </section>
-
-  {carousel_section(records)}
-
-  <section id="motion" class="home-motion">
+  <section id="motion" aria-label="interactive research" class="home-motion">
     <div class="wrap">
-      <header class="chapter-heading"><div><p class="eyebrow">Interactive studies</p><h2>Step inside<span>.</span></h2></div><p>Walk through the rooms, turn the scarf, or try the light field.</p></header>
+      <header class="chapter-heading"><div><p class="eyebrow">Interactive studies</p><h2>Step inside<span>.</span></h2></div><p>Explore the studio’s interactive research in space, light and movement.</p></header>
       <div class="room-workbench">
         <div class="room-tabs" role="tablist" aria-label="Motion studies" aria-orientation="vertical">{room_tabs()}</div>
         <div id="home-motion-current" class="room-frame" role="tabpanel" aria-labelledby="home-tab-corridor" data-cursor-tone="ink">
@@ -276,19 +294,9 @@ def composed_home(records, relative):
     </div>
   </section>
 
-  <section id="scarf" class="home-scarf" data-cursor-tone="ink">
-    <div class="wrap">
-      <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>Scroll through the scarf’s folds, or use the timeline to inspect a frame.</p></header>
-      <div class="scarf-scroll" data-scarf-scroll>
-        <figure class="scarf-sticky">
-          <div class="scarf-fabric" data-pointer-mode="Scrub"><img src="assets/frame-cut/frames/000.webp" id="scarf-frame" alt="The VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy"></div>
-          <figcaption class="scarf-toolbar"><label for="scarf-scrub">Scarf timeline</label><input type="range" id="scarf-scrub" min="0" max="999" step="1" value="0" aria-valuetext="Frame 1 of 1000"><button type="button" data-scarf-play aria-label="Play scarf sequence" hidden>Play</button><span class="scarf-position" aria-hidden="true">1 / 1000</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
+  {carousel_section(records)}
 
-  <section id="trust" class="home-trust">
+  <section id="trust" aria-label="studio commitments" class="home-trust">
       <div class="wrap">
       <header class="chapter-heading">
       <div>
@@ -316,9 +324,9 @@ def composed_home(records, relative):
       </div>
       </section>
 
-  <section id="contact" class="home-contact" data-cursor-tone="ink">
+  <section id="contact" aria-label="start a conversation" class="home-contact" data-cursor-tone="ink">
     <div class="wrap home-contact-grid" data-sillage-desks>
-      <div><p class="eyebrow">Start a conversation</p><h2>Have a project in mind?<br>Let’s scope it clearly<span>.</span></h2><p>Share what you want to build, who it is for, your ideal timeline and your budget range. For new projects and collaborations, write to <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
+      <div><p class="eyebrow">Start a conversation</p><h2>Let’s make<br>something memorable<span>.</span></h2><p>Start with an idea. We’ll help turn it into a considered brief, a clear scope and a plan for launch. For projects and collaborations, write to <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
       <div class="contact-channels">{channels('index.html',relative)}<button type="button" data-desk-open="assistant" class="text-link">Ask the studio guide {arrow()}</button></div>
     </div>
   </section>
