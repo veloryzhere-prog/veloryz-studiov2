@@ -125,7 +125,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=hero-gesture-20261205')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=clean-motion-20261205')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1')
@@ -230,7 +230,7 @@ def composed_home(records, relative):
 <div class="gallery-gesture" data-gallery-gesture>
   <span class="gallery-gesture-visual" aria-hidden="true"><svg class="gallery-gesture-fallback" viewBox="0 0 64 48" width="64" height="48" fill="none"><path d="M8 10h48M8 10l6-5M8 10l6 5M56 10l-6-5m6 5-6 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 31V18a3 3 0 0 1 6 0v10l2-3a3 3 0 0 1 5 2 3 3 0 0 1 5 3 3 3 0 0 1 5 3v3c0 6-4 10-10 10h-6c-4 0-7-2-9-5l-6-8a3 3 0 0 1 5-3l3 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><video class="gallery-gesture-video" muted playsinline preload="none" tabindex="-1" data-gesture-src="https://assets-v2.lottiefiles.com/a/42e8382a-118a-11ee-af82-63232fbe2b1c/bTfY8vRiEn.mp4" aria-hidden="true"></video></span>
   <div class="gallery-gesture-copy"><strong data-gesture-title>Drag left or right to rotate</strong><span id="gallery-gesture-instructions">Swipe, drag, or use the left and right arrow keys.</span></div>
-  <span class="gallery-gesture-credit"><a href="https://lottiefiles.com/free-animation/swipe-left-right-azUkplFFWo" target="_blank" rel="noopener noreferrer" aria-label="Swipe left right animation by Tam Do on LottieFiles">Animation by Tam Do</a></span>
+
 </div>
         <div class="gallery-caption"><div><p class="eyebrow" data-gallery-category>Architecture</p><h3 data-gallery-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</h3></div><a href="{e(records[FEATURED[0][0]]['path'])}" data-gallery-open data-project-open class="home-button gallery-open">Open design {arrow()}</a></div>
       </div>

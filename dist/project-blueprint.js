@@ -171,4 +171,4 @@ render();persist();
 
 
 /* Shared motion atlas; resolved relative to this deployed script (also on nested routes). */
-(()=>{const source=document.currentScript?.src;if(!source||document.querySelector('script[data-veloryz-vector]'))return;const s=document.createElement('script');s.dataset.veloryzVector='1';s.src=new URL('vector-motion.js?v=1',source).href;s.async=true;document.head.append(s)})();
+(()=>{const source=document.currentScript?.src;if(!source||document.querySelector('script[data-veloryz-vector]'))return;const s=document.createElement('script');s.dataset.veloryzVector='1';s.src=new URL('vector-motion.js?v=clean-motion-20261205',source).href;s.async=true;document.head.append(s)})();

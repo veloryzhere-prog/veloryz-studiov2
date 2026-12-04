@@ -3,7 +3,7 @@
 'use strict';
 if(window.VeloryzVectorMotion)return;window.VeloryzVectorMotion=true;
 const origin=new URL('.',document.currentScript.src);
-const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('vector-motion.css?v=1',origin);document.head.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('vector-motion.css?v=clean-motion-20261205',origin);document.head.append(css);
 const prefs=matchMedia('(prefers-reduced-motion: reduce)');
 const allowed=()=>{if(prefs.matches||['paused','reduced'].includes(document.documentElement.dataset.motion))return false;try{return localStorage.getItem('veloryz-motion-preference')!=='paused'}catch{return true}};
 const paths={
@@ -52,7 +52,7 @@ function sourcePreview(node,id){
  const wrap=document.createElement('div');wrap.className='vm-source';
  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='none';v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.className='vm-source-video';
  const fallback=svg(id==='checklist'?'review':id==='website'?'project':id,'vm-vector vm-fallback');wrap.append(fallback,v);
- const link=document.createElement('a');link.className='vm-source-credit';link.href=a.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Motion by '+a.creator;wrap.append(link);node.append(wrap);
+ node.append(wrap);
  let started=false;
  function start(){if(started||!allowed())return;started=true;v.src=a.preview;v.play().catch(()=>{});}
  v.addEventListener('playing',()=>wrap.classList.add('vm-playing'));v.addEventListener('error',()=>{wrap.classList.remove('vm-playing');v.removeAttribute('src')});
@@ -81,8 +81,8 @@ function layout(){
 }
 function gallery(){
  if(!document.body.classList.contains('studio-motion-hub')||document.querySelector('.vm-gallery'))return;
- const section=document.createElement('section');section.className='vm-gallery';const title=document.createElement('h2');title.textContent='LottieFiles motion library';const intro=document.createElement('p');intro.textContent='Explore seven credited free animations. Each official player loads only when requested.';section.append(title,intro);const grid=document.createElement('div');grid.className='vm-gallery-grid';section.append(grid);
- for(const a of assets){const card=document.createElement('article');const figure=document.createElement('div');figure.className='vm-gallery-art';figure.append(svg(a.id==='checklist'?'review':a.id==='success'?'review':a.id==='website'?'project':a.id));const h=document.createElement('h3');h.textContent=a.title;const credit=document.createElement('a');credit.href=a.source;credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent=a.creator+' · Lottie Simple License';const button=document.createElement('button');button.type='button';button.textContent='Play Lottie preview';button.addEventListener('click',()=>{if(figure.querySelector('iframe')){figure.querySelector('iframe').remove();button.textContent='Play Lottie preview';return}const iframe=document.createElement('iframe');iframe.title=a.title+' by '+a.creator;iframe.src=a.embed;iframe.loading='lazy';iframe.referrerPolicy='no-referrer';iframe.setAttribute('sandbox','allow-scripts allow-same-origin');figure.append(iframe);button.textContent='Close preview'});card.append(figure,h,credit,button);grid.append(card)}
+ const section=document.createElement('section');section.className='vm-gallery';const title=document.createElement('h2');title.textContent='Motion studies';const intro=document.createElement('p');intro.textContent='Explore seven motion studies. Each animation preview loads only when requested.';section.append(title,intro);const grid=document.createElement('div');grid.className='vm-gallery-grid';section.append(grid);
+ for(const a of assets){const card=document.createElement('article');const figure=document.createElement('div');figure.className='vm-gallery-art';figure.append(svg(a.id==='checklist'?'review':a.id==='success'?'review':a.id==='website'?'project':a.id));const h=document.createElement('h3');h.textContent=a.title;const button=document.createElement('button');button.type='button';button.textContent='Play animation';button.addEventListener('click',()=>{if(figure.querySelector('video')){const current=figure.querySelector('video');current.pause();current.remove();button.textContent='Play animation';return}const player=document.createElement('video');player.className='vm-gallery-video';player.src=a.preview;player.controls=true;player.muted=true;player.playsInline=true;player.preload='metadata';player.setAttribute('aria-label',a.title+' animation preview');figure.append(player);button.textContent='Close preview';if(allowed())player.play().catch(()=>{})});card.append(figure,h,button);grid.append(card)}
  const main=document.querySelector('main');if(main)main.append(section);else document.querySelector('footer')?.before(section);
 }
 function halt(){if(!allowed()||document.hidden){animations.forEach(a=>a.cancel());animations.clear();videos.forEach((_,v)=>v.pause())}}
