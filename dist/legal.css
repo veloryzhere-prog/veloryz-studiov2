@@ -80,3 +80,12 @@
 @media(min-width:761px){.legal-toc{padding-top:3px}}
 @media(prefers-reduced-motion:reduce){.legal-document *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{@page{size:A4;margin:18mm}.studio-header,.studio-footer,.studio-menu,.studio-menu-trigger,.studio-pointer,.pointer-tap,.studio-motion-toggle,.studio-motion-prompt,.legal-reading-progress,.legal-tabs,.legal-toc,.legal-document-end,.legal-breadcrumb,.studio-desk,.atlas-progress{display:none!important}.legal-document{padding:0;max-width:none;font-size:10pt}.legal-hero{padding:0 0 24px;text-align:left}.legal-hero h1{margin:0 0 12px;font-size:30pt}.legal-metadata{font-size:9pt}.legal-reader-layout{display:block;padding:0}.legal-content{max-width:none}.legal-lead{font-size:14pt}.legal-overview{margin-bottom:24px}.legal-overview ul{grid-template-columns:repeat(3,minmax(0,1fr))}.legal-overview li p{font-size:9pt}.legal-section{padding-bottom:20px}.legal-section h2{font-size:14pt;break-after:avoid}.legal-section p,.legal-section li{font-size:10pt;line-height:1.65;orphans:3;widows:3}.legal-table-wrap{overflow:visible}.legal-section table{min-width:0;font-size:9pt}.legal-section tr{break-inside:avoid}.legal-sources a{font-size:9pt}.legal-sources a:after{content:' (' attr(href) ')';font-size:8pt;overflow-wrap:anywhere}.legal-contact-panel{display:none}}
+
+/* Retain minimal legal design, improve reading measure and scannability. */
+.legal-content{max-width:700px}
+.legal-section{padding-bottom:clamp(26px,3vw,42px)}
+.legal-section h2{font-size:clamp(20px,2vw,24px);line-height:1.3}
+.legal-section p,.legal-section li{color:#4f4f4f;line-height:1.85}
+.legal-toc li a{padding-block:4px;line-height:1.5}
+.legal-toc li a[aria-current=location]{text-decoration-thickness:2px}
+@media(max-width:480px){.legal-hero h1{font-size:clamp(38px,11vw,52px);overflow-wrap:anywhere}.legal-section h2{font-size:21px}}

@@ -403,7 +403,7 @@ def legacy_assets(page, markup):
         m[1]+'="'+relative(page,m[2])+'"' if urlsplit(m[2]).path and not urlsplit(m[2]).scheme else m[0]),markup)
 
 def project_page(r):
-    planner='<section class="atlas-band"><div class="trust-card"><h2>Build a complete project brief</h2><p>Use the seven-stage planner for business context, design, scope, budget and contact details. Submit the full brief to the same studio inbox.</p>'+a(r['path'],'create/planner/index.html','Open detailed project planner','atlas-button solid')+'</div></section>'
+    planner='<section class="atlas-band project-entry" aria-label="Guided project planner"><div class="project-entry-card"><div><p class="project-entry-label">Recommended route</p><h2>Shape your project, step by step.</h2><p>Build a complete brief with the studio planner. Define your business, design direction, requirements, budget and timeline before sharing it with us.</p>'+a(r['path'],'create/planner/index.html','Start the guided planner','atlas-button solid')+'<p class="project-entry-note">Seven stages · Save your draft · No payment at this stage</p></div><ol class="project-entry-steps" aria-label="Planner stages"><li><span>01</span><strong>Project &amp; business context</strong></li><li><span>02</span><strong>Design direction &amp; references</strong></li><li><span>03</span><strong>Scope &amp; investment</strong></li><li><span>04</span><strong>Contact &amp; review your brief</strong></li></ol></div></section>'
     return doc_shell(r, intro(r) + planner + brief_form(r['path'], relative, active), scripts=('workflow-transport.js?v=milestone-20261204','vendor/creator/creator-proposal.js?v=milestone-20261204','trust-pages.js',))
 
 def article_url(page, raw):

@@ -174,7 +174,7 @@ def composed_home(records, relative):
 
   <div class="home-directory">
     <nav class="wrap hero-directory" aria-label="Popular destinations">
-      <a href="design/index.html"><span><strong>Design library</strong><small>110 credited design references</small></span>{arrow()}</a>
+      <a href="design/index.html"><span><strong>Design library</strong><small>Curated designs and original sources</small></span>{arrow()}</a>
       <a href="docs/index.html"><span><strong>Documentation</strong><small>Project and studio guides</small></span>{arrow()}</a>
       <a href="help/studio/index.html"><span><strong>Help centre</strong><small>Answers and support</small></span>{arrow()}</a>
     </nav>
