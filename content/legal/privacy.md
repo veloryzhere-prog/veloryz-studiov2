@@ -1,91 +1,103 @@
-## Who this policy covers
+# Privacy Policy
 
-This policy explains how VELORYZ Studio handles personal information in connection with this website, project enquiries, studio communications and agreed design or development services. VELORYZ Studio is an independent creative and software studio operating out of India. For a commissioned project, the service provider's legal identity, contact details and any applicable registration details are identified in the written project agreement and invoice.
+**VELORYZ Studio · Proposed policy VLZ-PRIVACY-2.0**  
+Effective date: [insert actual publication date after approval]. Review draft dated 5 December 2026. The bracketed fields must be completed before publication.
 
-For privacy requests or concerns, contact **help@veloryz.online**. For a new project or collaboration, use **contact@veloryz.online**. These channels are different from a third-party demo, a local guide assistant or an unsent brief.
+## 1. Who is responsible for your information?
 
-This notice describes the Studio V2 website and related studio communications. The private client workspace stays on veloryz.online and handles sign-in and project access there. A linked service or external provider may have an additional notice for its own processing. We identify the relevant service when you move to it.
+VELORYZ Studio is the trading name used for digital design, development and related services in India. The responsible operator is [verified legal name and legal form], with its business address at [verified business correspondence address]. For privacy requests and complaints, email [help@veloryz.online](mailto:help@veloryz.online). The designated privacy/grievance contact is [verified name, designation and required contact details]. New-project correspondence may be sent to [contact@veloryz.online](mailto:contact@veloryz.online).
 
-## Information you choose to share
+This notice covers personal information processed by the studio for its public website, project enquiries, client communications, billing, delivery, support and related operations. A separate product, external assistant, client-managed website or third-party preview may have its own notice. Where we process personal data on a client's instructions, the applicable project agreement and data-processing terms define our role; the client remains responsible for its own privacy obligations.
 
-The short enquiry asks for a name or alias, work email, project name and goal, project type, optional reference design ID, target timeline and budget range. The optional detailed planner also asks about business context, audience, design, materials, pages, features, technical needs, later phases and contact preferences. We use the information you choose to send to discuss your project and reply. A message sent through WhatsApp may also reveal the sender’s account details to the studio.
+## 2. Privacy at a glance
 
-Once a project is agreed, we may receive authorised contact details, brand and content assets, specifications, approvals, billing details, payment references and support messages. We use these to carry out the agreement and manage the project.
+We request information relevant to providing and administering a service. You may browse public material without commissioning a project. Preparing a brief is not a binding purchase. External messaging or payment services may receive information when you choose to use them. We do not sell or rent personal information. We will not treat a project enquiry as permission to send confidential content to unrelated AI tools or subscribe you to optional marketing. The details and exceptions below explain how these commitments apply.
 
-Do not include passwords, private API keys, OTPs, UPI PINs, full payment-card details, government identity documents or confidential customer records in an ordinary enquiry, preview or guide conversation. If restricted information is genuinely needed for agreed work, we arrange a suitable access or transfer method first.
+## 3. Information and why it is needed
 
-## Brief handoff and motion preferences
+| Category | Examples | Purpose |
+|---|---|---|
+| Contact and enquiry | Name, email, voluntarily supplied phone or business details | Reply, prepare a scope and arrange consultation |
+| Project and collaboration | Brief, references, files, approvals, project correspondence | Design, implement, review and hand over agreed work |
+| Account and access | Invitation status, membership, authentication metadata if applicable | Grant and protect authorised project access |
+| Commercial | Invoice details, amount, payment or refund reference, tax information if required | Payment verification, accounting and dispute handling |
+| Technical | IP address, browser/device information, timestamps, request logs | Serve pages, troubleshoot, prevent abuse and secure systems |
+| Local storage | Draft content, preferences, session state if used | Preserve relevant interface state and choices |
+| Support and rights requests | Issue description, relevant project reference, verification and resolution record | Resolve complaints, fulfil requests and maintain accountability |
 
-Selecting Submit sends the reviewed brief and contact details to the existing private VELORYZ backend in Supabase. New V2 submissions automatically create or link a private client workspace. One combined email is attempted through the configured Gmail service, containing the project reference, submitted details, a single-use login code and an attached PDF brief summary. The code opens only the submitted project and expires after 14 days; only its hash is stored with the invitation. Registration does not confirm a paid booking, quote or delivery date. Preparation failures can retry; an uncertain mail-send outcome is held for review to avoid duplicate emails. A pending request snapshot and confirmed reference remain in browser session storage for safe retries and duplicate prevention. The detailed planner also stores non-contact draft answers in local storage; contact details and consent stay in the browser session and are excluded from its editable draft export. Clearing website data removes these local copies, not a record already submitted. WhatsApp and direct email links prepare messages for you to send in those apps. Copying a brief puts its text on the device clipboard.
+We receive information directly from you, your authorised representative, the service infrastructure, or a relevant provider acting in connection with the service. We may receive third-party contact details supplied by a client; the client should have authority to share them. Avoid providing information unrelated to the task. A normal brief does not require bank credentials, government identification, health data, children's data or other highly sensitive records. If a specific project requires such information, agree safeguards, scope and instructions first.
 
-The motion control can remember your selected setting locally. Browser controls can clear that preference and any data retained by an older version of the site. Clearing website data does not affect messages you have already sent.
+## 4. Processing grounds and choices
 
+We process information for specified purposes and on a ground permitted by applicable law. Depending on the situation, that may include consent, certain permitted uses defined by the applicable legislation, or compliance with legal duties. Where another privacy regime applies, we assess its requirements separately, rather than treating these categories as universally interchangeable.
 
-## Technical information and infrastructure
+Where consent is required, the request should be clear, specific and separate from unnecessary processing. You may withdraw consent through the contact or control provided, with effects on future processing that depends on it. Withdrawal does not invalidate prior lawful processing, erase a legally required record, or necessarily allow us to provide a service that needs the information you withdraw. We explain relevant consequences. Do not send personal information on behalf of others without appropriate authority.
 
-Serving a website involves processing technical information such as IP addresses, browser/device information, request times and security-related logs. These can be personal information; they are not automatically anonymous.
+## 5. Hosting, providers and transfers
 
-| Service or feature | What it does | Information involved |
-| --- | --- | --- |
-| GitHub Pages | Hosts this Studio V2 edition | Web requests and provider security logs; GitHub documents IP logging for Pages visitors |
-| Supabase private VELORYZ backend | Saves project enquiries, activity and mail-delivery jobs; supports existing workspaces | Reviewed briefs, contact details and workflow records |
-| Cloudflare email routing | Routes messages for configured studio-domain addresses | Email routing and message information needed to deliver mail |
-| Studio email mailbox | Receives and manages communications; configured forwarding can deliver to a Google/Gmail mailbox | Message contents, attachments, sender/recipient details and delivery metadata |
-| Browser storage | Remembers motion preferences, planner drafts and session-only submission state | Selected motion setting, non-contact draft answers, and session-only contact/retry details |
-| External payment providers | Handle invoice and payment details when you use a verified external payment link | Details you provide to the provider and transaction information needed for reconciliation |
-| External images, sources and previews | Displays reference material or opens a creator's service | Requests, device/network details and any information you enter there |
+The current V2 policy identifies the following service categories. The operator must confirm the actual provider accounts, services, locations, roles and contracts before publishing this table as definitive.
 
-This list describes the features and providers identified for this edition. It is not a claim that every service on the wider VELORYZ domain has the same architecture. Provider practices and legal retention obligations can differ from ours.
+| Service | Relevant information | Reference |
+|---|---|---|
+| GitHub Pages / GitHub | Website requests, hosting-related technical information | [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) · [GitHub Pages](https://docs.github.com/en/pages) |
+| Supabase, if connected to the relevant feature | Enquiry and project records, access and workflow information | [Supabase privacy](https://supabase.com/privacy) · [Security](https://supabase.com/security) |
+| Cloudflare routing or network service, as configured | Routing metadata, network information and relevant email processing | [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/) · [Email Routing](https://developers.cloudflare.com/email-routing/) |
+| Studio mailbox, including Google if configured | Correspondence and attachments | [Google privacy policy](https://policies.google.com/privacy) |
+| WhatsApp when selected by you | Messages and related service metadata | [WhatsApp privacy](https://www.whatsapp.com/legal/privacy-policy) |
+| Payment provider named on your invoice or checkout | Payment and transaction information | [insert actual provider notice before checkout] |
+| External previews and media | Network requests and any information you choose to provide there | Individual source or provider notices |
 
-## Design previews and external links
+Information may be accessed by authorised contributors, relevant service providers and professional advisers when needed for the specified purpose. Disclosure may also be required by law or for the lawful establishment, exercise or defence of claims. Providers may process information outside India; we assess applicable transfer restrictions and project-specific safeguards. Links to provider notices do not transfer all of our responsibilities to those providers. A separate list of project subprocessors should be supplied where required by an agreement or law.
 
-The library includes locally hosted previews, external live demos and links to original projects. A locally hosted preview can still request external images, fonts or other resources depending on its source. An external demo or embedded page is operated by its creator and can process technical information or use storage under its own policies.
+## 6. Cookies, storage and external content
 
-Opening WhatsApp, an external repository, a creator's demo or another linked service brings that service into the interaction. Review its terms before entering information. Do not enter real credentials, payment details or confidential business data into a demonstration.
+The website may use essential browser storage for available functions such as preferences or a project draft. A cookie is not the same as local or session storage. The actual storage inventory must identify the name/key, purpose, provider, duration and whether the item is essential or optional. Non-essential analytics, advertising or tracking must be configured according to applicable consent requirements and the choices offered to visitors. Refusing optional tracking should not block unrelated core features. No claim that a cookie banner or analytics opt-out exists is made until the controls are verified.
 
-## Studio guidance and AI features
+You may clear website storage through your browser, which may remove saved preferences or drafts but will not withdraw a message already sent. External links and embeds may have different tracking practices. See the [cookie information](https://veloryz.online/cookies/) and [privacy choices](https://veloryz.online/privacy/choices/) pages, subject to their verified availability.
 
-The Studio Desk guide in this edition matches questions to local help topics and documentation. A guide reply is not confirmation that a person received your message, that a project was booked, or that a refund was approved.
+## 7. AI and automated assistance
 
-If you choose a separately hosted assistant or a future external AI feature, the applicable interface and privacy information should identify what is sent and to whom before you share sensitive material. We do not treat an ordinary project enquiry as blanket permission to send confidential content to any AI provider. Commercial commitments are confirmed through the studio's written project documents and authorised communications.
+The existing Studio Desk documentation describes local guidance retrieval. An external assistant or a separately enabled AI feature may use different processing. Before transmitting personal or confidential project information to an external model, identify the purpose, provider, data categories, retention/training settings and permitted use, and obtain any required permission. Do not send secrets, private client records or sensitive material unnecessarily. A help response does not approve a quote, grant access, conclude a contract or decide a refund. Consequential requests can be reviewed by a human through support.
 
-## Why information is used and shared
+## 8. Marketing and public portfolio use
 
-We use relevant information to answer enquiries, prepare proposals, deliver agreed work, manage approvals, communicate project updates, reconcile invoices, handle support or refunds, keep necessary records and protect the service.
+Optional marketing and publication of a client's private case study, name, logo or testimonial require an appropriate separate permission or other lawful basis as applicable. Necessary service communications, such as a review reminder or invoice, are not optional marketing. You can request cessation of promotional messages without losing ordinary support. We do not require a positive review to release deliverables or approved refunds.
 
-We do not sell or rent personal information. Where needed for the agreed purpose, information may be accessed by authorised studio contributors, infrastructure and communication providers, payment providers actually used for the transaction, and professional advisers. We may also disclose information where lawfully required or necessary to establish or defend legal rights. Access and disclosure should be limited to the relevant purpose.
+## 9. Retention, deletion and backups
 
-Some providers may process information outside India. We do not promise that every email, log or external preview remains in India. Where additional legal safeguards are required for a particular project or transfer, they must be assessed for that arrangement.
+We keep information only as necessary for the relevant purpose, legal recordkeeping, security or dispute resolution. We review information that is no longer needed, remove temporary project access and apply appropriate deletion or de-identification. Backup copies may age out on their own schedules; information subject to legal preservation may be retained with restricted access. We do not promise immediate deletion of another provider's independent records.
 
-We do not automatically add an enquiry to a marketing mailing list. Any optional marketing choice is separate from essential project communication. You can withdraw a marketing choice without losing access to ordinary enquiry or support channels.
+The following is a **proposed internal schedule, not a verified current practice**. Approve actual periods before publishing a definitive schedule:
 
-## Retention and deletion
+| Record | Proposed trigger and period |
+|---|---|
+| Unconverted enquiries | Review six months after last meaningful contact |
+| Inactive drafts held by studio | Review within 90 days of abandonment; browser copies depend on storage behaviour |
+| Project working copies | Review 90 days after completed handover; preserve necessary records only |
+| Contracts, invoices and settlement evidence | Retain for applicable statutory and documented dispute periods |
+| Access and security logs | Document applicable statutory requirements and security purpose; do not shorten required retention |
+| Rights requests | Keep minimal evidence needed for accountability and legal obligations |
 
-We retain information for the purposes for which it was received, taking account of an active enquiry or project, support needs, accounting and legal obligations, security and dispute handling. We review what remains necessary rather than treating every file as a permanent studio asset.
+A dispute, legal hold, security event or contractual instruction may require a different period. The operator must verify all provider backup schedules, deletion workflows and applicable recordkeeping obligations.
 
-Financial records, agreements and evidence of approvals or disputes can need longer retention than routine working copies. Deletion from active systems may not immediately remove copies in provider backups or records subject to a lawful retention requirement. We explain relevant limits when responding to a request; we do not promise instant deletion from systems we do not control.
+## 10. Security and incident handling
 
-Temporary access should be removed when no longer needed. Client-owned accounts and delegated access are preferred to sharing a permanent password. At handover, review collaborators, revoke unnecessary access and rotate temporary credentials.
+We commit to safeguards proportionate to the information and applicable requirements. The implementation should include least-privilege access, appropriate authentication, secure transmission, protected credentials, controlled storage and incident assessment. No technology guarantees absolute security. Report a suspected incident to [help@veloryz.online](mailto:help@veloryz.online), with a short description and no unnecessary sensitive evidence. We assess, contain, investigate and notify affected people and competent authorities where required by applicable law. Specific statutory deadlines take priority over internal service targets. See [CERT-In](https://www.cert-in.org.in/).
 
-For a deletion request, write to help@veloryz.online and identify the enquiry or project where possible. Do not send excessive identity documents. Clearing browser storage removes site preferences; it does not erase an email or studio record already received.
+## 11. Your privacy rights and how to exercise them
 
-## Security and project data
+Depending on applicable law, you may have rights to access information about processing, correct or update information, request erasure, withdraw consent, seek grievance redressal and nominate another individual in circumstances specified by law. Other regimes may provide additional rights where applicable. You may contact us regardless of whether a statutory right has commenced; we assess the request fairly and explain any limitations.
 
-We use safeguards proportionate to the information and agreed work, including restricted access, appropriate account protection and suitable transfer methods. No website or communication system can guarantee complete security. Report a suspected exposure using a minimal description at help@veloryz.online; do not reproduce the confidential material in an ordinary message.
+Email [help@veloryz.online](mailto:help@veloryz.online?subject=Privacy%20request) with your name, the relevant service or non-secret reference, the request type and enough information to locate the record. We may verify identity proportionately. Do not send full identity documents unless a justified secure process is arranged. Acknowledge requests within the existing 48-hour target and aim to address concerns within one month, subject to mandatory deadlines and legitimate verification needs. Explain the outcome, what was retained and why, or any further information needed. An internal request does not waive lawful external remedies.
 
-When a project involves processing your customers' or employees' information on your instructions, a project-specific agreement should define the parties' roles, permitted uses, access, safeguards, providers and return/deletion arrangements. This website policy does not replace the notices your business owes its own users.
+## 12. Children and authorised commissioning
 
-## Your choices and requests
+Paid engagements require a person with capacity and authority to contract. Our ordinary project intake is not designed to solicit children's personal information. If such information is needed for a specific project, establish the appropriate legal basis, parental or guardian requirements where applicable, age-appropriate safeguards and restrictions before processing. Do not submit children's private information through public previews. Contact us if you believe information was supplied inappropriately.
 
-Contact help@veloryz.online to ask about our handling of your information, request correction or deletion, withdraw a consent where applicable, or raise a privacy concern. We verify identity proportionately and explain any lawful reason information must be retained.
+## 13. Updates, law and complaints
 
-We aim to acknowledge privacy concerns within 48 hours and address them within one month; any applicable mandatory deadline takes priority. You retain the rights available under the law applicable to your circumstances. A request to the studio does not require you to waive another lawful remedy.
+We identify the policy version and effective date. Material changes will be communicated in a manner appropriate to the processing and applicable requirements; new consent is obtained where needed. Changes do not retrospectively authorise unrelated use. The Indian DPDP framework has phased commencement, so this notice distinguishes current obligations from preparation for later provisions. Other applicable laws may govern a particular project. We do not represent that the studio is certified by a privacy authority.
 
-Our paid services are intended to be commissioned by people with the authority and capacity to contract. We do not intentionally request children's personal information in ordinary project enquiries. Contact us if you believe information has been supplied inappropriately so it can be assessed.
+Official resources: [MeitY DPDP Rules and enforcement timeline](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025) · [Government explanation of phased implementation](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190655&lang=1&reg=3) · [India Code](https://www.indiacode.nic.in/) · [National Consumer Helpline](https://consumerhelpline.gov.in/).
 
-## Changes and applicable framework
-
-We publish a version and effective date so you can identify the notice in use. A material change in processing is explained appropriately, and additional consent is obtained where required. A later notice does not retrospectively authorise an unrelated use of your information.
-
-Indian data-protection requirements, including applicable Information Technology Act requirements and the phased Digital Personal Data Protection framework, are considered according to their scope and commencement. This policy does not claim that every provision is already in force or that VELORYZ holds a government privacy certification. Other mandatory laws may apply to particular projects or people.
-
+Related: [Terms](terms.md) · [Refunds](refunds.md) · [Cancellation](cancellation.md) · [Support](https://veloryz.online/support/).
