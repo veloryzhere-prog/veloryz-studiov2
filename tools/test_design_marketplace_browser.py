@@ -16,6 +16,8 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
 def mock(route):
     if route.request.url.startswith(base): route.continue_()
+    elif route.request.resource_type=='fetch' and route.request.url.startswith('https://veloryz.online/'):
+        route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<!doctype html><html><head><title>QA fixture</title></head><body><main>Sandbox fixture for test only; not an original website.</main></body></html>')
     elif route.request.resource_type=='document':
         route.fulfill(status=200,content_type='text/html',body='<title>QA fixture — not original source</title><main>Sandbox fixture</main>')
     else: route.abort()
@@ -56,6 +58,20 @@ with sync_playwright() as pw:
             assert 'veloryz-studios' in page.locator('#preview-address').input_value()
         else:
             assert page.locator('#device').get_attribute('data-state')=='unavailable'
+    # Exact archived HTML, not a mock-generated demo. External assets are still intercepted.
+    titles=[]
+    for design_id in ('os-template-libraries-start-bootstrap-agency','os-template-libraries-start-bootstrap-freelancer'):
+        page.goto(base+'design/preview/index.html?design='+design_id,wait_until='domcontentloaded')
+        page.wait_for_selector('#device iframe',state='attached')
+        frame=page.locator('#device iframe')
+        assert 'allow-same-origin' not in frame.get_attribute('sandbox')
+        assert 'srcdoc' in frame.evaluate('(n) => Array.from(n.attributes).map(a=>a.name)')
+        inner=frame.element_handle().content_frame()
+        inner.wait_for_load_state('domcontentloaded')
+        title=inner.title()
+        assert 'Bootstrap Theme' in title,title
+        titles.append(title)
+    assert titles[0]!=titles[1],titles
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
     page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
     page.wait_for_selector('#review-dialog[open]')
