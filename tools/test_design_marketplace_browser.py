@@ -16,6 +16,8 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
 def mock(route):
     if route.request.url.startswith(base): route.continue_()
+    elif route.request.resource_type=='fetch' and route.request.url.startswith('https://veloryz.online/'):
+        route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<!doctype html><html><head><title>QA fixture</title></head><body><main>Sandbox fixture for test only; not an original website.</main></body></html>')
     elif route.request.resource_type=='document':
         route.fulfill(status=200,content_type='text/html',body='<title>QA fixture — not original source</title><main>Sandbox fixture</main>')
     else: route.abort()
