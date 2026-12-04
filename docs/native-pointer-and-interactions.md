@@ -79,3 +79,9 @@ node tools/test-project-blueprint.cjs
 ```
 
 Live post-deployment checks are recorded separately below once completed.
+
+### Live verification
+
+Both production deployment runs succeeded (47264520441 and 47264689985). Browser checks confirmed `cursor:auto` on page/dialog surfaces, `cursor:pointer` on links, `cursor:text` in assistant/planner inputs, and zero `.studio-pointer`, `.atlas-touch` or `.touchx-mark` nodes after interaction.
+
+Checked the homepage, studio menu open/close, Studio Desk open/close, planner Help open/close, Privacy, Terms, Refunds, documentation and design library. Verified card/CTA transition rules in the actual browser. In Reduced motion, the CTA transition computed to `none`; switching back to Full motion retained the native cursor. Touch cancellation and viewport-exit cleanup were covered by the automated event tests, not a physical touch-device test. Third-party source previews were not individually audited.
