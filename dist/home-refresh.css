@@ -391,8 +391,98 @@ html[data-motion=full] .composition-page .trust-grid article{transition:backgrou
 @media(max-width:760px){.composition-page .hero-directory{grid-template-columns:1fr}.composition-page .hero-directory a{min-height:76px;border-inline-end:0;border-bottom:1px solid var(--line)}.composition-page .hero-directory a:last-child{border-bottom:0}.composition-page .service-heading h2{max-width:12ch}.composition-page .service-heading>p:not(.eyebrow){margin-top:12px}.composition-page .home-capabilities .capability-grid article{column-gap:9px}}
 @media(max-width:440px){.composition-page .service-card-copy{padding:18px}.composition-page .service-card h3{font-size:1.35rem}.composition-page .hero-directory a>span:not(.home-arrow){gap:3px}}
 
-.composition-page .studio-header a.studio-header-project { background:#af2d1f; color:#fffefa; }
-.composition-page .studio-header a.studio-header-project:hover { background:#8d2418; }
+/* VELORYZ editorial architecture: one grid, one palette, distinct creative chapters. */
+body.composition-page{--paper:#faf9f6;--stone:#f0ede7;--ink:#20211f;--muted:#565954;--line:#dedbd3;--eyebrow:#625e57;--studio-accent:#79515d;--accent-light:#ead0d5;--page-max:1320px;--page-pad:clamp(18px,4vw,56px)}
+.composition-page .studio-header{background:#faf9f6f5}
+.composition-page .studio-header-inner{max-width:1440px;gap:clamp(14px,2.1vw,34px)}
+.composition-page .studio-primary-nav{gap:clamp(16px,2.2vw,32px)}
+.composition-page .studio-primary-nav a{font-size:.92rem;white-space:nowrap;font-weight:600}
+.composition-page .studio-header a.studio-header-project{min-height:44px;padding-inline:17px;border-radius:6px}
+.composition-page .studio-header-actions .studio-menu-trigger{display:inline-flex;min-height:44px;align-items:center}
+.composition-page .studio-header-logo img{width:clamp(105px,10vw,145px);height:auto}
+.composition-page .home-hero{background:var(--paper)}
+.composition-page .home-hero-grid{grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);min-height:clamp(510px,75svh,750px);gap:clamp(30px,4.4vw,72px);padding-block:clamp(48px,7vw,105px)}
+.composition-page .hero-word{font-size:clamp(3rem,5.55vw,5.6rem);letter-spacing:-.061em;line-height:.99;font-weight:710;margin:22px 0 25px;overflow-wrap:normal}
+.composition-page .hero-word .hero-word-focus{color:var(--ink)}
+.composition-page .hero-editorial .eyebrow{font-size:.73rem;letter-spacing:.11em;font-weight:650}
+.composition-page .hero-description{max-width:43ch;font-size:clamp(1.06rem,1.45vw,1.24rem);line-height:1.65}
+.composition-page .hero-actions{margin-top:29px;gap:12px}
+.composition-page .hero-actions .home-button{min-height:51px;border-radius:6px;padding-inline:19px}
+.composition-page .hero-actions .hero-link{border-color:transparent;padding-inline:11px;text-decoration:underline;text-decoration-color:#a49c94;text-underline-offset:5px}
+.composition-page .hero-actions .hero-link:hover{background:transparent;border-color:transparent;text-decoration-color:var(--ink)}
+.hero-brand-signature{display:flex;align-items:center;gap:9px;margin-top:29px;font:600 .75rem/1.4 var(--copy);color:var(--muted)}
+.hero-brand-signature img{width:27px;height:27px;object-fit:contain}
+.composition-page .hero-index{margin-top:13px;padding-top:12px;gap:6px 13px;font-size:.72rem;font-weight:500}
+.composition-page .hero-index span::before{content:"·";font-weight:800}
+.composition-page .hero-art{border:0;box-shadow:none;border-radius:0;overflow:visible;background:transparent}
+.composition-page .hero-showcase-tabs{background:transparent;border-bottom:1px solid var(--line);gap:3px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.composition-page .hero-showcase-tabs button{min-height:44px;font-size:clamp(.72rem,1.1vw,.91rem);font-weight:570;border-bottom:2px solid transparent;padding:10px 4px}
+.composition-page .hero-showcase-tabs button[aria-selected=true]{background:transparent;color:var(--ink);border-color:var(--studio-accent);font-weight:690}
+.composition-page .studio-film-player .hero-media{border-radius:7px;overflow:hidden}
+.composition-page .studio-film-sound{right:14px;bottom:14px}
+.composition-page .showcase-project{background:#fffefa;border:1px solid var(--line);border-radius:7px;min-height:clamp(300px,29vw,420px);padding:clamp(18px,2.5vw,32px)}
+.composition-page .studio-motion-toggle.showcase-motion-control{width:fit-content;align-self:flex-end;background:transparent;color:var(--muted);border:0;font-size:.75rem;font-weight:550;min-height:44px;padding:6px 0;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
+.composition-page .studio-motion-toggle.showcase-motion-control:hover{background:transparent;color:var(--ink)}
+.composition-page .studio-motion-toggle.showcase-motion-control:focus-visible{outline-offset:2px}
+.composition-page .home-directory{padding-bottom:clamp(32px,4vw,60px)}
+.composition-page .hero-directory{border-radius:7px;background:#fffefa}
+.composition-page .hero-directory a{min-height:94px}
+.composition-page .home-services{background:#f1eee8}
+.composition-page .chapter-heading h2,.composition-page .service-heading h2{font-size:clamp(2.55rem,5vw,5rem);line-height:1.02;letter-spacing:-.058em;font-weight:710}
+.composition-page .chapter-heading>p:not(.eyebrow){font-size:1.04rem;line-height:1.65;max-width:39ch}
+.composition-page .chapter-heading{margin-bottom:clamp(26px,4vw,54px)}
+.composition-page :is(.home-services,.home-work,.home-process,.home-capabilities,.home-motion,.home-depth,.home-trust){padding-block:clamp(62px,7.4vw,112px)}
+.composition-page .service-heading h2{max-width:12ch}
+.composition-page .service-card{border-radius:9px;background:#fffefa}
+.composition-page .service-card-image img{object-position:center;filter:none}
+.composition-page .service-card-copy{padding:clamp(18px,2.4vw,32px)}
+.composition-page .home-work{background:#faf9f6}
+.composition-page .home-gallery{border-radius:8px;box-shadow:none;border-color:var(--line)}
+.composition-page .home-gallery-stage,.composition-page .home-gallery-stage[data-gallery-mode=orbit]{background:radial-gradient(ellipse at 45% 25%,#f6f3ed,#d5cec2)}
+.composition-page .gallery-toolbar,.composition-page .gallery-caption{background:#fffefa}
+.composition-page .gallery-toolbar button,.composition-page .project-index-head button{min-height:44px;border-radius:6px}
+.composition-page .gallery-caption h3{font-size:clamp(1.5rem,2.6vw,2.5rem);letter-spacing:-.04em}
+.composition-page .project-index{margin-top:clamp(24px,4vw,48px)}
+.composition-page .home-process{background:#f0ede7}
+.composition-page .process-grid{gap:14px}
+.composition-page .process-grid li{border-radius:8px;background:#fffefa;border:1px solid var(--line);padding:clamp(18px,2vw,28px)}
+.composition-page .process-number{font-size:.81rem;font-weight:650;color:var(--studio-accent)}
+.composition-page .process-grid li h3{margin-top:16px;font-size:clamp(1.3rem,2.1vw,1.85rem)}
+.composition-page .process-grid summary{min-height:44px;line-height:1.45}
+.composition-page .home-capabilities{background:var(--paper)}
+.composition-page .capability-grid .price-anchor{font-variant-numeric:tabular-nums;font-weight:690;font-size:1.02rem}
+.composition-page .capability-grid .service-timeline{font-size:.83rem}
+.composition-page .home-scarf{background:#222321;padding-block:clamp(58px,7vw,110px)}
+.composition-page .home-scarf .chapter-heading>p{color:#e1ddd5}
+.composition-page .home-motion{background:#faf9f6}
+.composition-page .room-workbench{border-color:var(--line);border-radius:8px;background:#fffefa}
+.composition-page .room-tabs button{min-height:64px}
+.composition-page .home-depth{background:#edeae4}
+.composition-page .depth-carousel-viewport{background:radial-gradient(ellipse at 50% 26%,#e5e0d6,#bcb6aa);border-color:#d5d0c6;border-radius:8px}
+.composition-page .depth-carousel-card{border-radius:8px}
+.composition-page .home-trust{background:#faf9f6}
+.composition-page .trust-grid{gap:15px}
+.composition-page .trust-grid article{border-radius:8px;background:#fffefa}
+.composition-page .trust-grid article p{line-height:1.65}
+.composition-page .home-contact{background:#222321;padding-block:clamp(65px,9vw,134px)}
+.composition-page .home-contact h2{font-size:clamp(2.85rem,6vw,6.4rem);letter-spacing:-.06em;max-width:13ch;line-height:1.01}
+.composition-page .home-contact-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:end;gap:clamp(28px,6vw,96px)}
+.composition-page .home-contact-grid>div:first-child>p:not(.eyebrow){max-width:52ch;line-height:1.65}
+.composition-page .home-contact .home-button.white{min-height:52px;border-radius:6px}
+.composition-page .home-footer{background:#222321;border-top:1px solid #ffffff30}
+.composition-page .home-footer .studio-footer-inner{max-width:1320px;width:calc(100% - 2 * var(--page-pad));padding-inline:0}
+.composition-page .home-footer .studio-footer-brand{padding-bottom:32px}
+.composition-page .home-footer .studio-footer-groups{gap:24px; margin-block:32px}
+.composition-page .home-footer .studio-footer-groups a{min-height:32px;line-height:1.5}
+.composition-page .home-footer .footer-policies a{min-height:48px}
+.composition-page main :is(a,button,summary):focus-visible{outline:2px solid #a66b81;outline-offset:4px}
+@media(min-width:901px) and (max-width:1100px){.composition-page .studio-primary-nav{gap:12px}.composition-page .studio-header-inner{gap:10px}.composition-page .studio-header-actions{gap:8px}.composition-page .studio-header a.studio-header-project{padding-inline:12px}.composition-page .hero-word{font-size:clamp(2.75rem,5.2vw,4.1rem)}}
+@media(max-width:900px){.composition-page .home-hero-grid{grid-template-columns:1fr;min-height:0;padding-block:45px 28px;gap:34px}.composition-page .hero-word{font-size:clamp(3.2rem,8.8vw,5.7rem)}.composition-page .hero-art{max-width:none}.composition-page .hero-description{max-width:54ch}.composition-page .home-contact-grid{grid-template-columns:1fr;align-items:start}.composition-page .studio-header-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px}}
+@media(max-width:540px){.composition-page .studio-header-inner{padding-inline:14px}.composition-page .studio-header a.studio-header-project{font-size:.79rem;padding-inline:9px}.composition-page .studio-header-logo img{width:105px}.composition-page .studio-header-actions{gap:5px}.composition-page .hero-word{font-size:clamp(2.6rem,10.4vw,3.5rem);letter-spacing:-.052em;margin:18px 0}.composition-page .hero-actions{gap:8px;margin-top:22px}.composition-page .hero-actions .home-button{font-size:.9rem;min-height:46px;padding-inline:12px}.composition-page .hero-actions .hero-link{padding-inline:4px}.hero-brand-signature{margin-top:20px}.composition-page .hero-index{font-size:.68rem}.composition-page .hero-directory a{min-height:76px}.composition-page .chapter-heading h2,.composition-page .service-heading h2{font-size:clamp(2.4rem,9.6vw,3.2rem)}.composition-page .chapter-heading>p:not(.eyebrow){font-size:1rem}.composition-page .process-grid{grid-template-columns:1fr}.composition-page .home-contact h2{font-size:clamp(2.6rem,10.5vw,4rem)}.composition-page .home-footer .studio-footer-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
+@media(prefers-reduced-motion:no-preference){html[data-motion=full] .composition-page .hero-showcase-tabs button{transition:color .24s,border-color .35s cubic-bezier(.16,1,.3,1)}html[data-motion=full] .composition-page .hero-actions .hero-link .home-arrow{transition:translate .3s cubic-bezier(.16,1,.3,1)}html[data-motion=full] .composition-page .hero-actions .hero-link:hover .home-arrow{translate:3px -3px}}
+@media(prefers-reduced-motion:reduce){.composition-page .hero-showcase-tabs button,.composition-page .hero-actions .home-arrow{transition:none}}
+
+/* Marketplace shortcuts integrated with editorial homepage. */
 .home-market-categories {
   margin-top:clamp(22px,4vw,44px);
   padding:clamp(16px,3.5vw,34px);
@@ -408,11 +498,12 @@ html[data-motion=full] .composition-page .trust-grid article{transition:backgrou
 .home-market-categories nav a:hover { border-color:#bb7969; }
 .home-market-categories nav a strong { font-size:1.02rem; line-height:1.2; }
 .home-market-categories nav a span { color:#625b52; font-size:.9rem; line-height:1.35; }
-@media (min-width:521px) and (max-width:900px) {
-  .composition-page .studio-header-inner { grid-template-columns:minmax(0,1fr) auto auto; }
-  .composition-page .studio-primary-nav { display:flex; }
-  .composition-page .studio-primary-nav .studio-header-docs { display:none; }
-}
 @media (max-width:720px) {
   .home-market-categories nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+.home-market-categories{background:var(--stone);color:var(--ink);border:1px solid var(--line)}
+.home-market-heading a{color:var(--studio-accent)}
+.home-market-categories nav a{border-color:var(--line);min-width:0;overflow-wrap:anywhere}
+.home-market-categories nav a:hover{border-color:var(--studio-accent)}
+@media(max-width:380px){.home-market-categories nav{grid-template-columns:1fr}}
