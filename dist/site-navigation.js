@@ -1,3 +1,4 @@
+(()=>{
 const menu = document.querySelector('[data-studio-menu]');
 const closeControl = menu?.querySelector('[data-studio-menu-close]');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -112,3 +113,5 @@ if (motionEnabled() && 'IntersectionObserver' in window) {
   document.querySelectorAll('.chapter-heading,.atlas-intro:not(.docs-intro) .intro-text,.atlas-band .section-head').forEach(heading => observer.observe(heading));
 }
 
+
+})();

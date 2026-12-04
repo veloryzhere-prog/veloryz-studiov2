@@ -90,7 +90,7 @@
   }, true);
 
   // Reveal only unclaimed surfaces; existing 3D/GSAP scenes retain their timelines.
-  const revealSelector = '.guide-tile,.studio-information-card,.legal-overview li,.bp-heading,.bp-choices,.bp-section,.bp-review-section';
+  const revealSelector = '.guide-tile,.studio-information-card,.legal-overview li,.bp-heading,.bp-choices,.bp-form-section,.bp-review-section';
   const watched = new Set();
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const entry of entries) {
