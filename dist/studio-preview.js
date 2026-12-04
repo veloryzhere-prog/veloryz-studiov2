@@ -12,6 +12,8 @@
   const stage = $('canvas');
   const rail = $('catalog');
   const browse = $('browse');
+  const browseBackdrop = $('browse-backdrop');
+  const railCollapses = matchMedia('(max-width: 860px)');
   const credits = $('credits');
   const presets = [...document.querySelectorAll('[data-device]')].filter(control => control.tagName === 'BUTTON');
   const narrow = matchMedia('(max-width: 550px)');
@@ -20,7 +22,12 @@
   const screenshotButton = $('show-screenshot');
   const tagButton = $('url-tag');
   const address = $('preview-address');
+  const addressDetails = $('source-address');
   const children = $('collection-children');
+
+  try {
+    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
+  } catch {}
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
@@ -59,13 +66,7 @@
       anchor.href = cardUrl(item.id);
       anchor.dataset.id = item.id;
       if (item.id === current?.id) anchor.setAttribute('aria-current','true');
-      const tile = node('span','design-tile',item.name.split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase());
-      tile.setAttribute('aria-hidden','true');
-      const index = records.indexOf(item);
-      tile.style.setProperty('--tile',['#eadfec','#e6e8ce','#f1dbcd','#e0e9f0'][index % 4]);
-      const label = node('span','', '');
-      label.append(node('strong','',item.name),node('small','',item.category + ' · ' + (sources(item).length ? 'Original source' : item.originalChildren?.length ? 'Collection' : 'Reference only')));
-      anchor.append(tile,label);
+      anchor.append(node('strong','',item.name),node('small','',item.category + ' · ' + (sources(item).length ? 'Original source' : item.originalChildren?.length ? 'Collection' : 'Reference only')));
       return anchor;
     }));
     if (!filtered.length) list.append(node('p','','No designs match your search.'));
@@ -123,7 +124,11 @@
   }
   function configureSources() {
     const available = sources(current);
-    sourceSelect.replaceChildren(...available.map(s=>new Option(s.label,s.kind)));
+    sourceSelect.replaceChildren(...available.map(source => {
+      const labels = { archive: 'Local archive', relay: 'Original HTML', live: 'Publisher demo' };
+      const label = labels[source.kind];
+      return new Option(source.childName ? source.childName + ' · ' + label : label, source.kind);
+    }));
     sourceSelect.hidden = !available.length;
     tagButton.hidden = !available.length;
     sourceMode = available[0]?.kind || '';
@@ -145,7 +150,7 @@
   function unavailable(reason, tryLive) {
     clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';showMessage(reason,Boolean(sources(current).length));device.dataset.state='unavailable';$('blank-preview').hidden=true;
     const record=current;const screenshot=sourceImage(record);
-    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);const backup=new URL('assets/library/'+record.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove();label.remove()};const label=node('p','reference-screenshot-label','Original-source image · not interactive');message.append(img,label);}
+    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);const backup=new URL('assets/library/'+record.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove();label.remove()};const label=node('p','reference-screenshot-label','Static source image');message.append(img,label);}
     const actions=node('div','preview-fallback-actions','');
     const original=safeExternal(current.source);if(original){const a=node('a','','Open original source ↗');a.href=original;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
     if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>{sourceMode='live';sourceSelect.value='live';load(true)});actions.append(button)}
@@ -177,7 +182,7 @@
     if(event.source!==frame?.contentWindow||event.origin!=='null'||event.data?.type!=='vz-archive-render'||event.data.token!==renderToken)return;
     const x=event.data;if(x.children>0&&(x.chars>30||x.height>240)){
       clearTimeout(timer);device.dataset.state='ready';message.hidden=true;$('top').hidden=false;
-      status.textContent='Original HTML rendered in the isolated V2 browser · upstream assets and controls may vary.';$('blank-preview').hidden=false;
+      status.textContent='Archived HTML loaded. Publisher assets may vary.';$('blank-preview').hidden=false;
     }
   });
   async function load(skipProbe = false) {
@@ -189,8 +194,10 @@
     $('top').hidden=true;$('blank-preview').hidden=true;$('reload').disabled=!source;
     tagButton.textContent=tagged?'Retry without tag':'Add URL tag';
     address.value=source?taggedUrl(source.base||source.url):'';
+    addressDetails.hidden = !source;
+    if (!source) addressDetails.open = false;
     link('open-demo',source?address.value:safeExternal(current.source));
-    $('open-demo').textContent=source?'Open original ↗':'Open source ↗';
+    $('open-demo').textContent=source?'Open original':'Open source';
     if(!source){unavailable(current.sourceAvailabilityNote||'No runnable original HTML or publisher demo is recorded for this reference.');return}
     showMessage('Opening '+(source.childName||current.name)+'…');status.textContent='Preparing original source · '+source.label;
     const next=document.createElement('iframe');next.title=(source.childName||current.name)+' original website';next.referrerPolicy='no-referrer';next.allow='fullscreen';
@@ -215,7 +222,7 @@
       finally{clearTimeout(timeout)}
       if(seq!==generation)return;
     }
-    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='unverified';message.hidden=true;$('blank-preview').hidden=false;status.textContent='Publisher frame navigation finished · rendering is not independently verified. Use Blank preview? if no content is visible.'});
+    next.src=taggedUrl(source.url);next.addEventListener('load',()=>{if(seq!==generation||next!==frame)return;clearTimeout(timer);device.dataset.state='unverified';message.hidden=true;$('blank-preview').hidden=false;status.textContent='Publisher frame loaded. Rendering is not independently verified.'});
     frame=next;device.append(next);
     timer=setTimeout(()=>{if(seq!==generation)return;unavailable('The publisher preview did not finish loading. Open the original or try another source.',true)},12000);
   }
@@ -234,7 +241,7 @@
     if (updateUrl && url.href !== location.href) history.pushState(null,'',url);
     link('use-design',new URL('create/index.html?reference='+encodeURIComponent(item.id),root).href);
     link('product-link',new URL('design/'+encodeURIComponent(item.id)+'/index.html',root).href);
-    $('use-design').textContent = 'Use as reference';
+
     const credit = safeExternal(item.originalLicenseUrl || item.source) || new URL('source-credits/index.html', root).href;
     $('current-credit').textContent = item.referenceBadge || 'Source reference';
     link('current-credit', credit);
@@ -268,13 +275,31 @@
     openRecord(byId.get(anchor.dataset.id));
     if (rail.hasAttribute('data-open')) { closeRail(); stage.focus(); }
   });
-  function closeRail() { rail.removeAttribute('data-open'); browse.setAttribute('aria-expanded','false'); }
+  function closeRail() {
+    rail.removeAttribute('data-open');
+    browse.setAttribute('aria-expanded','false');
+    browseBackdrop.hidden = true;
+    stage.inert = false;
+  }
   browse.addEventListener('click',() => {
-    const open = rail.toggleAttribute('data-open');
-    browse.setAttribute('aria-expanded',String(open));
-    if (open) search.focus();
+    rail.setAttribute('data-open', '');
+    browse.setAttribute('aria-expanded', 'true');
+    browseBackdrop.hidden = false;
+    stage.inert = true;
+    $('close-browse').focus();
   });
-  $('close-browse').addEventListener('click',() => { closeRail(); browse.focus(); });
+  const dismissRail = () => { closeRail(); browse.focus(); };
+  $('close-browse').addEventListener('click', dismissRail);
+  browseBackdrop.addEventListener('click', dismissRail);
+  railCollapses.addEventListener('change', closeRail);
+  document.addEventListener('click', event => {
+    if (addressDetails.open && !addressDetails.contains(event.target)) addressDetails.open = false;
+  });
+  addressDetails.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !addressDetails.open) return;
+    addressDetails.open = false;
+    addressDetails.querySelector('summary').focus();
+  });
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape' && rail.hasAttribute('data-open')) { closeRail(); browse.focus(); }
   });
@@ -292,8 +317,8 @@
     const image=sourceImage(current);if(!image)return;
     ++generation;clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';
     screenshotButton.setAttribute('aria-pressed','true');$('top').hidden=true;$('blank-preview').hidden=true;
-    showMessage('Original-source image · not interactive');device.dataset.state='screenshot';
-    const img=node('img','reference-screenshot','');img.alt=current.name+' source image';img.referrerPolicy='no-referrer';img.onerror=()=>{if(message.contains(img)){img.remove();message.append(node('p','','Source image could not load.'))}};img.src=image;message.prepend(img);status.textContent='Showing a static source image. Select Source image again to reload the preview.';
+    showMessage('Static source image');device.dataset.state='screenshot';
+    const img=node('img','reference-screenshot','');img.alt=current.name+' source image';img.referrerPolicy='no-referrer';img.onerror=()=>{if(message.contains(img)){img.remove();message.append(node('p','','Source image could not load.'))}};img.src=image;message.prepend(img);status.textContent='Static source image. Select it again to return to the preview.';
   });
   $('blank-preview').addEventListener('click',()=>unavailable('This publisher may block embedded websites. Use the original source or try another preview option.',sources(current).some(s=>s.kind==='live')));
   $('top').addEventListener('click',() => command('top'));

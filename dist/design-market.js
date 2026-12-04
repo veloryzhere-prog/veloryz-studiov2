@@ -17,6 +17,9 @@
   const saved = readSelection('veloryz-market-saved');
   const savedToggle = document.getElementById('saved-toggle');
   const announcement = document.getElementById('market-announcement');
+  try {
+    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
+  } catch {}
 
   const url = path => new URL(path, root).href;
   const catalogueUrl = 'design/index.html';
@@ -25,8 +28,18 @@
   const brief = id => url('create/index.html?reference=' + encodeURIComponent(id));
   const hasSource = item => Boolean(item.v2Archive || item.localSource || item.originalHtmlPath || safeExternal(item.liveDemo));
   const hasChildren = item => Boolean(item.originalChildren?.some(id => byId.has(id)));
-  const sourceLabel = item => item.retiredDemo ? 'Screenshot only' : item.v2Archive ? 'Archived original HTML' : hasSource(item) ? 'Original source · unverified' : hasChildren(item) ? 'Collection' : item.referenceScreenshot ? 'Screenshot only' : 'Source reference';
-  const sourceAction = item => hasSource(item) ? 'Open preview' : hasChildren(item) ? 'Browse examples' : item.referenceScreenshot ? 'View screenshot' : 'Inspect source';
+  const sourceLabel = item => {
+    if (item.v2Archive) return 'Archived original';
+    if (hasSource(item)) return 'Preview unverified';
+    if (hasChildren(item)) return 'Collection';
+    return item.retiredDemo || item.referenceScreenshot ? 'Screenshot only' : 'Source reference';
+  };
+  const sourceAction = (item, compact = false) => {
+    if (hasSource(item)) return compact ? 'Preview' : 'Open preview';
+    if (hasChildren(item)) return compact ? 'Examples' : 'Browse examples';
+    if (item.referenceScreenshot) return compact ? 'Image' : 'View screenshot';
+    return compact ? 'Source' : 'Inspect source';
+  };
   const price = item => currency.format(item.price);
 
   function safeExternal(value) {
@@ -83,13 +96,13 @@
   function artwork(item, { eager = false, showLabel = true } = {}) {
     const panel = element('div', 'art');
     const local = localImages.has(item.id);
-    const image = safeExternal(item.referenceScreenshot) || (local ? url('assets/library/' + item.id + '.webp') : safeExternal(item.previewImage));
+    const remoteImage = safeExternal(item.referenceScreenshot) || safeExternal(item.previewImage);
+    const image = local ? url('assets/library/' + item.id + '.webp') : remoteImage;
     const isScreenshot = local || Boolean(safeExternal(item.referenceScreenshot)) || item.previewImageKind === 'upstream-screenshot';
     const kind = isScreenshot ? 'screenshot' : 'cover';
     const fallback = () => {
       panel.dataset.kind = 'missing';
-      panel.replaceChildren(element('span', 'art-initial', Array.from(item.name)[0] || 'V'),
-        element('span', 'art-empty-label', 'Source image unavailable'));
+      panel.replaceChildren(element('span', 'art-empty-label', 'No source image'));
     };
     if (!image) {
       fallback();
@@ -101,7 +114,14 @@
     img.loading = eager ? 'eager' : 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', fallback, { once: true });
+    img.addEventListener('error', () => {
+      if (local && remoteImage) {
+        img.addEventListener('error', fallback, { once: true });
+        img.src = remoteImage;
+      } else {
+        fallback();
+      }
+    }, { once: true });
     img.src = image;
     panel.append(img);
     if (showLabel) panel.append(element('span', 'image-note', isScreenshot ? 'Source image' : 'Publisher cover'));
@@ -110,7 +130,7 @@
 
   function badge(item) {
     const node = element('span', 'state', sourceLabel(item));
-    node.dataset.source = hasSource(item) ? 'demo' : hasChildren(item) ? 'collection' : 'reference';
+    node.dataset.source = item.v2Archive ? 'archive' : hasSource(item) ? 'demo' : hasChildren(item) ? 'collection' : 'reference';
     return node;
   }
 
@@ -150,6 +170,9 @@
   const compareTitle = element('h2', '', 'Compare designs');
   compareTitle.id = 'compare-title';
   const compareTable = element('div', 'compare-content');
+  compareTable.tabIndex = 0;
+  compareTable.setAttribute('role', 'region');
+  compareTable.setAttribute('aria-label', 'Side-by-side comparison');
   const compareDialog = element('dialog', 'compare-dialog',
     element('header', '', compareTitle, button('Close', 'secondary', () => compareDialog.close())),
     compareTable);
@@ -220,22 +243,23 @@
   function card(item) {
     const cover = link(detail(item.id), artwork(item, { showLabel: true }), 'product-cover');
     cover.setAttribute('aria-label', 'View ' + item.name);
+    const action = link(preview(item.id), sourceAction(item, true), 'primary');
+    action.setAttribute('aria-label', sourceAction(item) + ': ' + item.name);
     return element('article', 'product', cover, saveButton(item),
-      element('div', 'product-copy',
-        element('div', 'product-meta', element('span', 'meta', item.category), badge(item)),
+      element('div', 'product-copy', element('span', 'meta', item.category),
         element('h3', '', link(detail(item.id), item.name)),
         element('p', 'product-description', item.description),
-        element('div', 'product-price', cost(item)),
-        element('div', 'card-actions', link(preview(item.id), sourceAction(item), 'primary'), compareButton(item))));
+        element('div', 'product-price', cost(item), badge(item)),
+        element('div', 'card-actions', action, compareButton(item))));
   }
 
   const grid = list => element('div', 'grid', ...list.map(card));
 
-  function feature(item, main = false) {
+  function feature(item) {
     return link(detail(item.id), element('div', 'feature-content',
       artwork(item, { eager: true, showLabel: false }),
       element('span', 'feature-caption', element('strong', '', item.name), element('span', '', item.category))),
-    main ? 'feature-card feature-main' : 'feature-card');
+    'feature-card');
   }
 
   function catalogue() {
@@ -249,24 +273,26 @@
     const heroIds = ['os-portfolio-and-agencies-8b-architecture', 'os-dashboards-and-saas-tabler',
       'os-grocery-and-delivery-nextorders-food'];
     const selected = heroIds.map(id => byId.get(id)).filter(item => item && localImages.has(item.id));
-    const heroArt = element('div', 'feature-wall',
-      ...selected.map((item, index) => feature(item, index === 0)));
+    const featureRail = element('div', 'feature-wall', ...selected.map(feature));
     const form = element('form', 'search-form');
     form.id = 'header-search';
     form.setAttribute('role', 'search');
     const search = element('input', '');
     search.type = 'search';
     search.name = 'q';
-    search.placeholder = 'Search by name, category or creator';
+    search.placeholder = 'Search designs';
     search.setAttribute('aria-label', 'Search design marketplace');
     search.value = params.get('q') || '';
     const searchButton = element('button', '', 'Search');
     searchButton.type = 'submit';
     form.append(search, searchButton);
     const copy = element('div', 'market-heading-copy', element('h1', '', 'Design marketplace'),
-      element('p', 'market-description', 'Explore original website references and compare designs for your next project.'), form);
-    const hero = element('section', 'market-heading', copy, element('p','market-price-note','Starting estimates under ₹30,000'));
-    const featuredStrip = element('section','market-featured',element('h2','','Editor’s selection'),heroArt);
+      element('p', 'market-description', items.length + ' website and UI design references.'));
+    const heading = element('section', 'market-heading', copy, form);
+    const featuredTitle = element('h2', '', 'Featured designs');
+    featuredTitle.id = 'market-featured-title';
+    const featuredStrip = element('section', 'market-featured', featuredTitle, featureRail);
+    featuredStrip.setAttribute('aria-labelledby', featuredTitle.id);
     const category = assignOptions(element('select', ''), [['', 'All categories'], ...categories.map(name => [name, name])]);
     category.value = categories.includes(params.get('category')) ? params.get('category') : '';
     const budget = assignOptions(element('select', ''), [[29900, 'Any budget'], [10000, 'Up to ₹10,000'],
@@ -290,10 +316,22 @@
       render();
       resultContent.querySelectorAll('.product-cover')[firstNew]?.focus({ preventScroll: true });
     });
-    const filters = element('details', 'filters',
-      element('summary', '', 'Filters', element('span', 'filter-count')),
+    const filterToggle = element('summary', '', 'Filters', element('span', 'filter-count'));
+    const filters = element('details', 'filters', filterToggle,
       element('div', 'filter-fields', selectField('Category', category), selectField('Collection', collection),
-        selectField('Starting budget', budget), selectField('Preview type', source)));
+        selectField('Starting budget', budget), selectField('Preview type', source),
+        button('Done', 'secondary filter-done', () => {
+          filters.open = false;
+          filterToggle.focus();
+        })));
+    document.addEventListener('click', event => {
+      if (filters.open && !filters.contains(event.target)) filters.open = false;
+    });
+    filters.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !filters.open) return;
+      filters.open = false;
+      filterToggle.focus();
+    });
     const categoryStrip = element('nav', 'category-strip');
     categoryStrip.setAttribute('aria-label', 'Popular design categories');
     const quickButtons = [['', 'All designs'], ...quickCategories].map(([value, label]) => {
@@ -312,11 +350,7 @@
         element('div', 'results-controls', filters, selectField('Sort by', sort, 'sort-control'), clear)),
       resultContent, more);
     results.id = 'browse-designs';
-    const footerCallout = element('section', 'market-callout',
-      element('div', '', element('h2', '', 'Have a design in mind?'),
-        element('p', '', 'Share a reference and the pages, features, or components you want to build.')),
-      link(url('create/index.html'), 'Start a project', 'primary'));
-    app.replaceChildren(hero, featuredStrip, results, footerCallout);
+    app.replaceChildren(heading, featuredStrip, results);
 
     let limit = 24;
     let onlySaved = params.get('saved') === '1';
@@ -350,7 +384,8 @@
         if (sort.value === 'low') return a.price - b.price;
         if (sort.value === 'high') return b.price - a.price;
         if (sort.value === 'az') return a.name.localeCompare(b.name);
-        return Number(featured.has(b.id)) - Number(featured.has(a.id));
+        return Number(featured.has(b.id)) - Number(featured.has(a.id)) ||
+          Number(localImages.has(b.id)) - Number(localImages.has(a.id));
       });
       const count = pool.length + (pool.length === 1 ? ' design' : ' designs');
       resultsHeading.textContent = (onlySaved ? 'Saved · ' : '') + count;
@@ -418,8 +453,9 @@
       link(categoryHref, item.category), element('span', '', item.name));
     breadcrumbs.setAttribute('aria-label', 'Breadcrumb');
     const info = element('section', 'info', element('p', 'eyebrow', item.category),
-      element('h1', '', item.name), element('p', 'detail-author', 'By ' + (item.author || 'upstream creator')),
-      element('p', 'detail-description', item.description), badge(item));
+      element('h1', '', item.name),
+      element('div', 'detail-byline', element('p', 'detail-author', 'By ' + (item.author || 'upstream creator')), badge(item)),
+      element('p', 'detail-description', item.description));
     const media = element('section', 'media-panel', artwork(item, { eager: true }),
       element('div', 'media-actions', link(preview(item.id), sourceAction(item), 'primary'),
         link(preview(item.id) + '&review=1', 'Review and take notes', 'secondary')));

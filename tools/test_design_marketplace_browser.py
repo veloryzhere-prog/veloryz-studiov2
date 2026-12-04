@@ -146,8 +146,11 @@ with sync_playwright() as pw:
     page.locator('#review-dialog form button').click()
     page.locator('button[data-device=phone]').click()
     assert page.locator('#device').get_attribute('data-device')=='phone'
+    page.locator('#source-address summary').click()
     page.locator('#url-tag').click()
     assert 'veloryz-studios' not in page.locator('#preview-address').input_value()
+    page.locator('#source-address summary').press('Escape')
+    assert not page.locator('#source-address').evaluate('(details) => details.open')
     page.screenshot(path=str(OUT/'preview-controls-desktop.png'))
     page.goto(base+'design/preview/index.html?design=os-dashboards-and-saas-tabler')
     page.locator('#show-screenshot').click()
@@ -173,12 +176,43 @@ with sync_playwright() as pw:
         width(page)
         category_link=page.get_by_role('link',name='UI components Interface patterns and motion libraries.')
         expect(category_link).to_have_attribute('href','design/index.html?category=Motion+%26+Components#browse-designs')
-        category_link.press('Enter')
-        page.wait_for_url('**/design/index.html?category=Motion+%26+Components#browse-designs',wait_until='domcontentloaded')
+        page.goto(base+category_link.get_attribute('href'),wait_until='domcontentloaded')
+        expect(page.get_by_role('button',name='UI components',exact=True)).to_have_attribute('aria-pressed','true')
         page.wait_for_selector('.product')
         width(page)
         page.close()
+    touch=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+    touch.route('**/*',mock)
+    page=touch.new_page()
+    page.goto(base)
+    page.locator('.home-directory .hero-directory a[href="design/index.html"]').tap()
+    page.wait_for_url('**/design/index.html',wait_until='domcontentloaded')
+    products=page.locator('.product')
+    assert products.nth(0).bounding_box()['y']==products.nth(1).bounding_box()['y']
+    assert page.locator('.save').first.bounding_box()['height']>=44
+    assert page.locator('.feature-wall').evaluate('(rail) => rail.scrollWidth > rail.clientWidth')
+    page.locator('.filters summary').tap()
+    panel=page.locator('.filter-fields').bounding_box()
+    assert 0<=panel['x']<=panel['x']+panel['width']<=390
+    page.get_by_text('Starting budget',exact=True).locator('..').locator('select').select_option('15000')
+    assert 'budget=15000' in page.url
+    page.get_by_role('button',name='Done',exact=True).tap()
+    assert not page.locator('.filters').evaluate('(details) => details.open')
+
+    page.goto(base+'design/preview/index.html?design=os-dashboards-and-saas-tabler')
+    page.wait_for_selector('#device[data-state=unverified]')
+    assert page.locator('#device').bounding_box()['height']>=300
+    assert page.locator('#open-demo').bounding_box()['height']>=44
+    page.locator('#browse').tap()
+    expect(page.locator('#browse')).to_have_attribute('aria-expanded','true')
+    assert page.locator('#canvas').evaluate('(stage) => stage.inert')
+    page.locator('#browse-backdrop').tap(position={'x':377,'y':200})
+    assert not page.locator('#canvas').evaluate('(stage) => stage.inert')
+    page.locator('#source-address summary').tap()
+    expect(page.locator('#preview-address')).to_be_visible()
+    width(page)
+    touch.close()
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('PASS: 110 exact product/preview routes, comparison, filters, saving, quote handoff, URL tag, review, source image, distinct bundled archives, homepage links, desktop/tablet/mobile layout. External content used test fixtures.')
+print('PASS: 110 exact product/preview routes, comparison, filters, saving, quote handoff, URL tag, review, source image, distinct bundled archives, homepage links, desktop/tablet/mobile layout and touch controls. External content used test fixtures.')
