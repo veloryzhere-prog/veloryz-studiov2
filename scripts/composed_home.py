@@ -82,8 +82,8 @@ def note_cards():
 def carousel_section(records):
     panels = ''.join(f'''<li class="depth-carousel-card" data-title="{e(records[key]['name'])}" data-file="{e(records[key]['path'])}">
       <a href="{e(records[key]['path'])}"><img src="{asset(key)}" alt="" width="640" height="405" loading="lazy" decoding="async"><span>{e(records[key]['name'])}</span></a></li>''' for key,*_ in FEATURED)
-    return f'''<section id="carousel" class="home-depth" data-cursor-tone="ink" data-home-carousel>
-    <div class="wrap"><header class="chapter-heading"><div><p class="eyebrow">Scroll-driven design carousel</p><h2>Design in perspective<span>.</span></h2></div><p>Scroll through six design references, then open one to inspect its layout.</p></header>
+    return f'''<section id="carousel" class="home-depth" data-cursor-tone="paper" data-home-carousel>
+    <div class="wrap"><header class="chapter-heading"><div><p class="eyebrow">THE EDITORIAL REEL</p><h2>Six perspectives.<br>One next idea<span>.</span></h2></div><p>Scroll through six design references, then open one to inspect its layout.</p></header>
       <div class="depth-carousel-stage"><div class="depth-carousel-sticky">
         <div class="depth-carousel-viewport"><ol class="depth-carousel-wheel" aria-label="Featured designs">{panels}</ol></div>
         <div class="depth-carousel-caption"><div><button type="button" data-carousel-step="-1" aria-label="Previous design">{arrow('back')}</button><button type="button" data-carousel-step="1" aria-label="Next design">{arrow('next')}</button></div><strong data-carousel-name aria-live="polite">{e(records[FEATURED[0][0]]['name'])}</strong><a class="home-button gallery-open" data-carousel-open href="{e(records[FEATURED[0][0]]['path'])}">Inspect design {arrow()}</a></div>
@@ -115,7 +115,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=remembered-1')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -134,18 +134,20 @@ def composed_home(records, relative):
   <section id="hero" class="home-hero">
     <div class="wrap home-hero-grid">
       <div class="hero-editorial">
-        <p class="eyebrow">{STUDIO_SUMMARY}</p>
-        <h1 class="hero-word">Design and<br> engineering<br> for the web<span>.</span></h1>
-        <p class="hero-description">Websites, digital products and brand experiences for businesses and creative teams. Clear scope, considered design and thoughtful engineering, from the first brief to handover.</p>
+        <p class="eyebrow">VELORYZ / INDEPENDENT DIGITAL STUDIO · INDIA</p>
+        <h1 class="hero-word">Make the web<br>worth <span class="hero-word-focus">remembering.</span></h1>
+        <p class="hero-description">Distinctive websites and digital products, shaped by design, engineered to work, and made to move. One studio from first idea to final handover.</p>
+        <p class="hero-index" aria-label="Studio disciplines"><span>01 / DESIGN</span><span>02 / ENGINEERING</span><span>03 / MOTION</span></p>
         <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="text-link hero-link">Selected work {arrow()}</a></div>
       </div>
       <div class="hero-art" data-hero-art>
+        <p class="hero-art-label">A GLIMPSE INSIDE THE STUDIO <span>↘</span></p>
         <figure class="hero-card hero-card-main" data-cursor-tone="paper">
           <div class="hero-media">
             <video class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
           </div>
           <figcaption>
-            <span>VELORYZ Studio film</span>
+            <span>THE STUDIO / IN MOTION</span>
             <div class="hero-film-controls" data-film-controls role="group" aria-label="Film controls" hidden>
               <button type="button" data-film-play aria-label="Play film" title="Play film">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path data-play-icon d="m9 5 11 7-11 7z"/><path data-pause-icon d="M9 5v14m6-14v14" stroke-linecap="round" hidden/></svg>
@@ -168,9 +170,9 @@ def composed_home(records, relative):
     </nav>
   </section>
 
-  <section id="work" class="home-work" data-cursor-tone="ink">
+  <section id="work" class="home-work" data-cursor-tone="paper">
     <div class="wrap"><span id="library" class="route-anchor"></span>
-      <header class="chapter-heading work-heading"><div><p class="eyebrow">Design library</p><h2>Design references<span>.</span></h2></div><p>Explore third-party designs through working HTML demos with credits. Choose a reference for your brief.</p></header>
+      <header class="chapter-heading work-heading"><div><p class="eyebrow">A CURATED FIELD GUIDE</p><h2>Find your<br>starting point<span>.</span></h2></div><p>Real, credited design references. Explore the working demos, then choose a direction to shape into your own project.</p></header>
       <div class="home-gallery" data-home-gallery>
         <div class="gallery-toolbar">
           <div class="gallery-modes" role="group" aria-label="Gallery view"><button type="button" data-view-mode="reel" aria-pressed="false">Reel</button><button type="button" data-view-mode="orbit" aria-pressed="true">Orbit</button></div>
