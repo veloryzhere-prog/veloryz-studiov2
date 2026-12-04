@@ -169,3 +169,7 @@ if (motionEnabled() && 'IntersectionObserver' in window) {
 
 /* Shared motion atlas; resolved relative to this deployed script (also on nested routes). */
 (()=>{const source=document.currentScript?.src;if(!source||document.querySelector('script[data-veloryz-vector]'))return;const s=document.createElement('script');s.dataset.veloryzVector='1';s.src=new URL('vector-motion.js?v=1',source).href;s.async=true;document.head.append(s)})();
+
+
+/* Shared button effects; same-origin asset, also on nested routes. */
+(()=>{const src=document.currentScript?.src;if(!src||window.VeloryzButtonEffects||document.querySelector('script[data-ve-runtime]'))return;const s=document.createElement('script');s.dataset.veRuntime='1';s.src=new URL('button-effects.js?v=1',src).href;s.async=true;document.head.append(s)})();
