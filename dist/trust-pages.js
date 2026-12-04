@@ -39,9 +39,12 @@
         status.textContent='Submitting securely…';form.setAttribute('aria-busy','true');
         try {
           if(!window.VeloryzWorkflow?.sendQuick)throw Error('The submission connection did not load. Reload; keep a copy of your brief.');
-          const result=await window.VeloryzWorkflow.sendQuick({name:data.get('name').trim(),email:data.get('email').trim(),projectName:data.get('projectName').trim(),projectType:data.get('projectType'),reference:data.get('reference'),timeline:data.get('timeline'),budget:data.get('budget'),goal:data.get('goal').trim(),consent:data.get('consent')==='on'});
+          const briefInput={name:data.get('name').trim(),email:data.get('email').trim(),projectName:data.get('projectName').trim(),projectType:data.get('projectType'),reference:data.get('reference'),timeline:data.get('timeline'),budget:data.get('budget'),goal:data.get('goal').trim(),consent:data.get('consent')==='on'};
+          const result=await window.VeloryzWorkflow.sendQuick(briefInput);
           status.textContent='Project enquiry received. Reference: '+result.reference+'. Pending studio review; no payment is due. '+(result.receipt==='queued'?'One email will include your client login code and PDF brief summary. Check Inbox and Spam.':'Automatic email is not configured; keep your reference and contact the studio.');
           open.href='https://veloryz.online/client/';open.textContent='Open client workspace';open.removeAttribute('target');actions.hidden=false;window.VeloryzWorkflow.showReceipt(result);
+          let pdf=form.querySelector('[data-milestone-pdf]');if(!pdf){pdf=document.createElement('button');pdf.type='button';pdf.dataset.milestonePdf='';pdf.className='atlas-button';pdf.textContent='Download milestone PDF';actions.append(pdf);}pdf.onclick=async()=>{pdf.disabled=true;try{if(!window.VeloryzProposal)throw Error('PDF loader missing');await window.VeloryzProposal.download({brief:briefInput,mode:'quick',submission:result});}catch{status.textContent='Your project is saved. PDF download could not finish; use the email attachment or contact help@veloryz.online.'}finally{pdf.disabled=false}};
+
         } catch(error) {
           status.textContent=error.message||'Submission was not confirmed. Your details remain here.';
           if(window.VeloryzWorkflow?.pending()&&!form.querySelector('[data-brief-retry]')){

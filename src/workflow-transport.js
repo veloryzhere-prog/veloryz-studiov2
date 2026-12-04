@@ -16,7 +16,7 @@ async function post(record){
  if(!response.ok||out.ok!==true){if([400,413,415,429].includes(response.status))remove(KEY);throw Error(out.error||'The studio could not confirm submission. Retry the same request.')}
  const expected='VZ-'+record.body.requestId.replaceAll('-','').slice(0,12).toUpperCase();
  if(out.reference!==expected||out.status!=='received')throw Error('The response did not confirm your reference. Retry the saved original request.');
- const result={reference:out.reference,status:out.status,receipt:out.receipt,workspace:out.workspace,clientWorkspaceUrl:'https://veloryz.online/client/'};
+ const result={reference:out.reference,status:out.status,receipt:out.receipt,workspace:out.workspace,requestId:record.body.requestId,submittedAt:out.registeredAt||new Date().toISOString(),clientWorkspaceUrl:'https://veloryz.online/client/'};
  // Keep a session-only receipt so repeat clicks/reloads do not create a second request.
  write(DONE,{body:record.body,result});remove(KEY);return result;
 }
@@ -42,5 +42,6 @@ function showReceipt(result){
  const close=document.createElement('button');close.type='button';close.textContent='Got it';close.style.cssText='font:inherit;padding:12px 18px;border:1px solid #bbb;background:transparent;border-radius:5px;cursor:pointer';close.onclick=()=>d.close();d.append(close);
  const prior=document.activeElement;d.addEventListener('close',()=>{d.remove();prior?.focus?.()},{once:true});document.body.append(d);d.showModal();close.focus();
 }
-window.VeloryzWorkflow={send,sendQuick:data=>send(data,'quick'),retry,pending,showReceipt,clientUrl:'https://veloryz.online/client/',adminUrl:'https://veloryz.online/admin/'};
+function receipt(data,mode){const d=read(DONE);if(!d?.result||!data)return null;const brief=mode==='quick'?Object.fromEntries(['name','email','projectName','projectType','reference','timeline','budget','goal','consent'].map(k=>[k,data[k]])):snapshot(data);return JSON.stringify(d.body.brief)===JSON.stringify(brief)?d.result:null;}
+window.VeloryzWorkflow={receipt,send,sendQuick:data=>send(data,'quick'),retry,pending,showReceipt,clientUrl:'https://veloryz.online/client/',adminUrl:'https://veloryz.online/admin/'};
 })();
