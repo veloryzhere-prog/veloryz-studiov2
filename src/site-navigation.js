@@ -165,3 +165,7 @@ if (motionEnabled() && 'IntersectionObserver' in window) {
   preference.addEventListener?.('change',stop);
   new MutationObserver(stop).observe(root,{attributes:true,attributeFilter:['data-motion']});
 })();
+
+
+/* Shared motion atlas; resolved relative to this deployed script (also on nested routes). */
+(()=>{const source=document.currentScript?.src;if(!source||document.querySelector('script[data-veloryz-vector]'))return;const s=document.createElement('script');s.dataset.veloryzVector='1';s.src=new URL('vector-motion.js?v=1',source).href;s.async=true;document.head.append(s)})();
