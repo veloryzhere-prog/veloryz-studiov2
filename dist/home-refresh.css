@@ -506,3 +506,9 @@ body.composition-page{--paper:#faf9f6;--stone:#f0ede7;--ink:#20211f;--muted:#565
 @media (max-width:720px) {
   .home-market-categories nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+#showcase-work .showcase-description { min-height: 0; }
+#showcase-work .eyebrow { margin-bottom: .35rem; }
+.showcase-film-links { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.15rem; }
+.showcase-film-links .showcase-work-mark { position: relative; inset: auto; margin-left: auto; }

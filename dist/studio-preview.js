@@ -101,7 +101,7 @@
 
   // The existing V1 backend provides the pinned HTML relay; the viewer and catalogue live in V2.
   const relay = 'https://veloryz.online';
-  function sources(item) {
+  function sources(item, allowChild = true) {
     const result = [];
     if(item.v2Archive && /^assets\/original-html\/[a-z0-9-]+\.txt$/.test(item.v2Archive)) result.push({kind:'archive',label:'V2 archived original HTML',url:new URL(item.v2Archive,root).href,base:new URL(item.localSource||item.originalHtmlPath,relay).href});
     if (item.localSource && !item.v2Archive && /^\/design-source-previews\/[a-z0-9-]+\/index\.html$/.test(item.localSource))
@@ -111,9 +111,17 @@
     const live = safeExternal(item.liveDemo);
     const retiredHost = live && new URL(live).hostname.toLowerCase().replace(/\.$/,'') === 'demo.nextorders.space';
     if(live && !retiredHost && !item.retiredDemo) result.push({kind:'live',label:'Publisher live website',url:live});
-    if (!result.length && item.originalChildren?.length) {
-      const child = item.originalChildren.map(id=>byId.get(id)).find(x=>x && (x.localSource || x.originalHtmlPath || safeExternal(x.liveDemo)));
-      if(child) for(const source of sources(child)) result.push({...source,label:'Collection example: '+child.name+' · '+source.label,childName:child.name});
+    if (!result.length && allowChild) {
+      for (const id of item.originalChildren || []) {
+        const child = byId.get(id);
+        if (!child) continue;
+        const childSources = sources(child, false);
+        if (childSources.length) return childSources.map(source => ({
+          ...source,
+          label: 'Collection example: ' + child.name + ' · ' + source.label,
+          childName: child.name,
+        }));
+      }
     }
     return result;
   }
@@ -130,6 +138,7 @@
       return new Option(source.childName ? source.childName + ' · ' + label : label, source.kind);
     }));
     sourceSelect.hidden = !available.length;
+    $('source-address').hidden = !available.length;
     tagButton.hidden = !available.length;
     sourceMode = available[0]?.kind || '';
     sourceSelect.value = sourceMode;
@@ -150,7 +159,7 @@
   function unavailable(reason, tryLive) {
     clearTimeout(timer);controller?.abort();controller=null;frame?.remove();frame=null;renderToken='';showMessage(reason,Boolean(sources(current).length));device.dataset.state='unavailable';$('blank-preview').hidden=true;
     const record=current;const screenshot=sourceImage(record);
-    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — source screenshot';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);const backup=new URL('assets/library/'+record.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove();label.remove()};const label=node('p','reference-screenshot-label','Static source image');message.append(img,label);}
+    if(screenshot){const img=document.createElement('img');img.className='reference-screenshot';img.src=screenshot;img.alt=current.name+' — static reference image';img.onerror=()=>{const local=(window.VELORYZ_CATALOG.localPreviews||[]).includes(record.id);const backup=new URL('assets/library/'+record.id+'.webp',root).href;if(local&&img.src!==backup){img.src=backup;return}img.remove();label.remove()};const label=node('p','reference-screenshot-label','Static source image');message.append(img,label);}
     const actions=node('div','preview-fallback-actions','');
     const original=safeExternal(current.source);if(original){const a=node('a','','Open original source ↗');a.href=original;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
     if(tryLive){const button=node('button','','Try embedding anyway');button.type='button';button.addEventListener('click',()=>{sourceMode='live';sourceSelect.value='live';load(true)});actions.append(button)}

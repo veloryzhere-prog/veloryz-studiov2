@@ -125,7 +125,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=market-interface-1')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=case-market-2')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -147,31 +147,28 @@ def composed_home(records, relative):
         <p class="eyebrow">INDEPENDENT CREATIVE STUDIO · INDIA</p>
         <h1 class="hero-word">Websites worth<br><span class="hero-word-focus">remembering.</span></h1>
         <p class="hero-description">We design and build websites, digital products and expressive interactive experiences — from first idea to launch.</p>
-        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="home-button hero-link">Explore studio work {arrow()}</a></div>
+        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a></div>
         <span class="hero-brand-signature" aria-hidden="true"><img src="assets/brand/veloryz-mark.svg" alt="" width="28" height="28"><span>Design × Engineering × Motion</span></span><p class="hero-index" aria-label="Studio commitments"><span>Written milestones</span><span>Staging reviews</span><span>Agreed code handover</span></p>
       </div>
       <div class="hero-art" data-hero-art>
         <div class="hero-showcase-tabs" role="tablist" aria-label="Explore the studio">
-          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">Studio work</button>
-          <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">Project creator</button>
-          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">VELORYZ Studio</button>
+          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="true" tabindex="0">Case study</button>
+          <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">Project Creator</button>
+          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="false" tabindex="-1">Studio film</button>
         </div>
-        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work" hidden>
+        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work">
           <div class="showcase-project">
-            <div class="showcase-spatial"><img src="assets/home/motion-architecture.webp" alt="Three geometric panels in the Interactive Motion Architecture demo" width="885" height="417"></div>
+            <div class="showcase-spatial showcase-planner"><img src="assets/home/project-creator.webp" alt="The Veloryz Studio project planner with visible business website and online store options" width="867" height="271"></div>
             <div class="showcase-description">
-              <div class="hero-mark showcase-work-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
-              <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
-            </div>
-              <h2>Interactive Motion Architecture</h2>
-              <p>Three spatial scene states, keyboard controls and a reduced-motion path.</p>
-              <a href="work/motion-architecture/index.html">Explore the working concept {arrow()}</a>
+              <p class="eyebrow">Published studio project</p>
+              <h2>VELORYZ Studio V2</h2>
+              <p>From browsing a design reference to preparing a project brief in one published workflow.</p>
+              <a href="work/index.html#studio-v2">Read the case study {arrow()}</a>
             </div>
           </div>
         </div>
         <div class="showcase-panel" id="showcase-creator" role="tabpanel" aria-labelledby="showcase-tab-creator" hidden>
           <div class="showcase-project">
-            <div class="showcase-spatial showcase-planner"><img src="assets/home/project-creator.webp" alt="The first project planner step with business website and online store options" width="867" height="271"></div>
             <div class="showcase-description">
               <h2>Turn an idea into a clear brief.</h2>
               <p>Define your project, design direction, scope and budget in the seven-step planner.</p>
@@ -179,7 +176,7 @@ def composed_home(records, relative):
             </div>
           </div>
         </div>
-        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion">
+        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion" hidden>
           <figure class="hero-card hero-card-main studio-film-player">
           <div class="hero-media">
             <video tabindex="-1" class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
@@ -190,6 +187,13 @@ def composed_home(records, relative):
               </button>
           </div>
           </figure>
+          <div class="showcase-description showcase-film-links">
+            <a href="assets/production/VELORYZ-Studio-30s-Widescreen.mp4">Open the studio film {arrow()}</a>
+            <a href="motion-hub/index.html">Explore Motion Hub {arrow()}</a>
+            <div class="hero-mark showcase-work-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
+              <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
+            </div>
+          </div>
         </div>
       </div>
     </div>

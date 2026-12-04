@@ -26,7 +26,7 @@
   const detail = id => url('design/' + encodeURIComponent(id) + '/index.html');
   const preview = id => url('design/preview/index.html?design=' + encodeURIComponent(id) + '&veloryz-studios');
   const brief = id => url('create/index.html?reference=' + encodeURIComponent(id));
-  const hasSource = item => Boolean(item.v2Archive || item.localSource || item.originalHtmlPath || safeExternal(item.liveDemo));
+  const hasSource = item => Boolean(item.v2Archive || item.localSource || item.originalHtmlPath || (!item.retiredDemo && safeExternal(item.liveDemo)));
   const hasChildren = item => Boolean(item.originalChildren?.some(id => byId.has(id)));
   const sourceLabel = item => {
     if (item.v2Archive) return 'Archived original';
@@ -97,7 +97,8 @@
     const panel = element('div', 'art');
     const local = localImages.has(item.id);
     const remoteImage = safeExternal(item.referenceScreenshot) || safeExternal(item.previewImage);
-    const image = local ? url('assets/library/' + item.id + '.webp') : remoteImage;
+    const localImage = local ? url('assets/library/' + item.id + '.webp') : '';
+    const image = safeExternal(item.referenceScreenshot) || localImage || remoteImage;
     const isScreenshot = local || Boolean(safeExternal(item.referenceScreenshot)) || item.previewImageKind === 'upstream-screenshot';
     const kind = isScreenshot ? 'screenshot' : 'cover';
     const fallback = () => {
@@ -115,9 +116,10 @@
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.addEventListener('error', () => {
-      if (local && remoteImage) {
+      const backup = [localImage, remoteImage].find(src => src && src !== img.src);
+      if (backup) {
         img.addEventListener('error', fallback, { once: true });
-        img.src = remoteImage;
+        img.src = backup;
       } else {
         fallback();
       }
