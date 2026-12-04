@@ -36,6 +36,8 @@ def save(path, html):
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
             'atlas.css', 'trust-pages.js'), 'trust-v2')
         updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'production-film'))
+        if path == INDEX:
+            updated_assets['composed-home.js'] = 'editorial-2'
         updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
         updated_assets['trust-pages.js']='milestone-20261204'
         def versioned(match):

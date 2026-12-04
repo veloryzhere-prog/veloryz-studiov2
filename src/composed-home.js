@@ -5,10 +5,9 @@ import { createReel } from './gallery-reel.js';
 import { circular } from './circular-gallery.js';
 import { TypeTransition } from './upstream/kinetic/typeTransition.js';
 import { Overlay } from './upstream/pixel/overlay.js';
-import { generateSplinePath } from './upstream/asad/generateSplinePath.js';
 import { keepTap } from './touch-gesture.js';
 import { mountCarousel } from './home-carousel.js';
-import { revealEditorialPhotos } from './upstream/vault/image-clip-reveal.js';
+import './home-showcase.js';
 
 const $ = (selector,scope=document)=>scope.querySelector(selector);
 const $$ = (selector,scope=document)=>[...scope.querySelectorAll(selector)];
@@ -65,10 +64,9 @@ function showFilmState(label) {
 }
 
 function playFilm() {
-  if (!wantsPlayback || document.hidden || film.error) return;
+  if (!wantsPlayback || film.closest('[hidden]') || document.hidden || film.error) return;
   if (!film.hasAttribute('src')) {
     film.src = film.dataset.studioFilm;
-    film.autoplay = true;
   }
   if (film.paused) film.play().catch(() => showFilmState('Play film'));
 }
@@ -84,7 +82,6 @@ filmPlay.addEventListener('click', () => {
     return;
   }
   wantsPlayback = true;
-  film.autoplay = true;
   if (film.error) film.load();
   playFilm();
 });
@@ -96,6 +93,7 @@ film.addEventListener('volumechange', () => {
   $('[data-sound-off]', filmSound).toggleAttribute('hidden', !film.muted);
 });
 film.addEventListener('canplay', playFilm);
+document.addEventListener('veloryz:showcase-change', playFilm);
 document.addEventListener('visibilitychange', playFilm);
 document.addEventListener('pointerdown', playFilm, {once: true, passive: true});
 document.addEventListener('keydown', playFilm, {once: true});
@@ -313,25 +311,6 @@ preview.addEventListener('close',()=>{
   previewOpener?.focus({preventScroll:true});
 });
 
-const deck=$('[data-onda-deck]');
-const serviceCards=$$('[data-service-card]',deck);
-// ONDA's following card scrolls over the previous one and draws it back in depth.
-if(motionPermitted()){
-  gsap.matchMedia().add('(min-width:930px)',()=>{
-    deck.classList.add('is-onda');
-    serviceCards.forEach((card,index)=>card.style.setProperty('--service-index',index));
-    for(const [index,card] of serviceCards.slice(0,-1).entries()){
-      const following=serviceCards[index+1];
-      gsap.to(card,{scale:.942,ease:'none',scrollTrigger:{
-        trigger:following,start:'top 75%',end:()=> 'top '+Math.round(following.offsetHeight*.36)+'px',
-        scrub:.5,invalidateOnRefresh:true,
-      }});
-    }
-    return ()=>deck.classList.remove('is-onda');
-  });
-
-}
-
 const workbench=$('.room-workbench');
 const roomButtons=$$('[data-home-room]',workbench);
 const roomPreview=$('.room-preview',workbench);
@@ -398,11 +377,7 @@ roomLaunch.addEventListener('click',async ()=>{
 });
 room(0);
 
-const path=$('[data-home-spline]');
-const displayCurve=progress=>path.setAttribute('d',generateSplinePath(440,116,100,progress*4,17,.25));
-displayCurve(0);
 if(motionPermitted()){
-  revealEditorialPhotos($$('.studio-note-photo'),gsap,ScrollTrigger);
   gsap.matchMedia().add('(min-width:760px)',()=>{
     fileCards.forEach((card,index)=>{
       const art=$('.project-thumb img',card);
@@ -412,7 +387,6 @@ if(motionPermitted()){
       });
     });
   });
-  ScrollTrigger.create({trigger:$('.process-curve'),start:'top 95%',end:'bottom 20%',onUpdate:self=>displayCurve(self.progress)});
   near($('.process-grid'),(_entry,watch)=>{
     watch.disconnect();
     presentContentStack($$('.process-grid li'));
