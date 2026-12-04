@@ -11,6 +11,7 @@ from studio_information import CONTACT_EMAIL, SUPPORT_EMAIL, contact_information
 from agency_page import agency_page
 from composed_home import composed_home
 from legal_pages import POLICIES, policy_page, policy_text
+from project_blueprint import project_blueprint
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
 from site_content import COLLECTIONS, HELP_TOPICS, SERVICES, STAGES, STUDIES
 from site_navigation import header, menu, menu_assets, menu_script, menu_trigger, policy_highlights, footer as studio_footer
@@ -365,25 +366,7 @@ def legacy_assets(page, markup):
         m[1]+'="'+relative(page,m[2])+'"' if urlsplit(m[2]).path and not urlsplit(m[2]).scheme else m[0]),markup)
 
 def project_page(r):
-    page=r['path']
-    base=relative(page,'atlas.css').removesuffix('atlas.css')
-    css=('interaction.css','vendor/lenis-vendored.css','studio-type.css','studio-desk.css',
-         'vendor/creator/creator-v4.css','vendor/creator/creator-final-r52.css',
-         'vendor/creator/reference-creator-live.css','creator-touch.css')
-    scripts=('vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
-             'pointer.js','assets/library/catalog.js','guide-index.js','studio-desk.js','vendor/motion.js',
-             'vendor/creator/planner-model.js','vendor/creator/creator-proposal.js',
-             'creator-motion.js','vendor/creator/bootstrap.js','vendor/creator/creator-v4.js')
-    styles=''.join(f'<link rel="stylesheet" href="{relative(page,path)}">' for path in css)
-    loading=''.join(f'<script src="{relative(page,path)}" defer></script>' for path in scripts)
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Project Creator · VELORYZ Studio</title>
-<meta name="description" content="Plan a VELORYZ project, select a design reference, and save your brief and estimate.">
-<link rel="icon" href="{base}assets/brand/veloryz-mark.svg">{styles}{menu_assets(page,relative)}</head>
-<body class="v4-creator-page" data-root="{base}" data-source="12"><a class="atlas-skip" href="#main">Skip to project creator</a>
-<main id="main"><div id="creator-mount"></div><noscript><p>The creator requires JavaScript. <a href="https://veloryz.online/create/">Open the live creator</a>.</p></noscript></main>
-{studio_footer(page,relative)}{desk(page,base,relative)}{menu(page,relative)}<template id="creator-menu-trigger">{menu_trigger(page,relative)}</template>{loading}{menu_script(page,relative)}</body></html>"""
+    return project_blueprint(r['path'], relative, studio_footer)
 
 def article_url(page, raw):
     url = urlsplit(raw)
