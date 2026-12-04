@@ -25,8 +25,8 @@
   const brief = id => url('create/index.html?reference=' + encodeURIComponent(id));
   const hasSource = item => Boolean(item.v2Archive || item.localSource || item.originalHtmlPath || safeExternal(item.liveDemo));
   const hasChildren = item => Boolean(item.originalChildren?.some(id => byId.has(id)));
-  const sourceLabel = item => hasSource(item) ? 'Original demo' : hasChildren(item) ? 'Collection' : 'Source reference';
-  const sourceAction = item => hasSource(item) ? 'Open preview' : hasChildren(item) ? 'Browse examples' : 'Inspect source';
+  const sourceLabel = item => item.retiredDemo ? 'Screenshot only' : item.v2Archive ? 'Archived original HTML' : hasSource(item) ? 'Original source · unverified' : hasChildren(item) ? 'Collection' : item.referenceScreenshot ? 'Screenshot only' : 'Source reference';
+  const sourceAction = item => hasSource(item) ? 'Open preview' : hasChildren(item) ? 'Browse examples' : item.referenceScreenshot ? 'View screenshot' : 'Inspect source';
   const price = item => currency.format(item.price);
 
   function safeExternal(value) {
@@ -83,8 +83,7 @@
   function artwork(item, { eager = false, showLabel = true } = {}) {
     const panel = element('div', 'art');
     const local = localImages.has(item.id);
-    const image = local ? url('assets/library/' + item.id + '.webp')
-      : safeExternal(item.referenceScreenshot) || safeExternal(item.previewImage);
+    const image = safeExternal(item.referenceScreenshot) || (local ? url('assets/library/' + item.id + '.webp') : safeExternal(item.previewImage));
     const isScreenshot = local || Boolean(safeExternal(item.referenceScreenshot)) || item.previewImageKind === 'upstream-screenshot';
     const kind = isScreenshot ? 'screenshot' : 'cover';
     const fallback = () => {
@@ -264,12 +263,10 @@
     const searchButton = element('button', '', 'Search');
     searchButton.type = 'submit';
     form.append(search, searchButton);
-    const copy = element('div', 'hero-copy', element('p', 'eyebrow', 'VELORYZ DESIGN MARKETPLACE'),
-      element('h1', '', 'Find your next', element('br', ''), element('em', '', 'design direction.')),
-      element('p', 'hero-description', 'Browse websites, storefronts, dashboards and UI components. Compare your picks and take one into a studio brief.'),
-      form, element('div', 'hero-links', link('#browse-designs', 'Explore designs', 'text-link'),
-        link(url('create/index.html'), 'Start a project', 'text-link')));
-    const hero = element('section', 'hero', copy, heroArt);
+    const copy = element('div', 'market-heading-copy', element('h1', '', 'Design marketplace'),
+      element('p', 'market-description', 'Explore original website references and compare designs for your next project.'), form);
+    const hero = element('section', 'market-heading', copy, element('p','market-price-note','Starting estimates under ₹30,000'));
+    const featuredStrip = element('section','market-featured',element('h2','','Editor’s selection'),heroArt);
     const category = assignOptions(element('select', ''), [['', 'All categories'], ...categories.map(name => [name, name])]);
     category.value = categories.includes(params.get('category')) ? params.get('category') : '';
     const budget = assignOptions(element('select', ''), [[29900, 'Any budget'], [10000, 'Up to ₹10,000'],
@@ -319,7 +316,7 @@
       element('div', '', element('h2', '', 'Have a design in mind?'),
         element('p', '', 'Share a reference and the pages, features, or components you want to build.')),
       link(url('create/index.html'), 'Start a project', 'primary'));
-    app.replaceChildren(hero, results, footerCallout);
+    app.replaceChildren(hero, featuredStrip, results, footerCallout);
 
     let limit = 24;
     let onlySaved = params.get('saved') === '1';

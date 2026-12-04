@@ -21,8 +21,12 @@ def mock(route):
     if route.request.url.startswith(base): route.continue_()
     elif route.request.resource_type=='fetch' and route.request.url.startswith('https://veloryz.online/'):
         route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<!doctype html><html><head><title>QA fixture</title></head><body><main>Sandbox fixture for test only; not an original website.</main></body></html>')
+    elif route.request.resource_type=='fetch':
+        route.fulfill(status=200,content_type='text/html',headers={'Access-Control-Allow-Origin':'*'},body='<html><body>Network check fixture</body></html>')
     elif route.request.resource_type=='document':
         route.fulfill(status=200,content_type='text/html',body='<title>QA fixture — not original source</title><main>Sandbox fixture</main>')
+    elif route.request.resource_type=='image' and 'raw.githubusercontent.com/nextorders/food/' in route.request.url:
+        route.fulfill(status=200,content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"/>')
     else: route.abort()
 def width(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Horizontal overflow: '+page.url
@@ -45,6 +49,8 @@ with sync_playwright() as pw:
     page.wait_for_selector('.product')
     assert page.locator('.results-bar h2').inner_text()=='110 designs'
     assert page.locator('.product').count()==24
+    assert page.locator('.hero').count()==0
+    assert page.locator('.market-heading h1').inner_text()=='Design marketplace'
     page.screenshot(path=str(OUT/'catalogue-desktop.png'),full_page=True)
     page.get_by_role('button',name='Show more designs').click()
     assert page.locator('.product').count()==48
@@ -95,6 +101,17 @@ with sync_playwright() as pw:
             assert 'veloryz-studios' in page.locator('#preview-address').input_value()
         else:
             assert page.locator('#device').get_attribute('data-state')=='unavailable'
+    # Known retired domain must never be navigated or framed.
+    dead_requests=[]
+    page.on('request',lambda req: dead_requests.append(req.url) if 'demo.nextorders.space' in req.url else None)
+    page.goto(base+'design/preview/index.html?design=os-grocery-and-delivery-nextorders-food')
+    page.wait_for_selector('#device[data-state=unavailable]')
+    assert page.locator('#device iframe').count()==0
+    assert 'Publisher demo unavailable' in page.locator('#status').inner_text()
+    assert page.locator('#open-demo').get_attribute('href')=='https://github.com/nextorders/food'
+    assert not dead_requests,dead_requests
+    assert page.locator('#reload').is_disabled()
+    assert 'raw.githubusercontent.com/nextorders/food/' in page.locator('.reference-screenshot').get_attribute('src')
     # Exact archived HTML, not a mock-generated demo. External assets are still intercepted.
     titles=[]
     for design_id in ('os-template-libraries-start-bootstrap-agency','os-template-libraries-start-bootstrap-freelancer'):
@@ -113,6 +130,14 @@ with sync_playwright() as pw:
     page.wait_for_url('**/create/index.html?reference=os-template-libraries-start-bootstrap-freelancer')
     expect(page.locator('#bp-catalog-details summary')).to_contain_text('Start Bootstrap Freelancer')
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
+    page.goto(base+'design/preview/index.html?design='+sample['id'])
+    page.wait_for_selector('#device[data-state=unverified]')
+    assert 'not independently verified' in page.locator('#status').inner_text()
+    page.locator('#blank-preview').click()
+    assert page.locator('#device').get_attribute('data-state')=='unavailable'
+    assert page.locator('#device iframe').count()==0
+    page.get_by_role('button',name='Try embedding anyway').click()
+    page.wait_for_selector('#device[data-state=unverified]')
     page.goto(base+'design/preview/index.html?design='+sample['id']+'&review=1')
     page.wait_for_selector('#review-dialog[open]')
     page.locator('#review-notes').fill('Local QA review')
@@ -129,7 +154,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('#device[data-state=screenshot] img')
     assert page.locator('#open-demo').is_visible()
     page.locator('#show-screenshot').click()
-    assert page.locator('#device').get_attribute('data-state')=='ready'
+    page.wait_for_selector('#device[data-state=ready], #device[data-state=unverified]')
 
     page.close()
     for w,h in [(768,1024),(390,844),(320,720)]:
