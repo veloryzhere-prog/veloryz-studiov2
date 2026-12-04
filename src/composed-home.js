@@ -52,68 +52,26 @@ VeloryzMotionClock.subscribeScroll(readProgress);
 window.addEventListener('scroll',()=>{if(!VeloryzScroll?.engine)readProgress();},{passive:true});
 const film = $('[data-studio-film]');
 const filmControls = $('[data-film-controls]');
-const filmPlay = $('[data-film-play]');
 const filmSound = $('[data-film-sound]');
-const filmSeek = $('[data-film-seek]');
-const filmTime = $('[data-film-time]');
-let wantsPlayback = motionPermitted();
-
-function showFilmState(label) {
-  filmPlay.setAttribute('aria-label', label);
-  filmPlay.title = label;
-  $('[data-play-icon]', filmPlay).toggleAttribute('hidden', label === 'Pause film');
-  $('[data-pause-icon]', filmPlay).toggleAttribute('hidden', label !== 'Pause film');
+function syncFilmSound() {
+  filmSound.setAttribute('aria-pressed', String(!film.muted));
+  filmSound.setAttribute('aria-label', film.muted ? 'Unmute studio film' : 'Mute studio film');
+  filmSound.title = film.muted ? 'Unmute' : 'Mute';
+  $('[data-sound-on]', filmSound).toggleAttribute('hidden', film.muted);
+  $('[data-sound-off]', filmSound).toggleAttribute('hidden', !film.muted);
 }
-
 function playFilm() {
-  if (!wantsPlayback || film.closest('[hidden]') || document.hidden || film.error) return;
-  if (!film.hasAttribute('src')) {
-    film.src = film.dataset.studioFilm;
-  }
-  if (film.paused) film.play().catch(() => showFilmState('Play film'));
+  if (!motionPermitted() || film.closest('[hidden]') || document.hidden || film.error) return;
+  if (!film.hasAttribute('src')) film.src = film.dataset.studioFilm;
+  if (film.paused) film.play().catch(() => {});
 }
-
-function formatFilmTime(seconds) {
-  const elapsed = Math.floor(seconds);
-  return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
-}
-
-function updateFilmTime() {
-  if (!Number.isFinite(film.duration) || film.duration <= 0) return;
-  filmSeek.disabled = false;
-  filmSeek.max = String(film.duration);
-  filmSeek.value = String(film.currentTime);
-  filmSeek.style.setProperty('--film-progress', `${film.currentTime / film.duration * 100}%`);
-  filmTime.textContent = `${formatFilmTime(film.currentTime)} / ${formatFilmTime(film.duration)}`;
-}
-
-film.addEventListener('loadedmetadata', updateFilmTime);
-film.addEventListener('timeupdate', updateFilmTime);
-filmSeek.addEventListener('input', () => {
-  film.currentTime = filmSeek.valueAsNumber;
-  updateFilmTime();
-});
-
-film.addEventListener('playing', () => showFilmState('Pause film'));
-film.addEventListener('pause', () => showFilmState('Play film'));
-film.addEventListener('error', () => showFilmState('Retry film'));
-filmPlay.addEventListener('click', () => {
-  if (!film.paused) {
-    wantsPlayback = false;
-    film.pause();
-    return;
-  }
-  wantsPlayback = true;
+filmSound.addEventListener('click', () => {
+  film.muted = !film.muted;
+  syncFilmSound();
   if (film.error) film.load();
   playFilm();
 });
-filmSound.addEventListener('click', () => { film.muted = !film.muted; });
-film.addEventListener('volumechange', () => {
-  filmSound.setAttribute('aria-pressed', String(!film.muted));
-  filmSound.title = film.muted ? 'Turn sound on' : 'Mute film';
-  $('[data-sound-on]', filmSound).toggleAttribute('hidden', film.muted);
-  $('[data-sound-off]', filmSound).toggleAttribute('hidden', !film.muted);
-});
+film.addEventListener('volumechange', syncFilmSound);
 film.addEventListener('canplay', playFilm);
 document.addEventListener('veloryz:showcase-change', playFilm);
 document.addEventListener('visibilitychange', playFilm);
@@ -121,7 +79,8 @@ document.addEventListener('pointerdown', playFilm, {once: true, passive: true});
 document.addEventListener('keydown', playFilm, {once: true});
 window.addEventListener('pageshow', playFilm);
 near(film, playFilm);
-filmControls.hidden = false;
+filmControls.hidden = !motionPermitted();
+syncFilmSound();
 playFilm();
 
 const mark=$('.hero-mark');
@@ -440,7 +399,6 @@ function animateChapters() {
 
   const groups = [
     ['.hero-directory', 'a'],
-    ['.selected-grid', '.selected-card'],
     ['.capability-grid', 'article'],
     ['.trust-grid', 'article'],
     ['.studio-footer-groups', 'section'],

@@ -102,7 +102,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=studio-film-3')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=studio-film-4')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js')
@@ -116,7 +116,7 @@ def composed_home(records, relative):
 <body class="composition-page" data-root="./" data-source="8">
 <a href="#main" class="home-skip">Skip to content</a>
 <div class="home-progress" aria-hidden="true"></div>
-{header('index.html', relative, primary=(('#selected-work', 'Work'), ('#services', 'Services'), ('#process', 'Process'), ('design/index.html', 'Design library'), ('docs/index.html', 'Docs')))}
+{header('index.html', relative, primary=(('work/index.html', 'Work'), ('#services', 'Services'), ('#process', 'Process'), ('design/index.html', 'Design library'), ('docs/index.html', 'Docs')))}
 <main id="main" tabindex="-1">
   <section id="hero" class="home-hero">
     <div class="wrap home-hero-grid">
@@ -124,19 +124,22 @@ def composed_home(records, relative):
         <p class="eyebrow">VELORYZ STUDIO · DIGITAL DESIGN &amp; ENGINEERING · INDIA</p>
         <h1 class="hero-word">Websites worth<br><span class="hero-word-focus">remembering.</span></h1>
         <p class="hero-description">Considered design and production-ready engineering, from your first brief through launch and agreed code handover.</p>
-        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="#selected-work" class="home-button hero-link">Explore studio work {arrow()}</a></div>
+        <div class="hero-actions"><a href="create/index.html" class="home-button primary">Start a project {arrow()}</a><a href="work/index.html" class="home-button hero-link">Explore studio work {arrow()}</a></div>
         <p class="hero-index" aria-label="Studio commitments"><span>Written milestones</span><span>Staging reviews</span><span>Agreed code handover</span></p>
       </div>
       <div class="hero-art" data-hero-art>
         <div class="hero-showcase-tabs" role="tablist" aria-label="Explore the studio">
           <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">01 / Studio work</button>
           <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">02 / Project creator</button>
-          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">03 / Valory Studio</button>
+          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">03 / VELORYZ Studio</button>
         </div>
         <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work" hidden>
           <div class="showcase-project">
             <div class="showcase-spatial"><img src="assets/home/motion-architecture.webp" alt="Three geometric panels in the Interactive Motion Architecture demo" width="885" height="417"></div>
             <div class="showcase-description">
+              <div class="hero-mark showcase-work-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
+              <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
+            </div>
               <h2>Interactive Motion Architecture</h2>
               <p>Three spatial scene states, keyboard controls and a reduced-motion path.</p>
               <a href="work/motion-architecture/index.html">Explore the working concept {arrow()}</a>
@@ -157,27 +160,12 @@ def composed_home(records, relative):
           <figure class="hero-card hero-card-main studio-film-player">
           <div class="hero-media">
             <video tabindex="-1" class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
-            <span class="studio-film-badge" aria-hidden="true">Studio film</span>
           </div>
-          <figcaption data-film-controls hidden>
-            <div class="studio-film-chrome" role="group" aria-label="Film controls">
-              <div class="studio-film-scrub">
-                <input type="range" min="0" max="1" step=".1" value="0" aria-label="Seek through the studio film" data-film-seek disabled>
-              </div>
-              <div class="hero-film-controls">
-              <button type="button" data-film-play aria-label="Play film" title="Play film">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path data-play-icon d="m9 5 11 7-11 7z"/><path data-pause-icon d="M9 5v14m6-14v14" stroke-linecap="round" hidden/></svg>
-              </button>
-              <button type="button" data-film-sound aria-label="Film sound" title="Turn sound on" aria-pressed="false">
+          <div class="studio-film-sound" data-film-controls hidden>
+            <button type="button" data-film-sound aria-label="Unmute studio film" title="Unmute" aria-pressed="false">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5 5 9H2v6h3l5 4z"/><path data-sound-on d="M14 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" hidden/><path data-sound-off d="m15 9 6 6m0-6-6 6"/></svg>
               </button>
-                <span class="studio-film-time" data-film-time aria-hidden="true">0:00</span>
-              </div>
-            </div>
-            <div class="hero-mark" tabindex="0" role="group" aria-label="Interactive VELORYZ mark. Drag or use the arrow keys to rotate and zoom." data-pointer-mode="Rotate">
-              <img src="assets/brand/veloryz-mark.svg" width="56" height="56" alt=""><canvas data-model-canvas aria-hidden="true"></canvas>{arrow('rotate')}
-            </div>
-          </figcaption>
+          </div>
           </figure>
         </div>
       </div>
@@ -198,20 +186,6 @@ def composed_home(records, relative):
       <ol class="service-stack" data-onda-deck>{services(records)}</ol>
     </div>
   </section>
-
-  <section id="selected-work" class="home-selected">
-      <div class="wrap">
-      <header class="chapter-heading">
-      <div>
-      <p class="eyebrow">ORIGINAL STUDIO WORK</p>
-      <h2>Ideas made interactive<span>.</span>
-      </h2>
-      </div>
-      <p>Working concepts created by the studio. Explore the actual builds and their controls.</p>
-      </header>
-      <div class="selected-grid">
-      <article class="selected-card"><div class="selected-art selected-art-motion"><span>01 / SPATIAL EXPERIENCE</span><img src="assets/home/motion-architecture.webp" alt="" width="885" height="417" loading="lazy"></div><div class="selected-body"><p class="eyebrow">INTERACTIVE PROTOTYPE</p><h3>Interactive Motion Architecture</h3><dl><div><dt>Challenge</dt><dd>Make spatial navigation readable and usable across inputs.</dd></div><div><dt>Built</dt><dd>Three scene states with keyboard access and a reduced-motion option.</dd></div></dl><a href="work/motion-architecture/index.html">Try the concept {arrow()}</a></div></article>
-      <article class="selected-card"><div class="selected-art selected-art-commerce"><span>02 / COMMERCE SYSTEM</span><img src="assets/home/commerce-system.webp" alt="" width="972" height="700" loading="lazy"></div><div class="selected-body"><p class="eyebrow">INTERACTIVE PROTOTYPE</p><h3>High-Speed Commerce System</h3><dl><div><dt>Challenge</dt><dd>Give shoppers a clear path from filtering to cart review.</dd></div><div><dt>Built</dt><dd>A responsive product grid, category filters, cart controls and a running total.</dd></div></dl><a href="work/commerce-system/index.html">Try the concept {arrow()}</a></div></article></div><a class="text-link" href="work/index.html">View the studio work index {arrow()}</a></div></section>
 
   <section id="starting-prices" class="home-capabilities">
       <div class="wrap">
@@ -366,7 +340,7 @@ def composed_home(records, relative):
       <nav class="studio-footer-groups" aria-label="Footer">
       <section>
       <h2>Studio</h2>
-      <a href="#selected-work">Studio work</a>
+      <a href="work/index.html">Studio work</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
       <a href="studio/index.html">About</a>

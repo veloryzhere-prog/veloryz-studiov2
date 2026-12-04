@@ -175,3 +175,14 @@ html:is([data-motion=paused],[data-motion=reduced]) *,html:is([data-motion=pause
 @media(max-width:900px){.studio-policy-heading{grid-template-columns:1fr}.studio-policy-highlights .studio-policy-card{display:grid;padding:22px;min-height:190px}}
 @media(max-width:620px){.studio-policy-cards{grid-template-columns:1fr}.studio-policy-highlights .studio-policy-card{min-height:0;border-right:0;border-bottom:1px solid #ffffff30;padding:24px}.studio-policy-highlights .studio-policy-card:last-child{border-bottom:0}.studio-policy-copy{gap:8px}.studio-policy-copy small{max-width:34ch}.studio-policy-highlights{margin-top:28px!important;padding-top:26px!important}.studio-policy-heading h2{font-size:2rem}}
 @media(prefers-reduced-motion:reduce){.studio-policy-read:after{transition:none!important;transform:none!important}}
+
+/* Shared navigation and footer refinements across studio pages. */
+.studio-header-logo:focus-visible,.studio-footer a:focus-visible {outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.studio-footer-groups section>a {line-height:1.5;text-underline-offset:4px}
+.studio-menu-groups a {overflow-wrap:anywhere}
+.studio-header a.studio-header-project {transition:background-color .2s,box-shadow .2s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+html:not([data-motion="paused"]):not([data-motion="reduced"]) .studio-header a.studio-header-project:hover {box-shadow:0 4px 14px #24202623}
+html:not([data-motion="paused"]):not([data-motion="reduced"]) .studio-footer-groups a:hover {text-decoration:underline}
+}
+@media(max-width:420px){.studio-footer-groups {gap:18px 12px}.studio-menu-groups a {min-height:44px}}
