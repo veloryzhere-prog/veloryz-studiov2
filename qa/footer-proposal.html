@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>VELORYZ V2 · Footer design review</title>
+<link rel="stylesheet" href="../dist/premium-footer.css">
+<style>
+@font-face { font-family: Instrument; src: url(../dist/assets/type/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Geist; src: url(../dist/assets/type/geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f8f6f1; color: #242522; font: 1rem/1.5 Geist,sans-serif; }
+main { padding: clamp(16px,4vw,64px); max-width: 1600px; margin-inline: auto; }
+h1, h2, h3 { font-family: Instrument, sans-serif; line-height: 1.1; }
+h1 { font-size: clamp(2rem,5vw,4rem); margin: 0; }
+main > p { max-width: 68ch; margin-bottom: 24px; }
+.comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.comparison section { min-width: 0; }
+.comparison section > h2 { margin: 0 0 9px; font-size: 1.15rem; }
+.proposal { container-type: inline-size; color: #fffefa; background: #22231f; }
+.proposal-inner { padding: clamp(20px,4cqi,64px); }
+.proposal a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.proposal a:hover { text-decoration: underline; }
+.proposal a:focus-visible { outline: 2px solid #c7b59b; outline-offset: 4px; }
+.proposal h3 { margin: 0 0 8px; }
+.proposal nav a, .proposal .identity a { display: inline-flex; align-items: center; min-height: 44px; }
+.invite, .columns, .customer-rights, .identity { display: grid; gap: 14px; }
+.invite { grid-template-columns: minmax(0,1fr) auto; align-items: end; border-bottom: 1px solid #625e53; padding-bottom: 18px; }
+.invite h3 { font-size: clamp(2.1rem,5.2cqi,4rem); letter-spacing: -.045em; }
+.invite p { margin: 0; color: #d6d3cb; }
+.invite a { display: flex; align-items: center; min-height: 44px; }
+.invite .cta { justify-content: center; padding-inline: 13px; color: #22231f; background: #e8d8b9; border-radius: 6px; font-weight: 650; }
+.columns { grid-template-columns: repeat(4,minmax(0,1fr)); margin-block: 24px 14px; }
+.columns section { display: grid; align-content: start; font-size: .91rem; }
+.proposal .resources, .proposal .legal { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: .85rem; }
+.proposal .resources { padding-block: 9px; }
+.customer-rights { grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 8px 14px; }
+.customer-rights a { display: grid; align-content: center; gap: 4px; min-height: 70px; padding: 14px; border: 1px solid #a08e73; border-radius: 6px; }
+.customer-rights a:hover { border-color: #e7d5b5; background: #38352c; }
+.customer-rights small { color: #e3dacd; }
+.identity { grid-template-columns: auto 1fr auto; align-items: center; margin-top: 15px; border-top: 1px solid #625e53; padding-top: 15px; font-size: .82rem; }
+.identity img { width: 130px; height: auto; }
+@container (max-width: 700px) {
+  .columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .invite { grid-template-columns: minmax(0,1fr); align-items: start; }
+}
+@container (max-width: 360px) {
+  .customer-rights, .identity { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 900px) { .comparison { grid-template-columns: minmax(0,1fr); } }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .customer-rights a { transition: background-color 220ms, border-color 220ms; }
+}
+@media (pointer:coarse) { .comparison .premium-footer a { min-height: 44px; } }
+</style></head>
+<body><main id="main"><h1>Footer design review</h1><p>Compare the approved studio footer with an unpublished proposal that places documentation and customer rights closer to the main navigation.</p>
+<div class="comparison"><section aria-labelledby="current"><h2 id="current">Current footer</h2><footer class="studio-footer premium-footer" data-cursor-tone="ink"><div class="premium-footer-shell">
+<div class="premium-footer-intro"><div><p class="premium-footer-kicker">VELORYZ STUDIO · INDIA</p><h2>Good work starts<br>with a conversation.</h2><p>Tell us what you’re building. We’ll help shape the right direction.</p></div><div class="premium-footer-actions"><a class="premium-footer-cta" href="../dist/create/index.html">Start a project <span aria-hidden="true">↗</span></a><a class="premium-footer-email" href="mailto:contact@veloryz.online">contact@veloryz.online</a></div></div>
+<nav class="premium-footer-links" aria-label="Footer navigation">
+<section><h3>Studio</h3><a href="../dist/work/index.html">Selected work</a><a href="../dist/services/index.html">Services</a><a href="../dist/studio/index.html">About the studio</a><a href="../dist/process/index.html">Our process</a></section>
+<section><h3>Explore</h3><a href="../dist/design/index.html">Design marketplace</a><a href="../dist/motion-hub/index.html">Motion Hub</a><a href="../dist/docs/index.html">Documentation</a><a href="../dist/source-credits/index.html">Source credits</a></section>
+<section><h3>For clients</h3><a href="../dist/pricing/index.html">Pricing and scope</a><a href="../dist/client-workspace/index.html">Client workspace</a><a href="../dist/payments/index.html">Payments and milestones</a><a href="../dist/book/index.html">Book a call</a></section>
+<section><h3>Get in touch</h3><a href="../dist/help/studio/index.html">Help centre</a><a href="mailto:help@veloryz.online">help@veloryz.online</a><a href="https://wa.me/919955326740?text=Hi+VELORYZ+Studio%21+I+would+like+to+discuss+a+project." target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://github.com/veloryzhere-prog/veloryz-studiov2" target="_blank" rel="noopener noreferrer">GitHub ↗</a></section>
+</nav>
+<div class="premium-footer-wordmark"><a href="../dist/index.html" aria-label="VELORYZ Studio home"><img src="../dist/assets/brand/wordmark.webp" alt="VELORYZ" width="174" height="53" loading="lazy"></a><p>Independent design &amp; engineering.<br>Built with care, in India.</p></div>
+<div class="premium-footer-bottom"><small>© 2026 VELORYZ Studio</small><nav aria-label="Legal and site information"><a href="../dist/privacy/index.html">Privacy</a><a href="../dist/terms/index.html">Terms</a><a href="../dist/refunds/index.html">Refunds</a><a href="../dist/cancellation/index.html">Cancellation</a><a href="../dist/cookies/index.html">Cookies</a><a href="../dist/trust-centre/index.html">Trust centre</a><a href="../dist/sitemap/index.html">Site map</a></nav><a class="premium-footer-top" href="#main">Back to top ↑</a></div></div></footer>
+</section>
+<section aria-labelledby="proposal"><h2 id="proposal">Proposed footer</h2><footer class="proposal" aria-label="Proposed studio footer"><div class="proposal-inner">
+<div class="invite"><div><h3>Start with a conversation.</h3><p>Tell us what you are building and what you need from the studio.</p></div><div><a class="cta" href="../dist/create/index.html">Start a project</a><a href="mailto:contact@veloryz.online">contact@veloryz.online</a></div></div>
+<nav class="columns" aria-label="Studio links"><section><h3>Studio</h3><a href="../dist/work/index.html">Work</a><a href="../dist/services/index.html">Services</a><a href="../dist/studio/index.html">About the studio</a><a href="../dist/process/index.html">Process</a></section><section><h3>Explore</h3><a href="../dist/design/index.html">Marketplace</a><a href="../dist/motion-hub/index.html">Motion Hub</a><a href="../dist/create/index.html">Project Creator</a><a href="../dist/pricing/index.html">Pricing</a><a href="../dist/roadmap/index.html">Roadmap</a></section><section><h3>Support</h3><a href="../dist/help/studio/index.html">Help Centre</a><a href="../dist/client-workspace/index.html">Client workspace</a><a href="../dist/report-bug/index.html">Report an issue</a><a href="../dist/payments/index.html">Payments and milestones</a></section><section><h3>Contact</h3><a href="../dist/contact/index.html">Contact the studio</a><a href="../dist/book/index.html">Book a call</a><a href="mailto:help@veloryz.online">help@veloryz.online</a><a href="https://wa.me/919955326740">WhatsApp</a><a href="https://github.com/veloryzhere-prog/veloryz-studiov2">GitHub</a></section></nav>
+<nav class="resources" aria-label="Knowledge and resources"><a href="../dist/docs/index.html">Documentation</a><a href="../dist/docs/studio/index.html">Studio guides</a><a href="../dist/developers/index.html">Developer guides</a><a href="../dist/source-credits/index.html">Source credits</a><a href="../dist/docs/customer-handbook.html">Customer handbook</a></nav>
+<nav class="customer-rights" aria-label="Customer rights"><a href="../dist/refunds/index.html"><strong>Refund policy <span aria-hidden="true">↗</span></strong><small>How to request a refund and how the studio assesses it.</small></a><a href="../dist/cancellation/index.html"><strong>Cancellation policy <span aria-hidden="true">↗</span></strong><small>How to end an enquiry or a paid project.</small></a></nav>
+<nav class="legal" aria-label="Legal and site information"><a href="../dist/privacy/index.html">Privacy</a><a href="../dist/terms/index.html">Terms</a><a href="../dist/cookies/index.html">Cookies</a><a href="../dist/privacy/choices/index.html">Privacy choices</a><a href="../dist/trust-centre/index.html">Trust centre</a><a href="../dist/sitemap/index.html">Site map</a></nav>
+<div class="identity"><img src="../dist/assets/brand/wordmark.webp" width="174" height="53" alt="VELORYZ"><span>Independent design and engineering. © 2026 VELORYZ Studio</span><a href="#main">Back to top ↑</a></div>
+</div></footer></section></div></main></body></html>

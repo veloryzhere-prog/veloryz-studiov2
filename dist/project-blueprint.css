@@ -157,3 +157,28 @@ html:is([data-motion=paused],[data-motion=reduced]) .bp-submit-spinner{animation
 @media(max-width:680px){.bp-layout{display:block}.bp-heading h1{font-size:clamp(29px,7.5vw,37px)}.bp-style-grid{gap:9px}.bp-style-grid .bp-choice{padding:10px;gap:8px}.bp-style-grid .bp-choice-copy strong{font-size:14px}.bp-style-grid .bp-choice-copy small{font-size:11px}.bp-review-section{padding:14px}.bp-review-section dl>div{grid-template-columns:minmax(75px,.4fr) minmax(0,1fr);gap:8px}.bp-review-section dt,.bp-review-section dd{font-size:12px}}
 @media(max-width:360px){.bp-style-grid{grid-template-columns:1fr}}
 @media print{.bp-review-section{border:0;padding:12px 0}.bp-submit-spinner{display:none}}
+
+body[data-v2-surface=planner] { font-family: var(--editorial-ui); }
+[data-v2-surface=planner] .bp-heading h1 { font-family: var(--editorial-display); }
+[data-v2-surface=planner] #bp-main { scroll-margin-top: 82px; }
+[data-v2-surface=planner] .bp-main :is(input, textarea, select, #bp-errors) {
+  scroll-margin-block: 90px 120px;
+}
+@media (max-width: 680px) {
+  [data-v2-surface=planner] .bp-header button, [data-v2-surface=planner] .bp-mobile-progress select { min-height: 44px; }
+  [data-v2-surface=planner] .bp-actions {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 2;
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+  [data-v2-surface=planner] .bp-form:focus-within:has(:is(input, textarea, select):focus) .bp-actions {
+    position: static;
+  }
+  [data-v2-surface=planner] .bp-mobile-summary summary, [data-v2-surface=planner] .bp-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

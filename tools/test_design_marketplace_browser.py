@@ -5,7 +5,8 @@ from playwright.sync_api import expect, sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 DIST=ROOT/'dist'
 CAT=json.loads((DIST/'assets/library/catalog.json').read_text())
-CORE=[x for x in CAT['items'] if x['marketCore']]
+ACTIVE=[x for x in CAT['items'] if x['enabled']]
+CORE=[x for x in ACTIVE if x['marketCore']]
 OUT=ROOT/'marketplace-qa'
 OUT.mkdir(exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
     page=ctx.new_page()
     page.goto(base+'design/index.html')
     page.wait_for_selector('.product')
-    assert page.locator('.results-bar h2').inner_text()=='110 designs'
+    assert page.locator('.results-bar h2').inner_text()==f'{len(ACTIVE)} designs'
     assert page.locator('.product').count()==24
     assert page.locator('.hero').count()==0
     assert page.locator('.market-heading h1').inner_text()=='Design marketplace'
@@ -76,14 +77,31 @@ with sync_playwright() as pw:
 
     page.get_by_role('button',name='UI components',exact=True).click()
     assert 'Motion+%26+Components' in page.url
-    expected=[item for item in CORE if item['category']=='Motion & Components']
+    expected=[item for item in ACTIVE if item['category']=='Motion & Components']
     assert page.locator('.results-bar h2').inner_text()==f'{len(expected)} designs'
     page.reload()
     assert page.get_by_role('button',name='UI components',exact=True).get_attribute('aria-pressed')=='true'
     page.get_by_role('searchbox',name='Search design marketplace').fill('magic ui')
-    assert page.locator('.results-bar h2').inner_text()=='1 design'
+    hits = sum('magic ui' in ' '.join((x['name'], x['category'], x['author'], x['description'])).lower() for x in expected)
+    assert page.locator('.results-bar h2').inner_text() == f"{hits} {'design' if hits == 1 else 'designs'}"
+    page.get_by_role('button',name='Remove category filter: Motion & Components').click()
+    assert 'category=' not in page.url
+    page.go_back()
+    assert 'category=' in page.url
     page.get_by_role('button',name='Clear filters').click()
-    assert page.locator('.results-bar h2').inner_text()=='110 designs'
+    assert page.locator('.results-bar h2').inner_text()==f'{len(ACTIVE)} designs'
+
+    page.goto(base+'design/index.html?collection=core')
+    assert page.locator('.results-bar h2').inner_text()==f'{len(CORE)} designs'
+    page.get_by_role('button',name='Remove collection filter:',exact=False).click()
+    assert page.locator('.results-bar h2').inner_text()==f'{len(ACTIVE)} designs'
+    outside_core=next(x for x in ACTIVE if x not in CORE and x['name'] not in [y['name'] for y in CORE])
+    page.get_by_role('searchbox', name='Search design marketplace').fill(outside_core['name'])
+    assert page.locator('.product h3').get_by_role('link', name=outside_core['name'], exact=True).count()
+    page.goto(base+'design/preview/index.html?design=unknown-record')
+    assert page.locator('#current-name').inner_text()=='Design not found'
+    assert page.locator('#device iframe').count()==0
+    assert page.locator('#use-design').is_hidden()
 
     for item in CORE:
         page.goto(base+'design/'+item['id']+'/index.html',wait_until='domcontentloaded')
@@ -183,13 +201,14 @@ with sync_playwright() as pw:
         page.close()
     page=ctx.new_page()
     page.goto(base+'index.html')
-    page.get_by_role('tab',name='Case study').click()
-    expect(page.get_by_role('tab',name='Case study')).to_have_attribute('aria-selected','true')
-    expect(page.locator('#showcase-work')).to_be_visible()
-    expect(page.locator('#showcase-motion')).not_to_be_visible()
-    page.get_by_role('link',name='Read the case study').click()
-    page.wait_for_url('**/work/index.html#studio-v2')
-    expect(page.locator('#studio-v2')).to_be_visible()
+    expect(page.get_by_role('tab',name='Website Preview')).to_have_attribute('aria-selected','true')
+    page.get_by_role('tab',name='Project Creator').click()
+    expect(page.get_by_role('tab',name='Project Creator')).to_have_attribute('aria-selected','true')
+    expect(page.locator('#showcase-creator')).to_be_visible()
+    page.goto(base+'work/index.html')
+    page.locator('#studio-v2').get_by_role('link',name='Read case study').click()
+    page.wait_for_url('**/work/studio-v2/index.html')
+    expect(page.get_by_role('heading',name='VELORYZ Studio V2',exact=True)).to_be_visible()
     page.close()
     touch=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
     touch.route('**/*',mock)
@@ -202,7 +221,7 @@ with sync_playwright() as pw:
     expect(page.locator('.premium-footer')).to_have_count(1)
     expect(page.locator('.premium-footer a[href="../privacy/index.html"]')).to_have_count(1)
     products=page.locator('.product')
-    assert products.nth(0).bounding_box()['y']==products.nth(1).bounding_box()['y']
+    assert products.nth(1).bounding_box()['y'] > products.nth(0).bounding_box()['y']
     assert page.locator('.save').first.bounding_box()['height']>=44
     assert page.locator('.feature-wall').evaluate('(rail) => rail.scrollWidth > rail.clientWidth')
     page.locator('.filters summary').tap()
@@ -220,6 +239,10 @@ with sync_playwright() as pw:
     page.locator('#browse').tap()
     expect(page.locator('#browse')).to_have_attribute('aria-expanded','true')
     assert page.locator('#canvas').evaluate('(stage) => stage.inert')
+    page.keyboard.press('Shift+Tab')
+    assert page.evaluate("document.activeElement.closest('#catalog') !== null")
+    page.keyboard.press('Tab')
+    assert page.evaluate("document.activeElement.id") == 'close-browse'
     page.locator('#browse-backdrop').tap(position={'x':377,'y':200})
     assert not page.locator('#canvas').evaluate('(stage) => stage.inert')
     page.locator('#source-address summary').tap()
