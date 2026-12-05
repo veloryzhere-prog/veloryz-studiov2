@@ -140,22 +140,10 @@ def main():
             if not missing:
                 x=''.join(out.get(str(i),v) for i,v in enumerate(split))
                 if valid(s,x):mapping[k]=x;failures.remove(k)
-    # Retain the recursive fragment retry added by the concurrent language fix.
+    # Retain recursive retries without relaxing the immutable-source checks.
     def piece(s,depth=0):
         if not re.search('[A-Za-z]{2}',s):return s
-        m=re.match(r'(\s*)(.*?)(\s*)
-        dump(a.out/(loc['id']+'-unresolved.json'),{'locale':loc['id'],'keys':[k for k in source['strings'] if k not in mapping]})
-        raise RuntimeError(f'{loc["id"]}: {len(source["strings"])-len(mapping)} unresolved strings; partial locale is not published')
-    long=[(v,mapping[k]) for k,v in source['strings'].items() if len(v)>90]
-    if long and sum(x.casefold()==y.casefold() for x,y in long)>max(2,len(long)//10):raise RuntimeError('Long-form coverage insufficient')
-    payload={'locale':loc['id'],'revision':source['revision'],'sourceModel':model,'modelRevision':rev,'review':'machine-unreviewed','strings':mapping}
-    dump(a.out/(loc['id']+'.json'),payload)
-    if loc['id']=='hi':
-        roman={k:romanize(v) for k,v in mapping.items()}
-        assert all(v.strip() for v in roman.values())
-        dump(a.out/'hinglish.json',{**payload,'locale':'hinglish','review':'roman-hindi-machine-unreviewed','strings':roman})
-if __name__=='__main__':main()
-,s,re.S);body=m[2]
+        m=re.match(r'(\s*)(.*?)(\s*)$',s,re.S);body=m[2]
         try:
             choices=infer(tok,tr,engine,target,[body],4)[0]
             good=next((x for x in choices if valid(body,x) and (len(body)<90 or x.casefold()!=body.casefold())),None)
