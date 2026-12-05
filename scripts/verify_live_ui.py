@@ -50,9 +50,11 @@ try:
         assert contact.locator('.studio-channels a').count()==4
         contact.locator('[data-contact-step="1"]').click()
         assert contact.locator('[data-contact-panel="1"]').is_visible()
+        assert contact.locator('[data-contact-word]').inner_text()=='FORM'
         assert contact.locator('[data-contact-step="1"]').get_attribute('aria-pressed')=='true'
         contact.locator('[data-contact-next]').click()
         assert contact.locator('[data-contact-panel="2"]').is_visible()
+        assert contact.locator('[data-contact-word]').inner_text()=='LIVE'
         contact.locator('[data-contact-step="2"]').press('ArrowRight')
         assert contact.locator('[data-contact-panel="0"]').is_visible()
         contact.locator('[data-contact-pause]').click()

@@ -140,10 +140,10 @@ def composed_home(records, relative):
     frames = sorted((Path(__file__).resolve().parents[1] / 'dist/assets/frame-cut/frames').glob('[0-9][0-9][0-9].webp'))
     frame_count = len(frames)
     assert frame_count > 25 and all(p.stem == f'{i:03d}' for i,p in enumerate(frames)), 'Full-resolution scarf frames must be contiguous'
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=scarf-hd-120-r1','contact-experience.css?v=2')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=scarf-hd-120-r1','contact-experience.css?v=3')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
-             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=scarf-hd-120-r1','contact-experience.js?v=1')
+             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=scarf-hd-120-r1','contact-experience.js?v=3')
     links=''.join(f'<link rel="stylesheet" href="{path}">' for path in css_links)
     loads=''.join(f'<script defer src="{path}"></script>' for path in scripts)
     return f'''<!doctype html>
@@ -369,28 +369,34 @@ def composed_home(records, relative):
 
   <section id="contact" aria-labelledby="contact-title" class="home-contact vz-contact-experience" data-cursor-tone="ink" data-contact-experience>
     <div class="wrap vc-shell">
-      <div class="vc-topline" data-contact-reveal><span><i aria-hidden="true"></i> VELORYZ / STUDIO</span><span>Design · Development · Motion</span><span>01 — Your next project</span></div>
+      <div class="vc-topline" data-contact-reveal><span><i aria-hidden="true"></i> VELORYZ / STUDIO</span><span>Design · Development · Motion</span><span>Independent creative studio</span></div>
       <div class="vc-main">
         <div class="vc-intro">
           <p class="eyebrow vc-eyebrow" data-contact-reveal><span aria-hidden="true"></span> Start a conversation</p>
           <h2 id="contact-title"><span class="vc-title-line" data-contact-reveal>Let’s make</span><span class="vc-title-line" data-contact-reveal>something</span><em class="vc-title-line" data-contact-reveal>memorable<span>.</span><svg viewBox="0 0 500 19" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q222 -4 497 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" pathLength="1"/></svg></em></h2>
-          <p class="vc-lead" data-contact-reveal>Bring us the idea, even if it’s still taking shape. Together we’ll define what matters, design the right experience and plan the launch.</p>
+          <p class="vc-lead" data-contact-reveal>Good work starts with a good conversation. Tell us what you’re building. We’ll help you work out the rest.</p>
           <div class="vc-actions" data-contact-reveal>
             <a class="vc-primary vc-magnetic" href="create/index.html"><span>Start your brief</span><span class="vc-arrow" aria-hidden="true">↗</span></a>
             <a class="vc-secondary" href="mailto:contact@veloryz.online"><span>Email the studio</span><span aria-hidden="true">↗</span></a>
           </div>
-          <p class="vc-note" data-contact-reveal><span aria-hidden="true">✳</span> No payment at this stage. Just a conversation.</p>
+          <p class="vc-note" data-contact-reveal><span aria-hidden="true">✳</span> A first conversation, not a commitment.</p>
         </div>
         <div class="vc-stage" data-contact-stage data-contact-reveal>
-          <div class="vc-stage-top"><span>THE PROJECT JOURNEY</span><button type="button" class="vc-pause" data-contact-pause aria-pressed="false" aria-label="Pause journey animation"><span data-contact-pause-icon aria-hidden="true">Ⅱ</span><span data-contact-pause-label>Pause</span></button></div>
+          <div class="vc-stage-top"><span>IN MOTION / 01—03</span><button type="button" class="vc-pause" data-contact-pause aria-pressed="false" aria-label="Pause journey animation"><span data-contact-pause-icon aria-hidden="true">Ⅱ</span><span data-contact-pause-label>Pause</span></button></div>
           <div class="vc-art" aria-hidden="true">
-            <div class="vc-art-glow"></div><div class="vc-orbital"></div><div class="vc-orbital vc-orbital-inner"></div>
-            <div class="vc-sculpture"><div class="vc-sculpture-ring"></div><div class="vc-sculpture-disc"></div><img src="assets/brand/veloryz-mark.svg" alt="" width="84" height="84"></div>
-            <svg class="vc-paths" viewBox="0 0 560 330" preserveAspectRatio="xMidYMid slice"><path class="vc-path" d="M-20 263C145 294 98 31 260 64S429 322 582 73" pathLength="1"/><path class="vc-path vc-path-second" d="M-14 92C169 20 294 279 565 231" pathLength="1"/><circle class="vc-orbit-dot" cx="0" cy="0" r="4"><animateMotion dur="8s" repeatCount="indefinite" path="M-20 263C145 294 98 31 260 64S429 322 582 73"/></circle></svg>
-            <div class="vc-art-index"><span>V /</span><span>FORM<br>IN MOTION</span></div>
+            <div class="vc-grid"></div>
+            <svg class="vc-paths" viewBox="0 0 560 360" preserveAspectRatio="xMidYMid meet">
+              <defs><pattern id="vc-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" stroke="#fbebe0" stroke-opacity=".28" stroke-width="1"/></pattern></defs>
+              <g class="vc-figure vc-figure-one"><circle cx="280" cy="180" r="128" fill="none" stroke="#f7c5a9" stroke-width="1"/><circle cx="280" cy="180" r="92" fill="url(#vc-hatch)" stroke="#f7c5a9"/><path d="M152 180H408M280 52V308M190 90L370 270M370 90L190 270" stroke="#f7c5a9" stroke-opacity=".75" stroke-width="1"/><circle cx="280" cy="180" r="7" fill="#fff3d5"/></g>
+              <g class="vc-figure vc-figure-two"><path d="M175 80H385V280H175Z M210 45H420V245H210Z M175 80L210 45M385 80L420 45M385 280L420 245M175 280L210 245" fill="none" stroke="#f7c5a9" stroke-width="1.2"/><path d="M190 95H370V265H190Z" fill="url(#vc-hatch)"/><path d="M210 145H350M210 165H312M210 215H350" stroke="#fff3d5" stroke-width="5"/></g>
+              <g class="vc-figure vc-figure-three"><path d="M130 268L225 174 288 235 420 95M353 95H420V162" fill="none" stroke="#fff3d5" stroke-width="3"/><path d="M150 295H410M175 65V295" fill="none" stroke="#f7c5a9"/><circle cx="225" cy="174" r="9" fill="#fff3d5"/><circle cx="288" cy="235" r="9" fill="#fff3d5"/></g>
+              <path class="vc-orbit-line" d="M30 180H530" stroke="#fff3d5" stroke-opacity=".28" stroke-dasharray="3 6"/>
+            </svg>
+            <div class="vc-art-word" data-contact-word>IDEA</div>
+            <div class="vc-art-mark"><img src="assets/brand/veloryz-mark.svg" alt="" width="36" height="36"></div>
           </div>
           <div class="vc-interface">
-            <div class="vc-interface-top"><span class="vc-live-dot" aria-hidden="true"></span><span>PROJECT PLANNER</span><span class="vc-count" data-contact-count>01 / 03</span></div>
+            <div class="vc-interface-top"><span class="vc-live-dot" aria-hidden="true"></span><span>THE PROJECT JOURNEY</span><span class="vc-count" data-contact-count>01 / 03</span></div>
             <div class="vc-panels" id="contact-journey-panel">
               <div class="vc-panel" data-contact-panel="0"><span class="vc-panel-kicker">01 / DISCOVERY</span><h3>Tell us the idea.</h3><p>Start with your goals, audience and the project you have in mind.</p><div class="vc-mini vc-mini-brief" aria-hidden="true"><span><i></i> Project type</span><span><i></i> Goals &amp; audience</span><span><i></i> Inspiration</span></div></div>
               <div class="vc-panel" data-contact-panel="1" hidden><span class="vc-panel-kicker">02 / DIRECTION</span><h3>Shape the scope.</h3><p>Explore design, pages, features and a realistic investment.</p><div class="vc-mini vc-mini-scope" aria-hidden="true"><span><b></b><b></b></span><span><b></b><b></b><b></b></span><span><b></b><b></b></span></div></div>
@@ -398,7 +404,7 @@ def composed_home(records, relative):
             </div>
             <div class="vc-interface-bottom"><div class="vc-meter" aria-hidden="true"><span data-contact-meter></span></div><button type="button" data-contact-next aria-label="Next project stage">Next <span aria-hidden="true">→</span></button></div>
           </div>
-          <span class="vc-stage-caption">Interactive preview · Explore the journey</span>
+          <span class="vc-stage-caption">Select a stage below to explore.</span>
         </div>
       </div>
       <div class="vc-process" role="group" aria-label="Explore project stages" data-contact-reveal>
