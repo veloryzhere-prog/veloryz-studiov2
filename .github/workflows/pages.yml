@@ -78,6 +78,36 @@ jobs:
           pattern: documentation-diagnostic-*
           merge-multiple: true
           path: recovered-docs-packs
+      - name: Recover recent verified locale packs and unfinished translation checkpoints
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p recovered-docs-packs
+          python - <<'PY'
+          import json,os,subprocess,tempfile,shutil
+          from pathlib import Path
+          repo=os.environ['GITHUB_REPOSITORY']
+          runs=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/workflows/pages.yml/runs?branch=main&per_page=8'],text=True))['workflow_runs']
+          for run in reversed(runs):
+              if str(run['id'])==os.environ['GITHUB_RUN_ID']:continue
+              with tempfile.TemporaryDirectory() as temp:
+                  for pattern in ('documentation-locale-*','documentation-diagnostic-*'):
+                      subprocess.run(['gh','run','download',str(run['id']),'--repo',repo,'--pattern',pattern,'--dir',temp],check=False)
+                  for file in Path(temp).rglob('*.json'):
+                      if file.name.endswith('-unresolved.json'):continue
+                      try:
+                          candidate=json.loads(file.read_text())
+                          if not isinstance(candidate.get('strings'),dict):continue
+                          target=Path('recovered-docs-packs')/file.name
+                          old=json.loads(target.read_text()) if target.exists() else {}
+                          # Merge hash-addressed checkpoint entries; the generator validates protected values.
+                          if file.name.endswith('-checkpoint.json') and old.get('locale')==candidate.get('locale'):
+                              candidate['strings']={**old.get('strings',{}),**candidate['strings']}
+                              target.write_text(json.dumps(candidate,ensure_ascii=False))
+                          elif not target.exists() or len(candidate['strings'])>=len(old.get('strings',{})):
+                              shutil.copy2(file,target)
+                      except (ValueError,OSError):continue
+          PY
       - name: Generate original documentation and retain verified legal pages
         env:
           PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}

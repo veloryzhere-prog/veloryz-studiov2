@@ -140,10 +140,10 @@ def composed_home(records, relative):
     frames = sorted((Path(__file__).resolve().parents[1] / 'dist/assets/frame-cut/frames').glob('[0-9][0-9][0-9].webp'))
     frame_count = len(frames)
     assert frame_count > 25 and all(p.stem == f'{i:03d}' for i,p in enumerate(frames)), 'Full-resolution scarf frames must be contiguous'
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=20261205-2','contact-experience.css?v=1')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=scarf-hd-120-r1','contact-experience.css?v=2')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
-             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=20261205-2','contact-experience.js?v=1')
+             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=scarf-hd-120-r1','contact-experience.js?v=1')
     links=''.join(f'<link rel="stylesheet" href="{path}">' for path in css_links)
     loads=''.join(f'<script defer src="{path}"></script>' for path in scripts)
     return f'''<!doctype html>
@@ -314,7 +314,7 @@ def composed_home(records, relative):
   <section id="scarf" aria-label="signature motion" class="home-scarf" data-cursor-tone="ink">
     <div class="wrap">
       <header class="chapter-heading scarf-heading"><div><p class="eyebrow">Motion study</p><h2>In motion<span>.</span></h2></div><p>A signature study in form, rhythm and material. An uninterrupted study of the original scarf.</p></header>
-      <figure class="vz-scarf-player" data-scarf-player data-frame-count="{frame_count}" data-frame-base="assets/frame-cut/frames/">
+      <figure class="vz-scarf-player" data-scarf-player data-frame-count="{frame_count}" data-render-fps="120" data-frame-base="assets/frame-cut/frames/">
         <img data-scarf-poster src="assets/frame-cut/frames/000.webp" alt="The original VELORYZ scarf suspended in space" width="1440" height="810" loading="lazy" decoding="async">
         <canvas data-scarf-canvas width="1440" height="810" aria-hidden="true" hidden></canvas>
         <button class="vz-scarf-toggle" type="button" data-scarf-toggle aria-label="Pause scarf" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button>

@@ -26,6 +26,19 @@ try:
         assert int(page.locator('[data-scarf-player]').get_attribute('data-frame-count'))>25
         assert page.locator('#scarf input[type=range]').count()==0
         assert page.locator('[data-scarf-toggle]').count()==1
+        scarf=page.locator('[data-scarf-player]')
+        scarf.scroll_into_view_if_needed()
+        scarf.locator('[data-scarf-toggle]').click()
+        page.wait_for_function("Number(document.querySelector('[data-scarf-player]').dataset.renderedFrames||0)>5",timeout=30000)
+        assert scarf.locator('canvas').is_visible()
+        assert scarf.locator('canvas').evaluate('c=>c.width>=1280 && c.height>=720')
+        first_frame=int(scarf.get_attribute('data-current-frame'))
+        page.wait_for_function("(start)=>Number(document.querySelector('[data-scarf-player]').dataset.currentFrame)>start+2",arg=first_frame,timeout=30000)
+        scarf.locator('[data-scarf-toggle]').click()
+        assert scarf.get_attribute('data-playback')=='paused'
+        frozen=scarf.get_attribute('data-rendered-frames')
+        page.wait_for_timeout(200)
+        assert scarf.get_attribute('data-rendered-frames')==frozen
         page.get_by_role('tab',name='Project Creator').click()
         assert page.locator('#showcase-creator').is_visible()
         page.get_by_role('tab',name='Website Preview').click()

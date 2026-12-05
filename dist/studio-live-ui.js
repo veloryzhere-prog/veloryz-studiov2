@@ -20,21 +20,109 @@ if(live){
  let bag=0;live.querySelector('[data-demo-add]').onclick=()=>{bag++;live.querySelector('[data-demo-count]').textContent=String(bag)};live.querySelector('[data-demo-cart]').onclick=()=>{bag=0;live.querySelector('[data-demo-count]').textContent='0'};
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()},{threshold:.15}).observe(live);document.addEventListener('veloryz:showcase-change',sync);onMotion(sync);select(0,false);
 }
+/* Original HD image sequence: independent decode queue and refresh-synchronised renderer. */
 const scarf=document.querySelector('[data-scarf-player]');
 if(scarf){
- const canvas=scarf.querySelector('canvas'),poster=scarf.querySelector('img'),button=scarf.querySelector('button'),ctx=canvas.getContext('2d',{alpha:false}),count=Number(scarf.dataset.frameCount),base=scarf.dataset.frameBase;
- let visible=false,paused=false,manual=false,frame=0,raf=0,last=0,generation=0;const cache=new Map();
- const uri=i=>base+String(i).padStart(3,'0')+'.webp';
- function load(i){if(cache.has(i))return cache.get(i);const p=new Promise(resolve=>{const img=new Image();img.decoding='async';img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=uri(i)});cache.set(i,p);return p;}
- function ready(){return ctx&&visible&&!paused&&!document.hidden&&(motion()||manual)&&!window.StudioMotion?.onboardingActive}
- function toggleText(){const playing=ready();button.querySelector('span').textContent=playing?'Ⅱ':'▶';button.setAttribute('aria-label',playing?'Pause scarf':'Play scarf');button.setAttribute('aria-pressed',String(!playing));}
- async function tick(t){raf=0;if(!ready())return;const token=generation;if(t-last<1000/24){raf=requestAnimationFrame(tick);return;}last=t;
- const next=frame%count;for(let k=0;k<7;k++)load((next+k)%count);const img=await load(next);if(token!==generation||!ready())return;
- if(img){if(canvas.width!==img.naturalWidth||canvas.height!==img.naturalHeight){canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;}ctx.drawImage(img,0,0);canvas.hidden=false;poster.hidden=true;scarf.dataset.currentFrame=String(next);frame=(next+1)%count;}else{frame=(next+1)%count;}
- for(const k of cache.keys())if((k-frame+count)%count>9)cache.delete(k);raf=requestAnimationFrame(tick);
+ const canvas=scarf.querySelector('canvas'),poster=scarf.querySelector('[data-scarf-poster]'),button=scarf.querySelector('[data-scarf-toggle]');
+ const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true}),count=Number(scarf.dataset.frameCount),base=new URL(scarf.dataset.frameBase,document.baseURI);
+ const connection=navigator.connection||{},small=matchMedia('(max-width: 680px)'),sourceFPS=26.52,renderFPS=120;
+ const frames=new Map(),pending=new Map(),failures=new Map();
+ let visible=false,near=false,paused=false,manual=false,position=0,direction=1,raf=0,last=0,rendered=0,drawn=0,primed=false,rate=sourceFPS;
+ const wrap=(i)=>{const period=2*(count-1),n=((i%period)+period)%period;return n<count?n:period-n};
+ const url=i=>new URL(String(i).padStart(3,'0')+'.webp',base).href;
+ const mobile=()=>small.matches||Boolean(navigator.deviceMemory&&navigator.deviceMemory<=4);
+ const maxAhead=()=>mobile()?12:20;
+ const allowed=()=>manual||(window.StudioMotion?.enabled?.()??(!reduced.matches&&!['paused','reduced'].includes(document.documentElement.dataset.motion)));
+ const active=()=>Boolean(ctx&&count>1&&visible&&!paused&&!document.hidden&&allowed()&&!window.StudioMotion?.onboardingActive);
+ function label(){
+  const enabled=!paused&&allowed();
+  button.querySelector('span').textContent=enabled?'Ⅱ':'▶';
+  button.setAttribute('aria-label',enabled?'Pause scarf':'Play scarf');
+  button.setAttribute('aria-pressed',String(!enabled));
  }
- function sync(){generation++;cancelAnimationFrame(raf);raf=0;toggleText();if(ready()){last=0;raf=requestAnimationFrame(tick);}}
- button.onclick=()=>{if(ready()){paused=true;manual=false}else{paused=false;manual=true}sync()};new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()},{threshold:.08}).observe(scarf);onMotion(()=>{if(!motion())manual=false;sync()});toggleText();
+ function fetchFrame(i){
+  if(frames.has(i)||pending.has(i)||(failures.get(i)||0)>=3)return;
+  const img=new Image();img.decoding='async';
+  pending.set(i,img);
+  img.onload=async()=>{
+   try{await img.decode()}catch{}
+   pending.delete(i);
+   if(img.naturalWidth&&img.naturalHeight){frames.set(i,img);failures.delete(i);}
+   else failures.set(i,(failures.get(i)||0)+1);
+   if(near&&allowed()&&!paused){prefetch();schedule()}
+  };
+  img.onerror=()=>{pending.delete(i);failures.set(i,(failures.get(i)||0)+1);if(near&&allowed()&&!paused)setTimeout(()=>{prefetch();schedule()},250)};
+  img.src=url(i);
+ }
+ function prefetch(){
+  if(!near||document.hidden||paused||!allowed())return;
+  const centre=Math.floor(position),keep=new Set(),order=[];
+  // At a turnaround the next frames are already in the cache, avoiding a blank or hard cut.
+  for(let k=-3;k<=maxAhead();k++){const i=wrap(centre+k*direction);keep.add(i);if(k>=0&&!order.includes(i))order.push(i)}
+  for(const i of frames.keys())if(!keep.has(i))frames.delete(i);
+  const limit=mobile()?4:7;
+  for(const i of order){if(pending.size>=limit)break;fetchFrame(i)}
+ }
+ function paint(p){
+  const a=Math.floor(p),b=Math.min(count-1,a+1),first=frames.get(a),second=frames.get(b),mix=p-a;
+  if(!first)return false;
+  const w=first.naturalWidth,h=first.naturalHeight;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  ctx.globalAlpha=1;ctx.drawImage(first,0,0,w,h);
+  // Temporal blending retains the HD source pixels and supplies intermediate refresh samples.
+  // It does not pretend that the source contains 120 distinct captured frames per second.
+  if(second&&mix>.015&&mix<.985){ctx.globalAlpha=mix;ctx.drawImage(second,0,0,w,h);ctx.globalAlpha=1}
+  else if(second&&mix>=.985)ctx.drawImage(second,0,0,w,h);
+  canvas.hidden=false;poster.hidden=true;
+  scarf.dataset.currentFrame=String(a);scarf.dataset.renderedFrames=String(++drawn);
+  scarf.dataset.sourceWidth=String(w);scarf.dataset.sourceHeight=String(h);
+  return true;
+ }
+ function schedule(){if(active()&&!raf)raf=requestAnimationFrame(tick)}
+ function tick(now){
+  raf=0;if(!active()){last=0;return}
+  prefetch();
+  if(!primed){
+   const needed=Math.min(count,connection.saveData?2:6);
+   if(Array.from({length:needed},(_,k)=>frames.has(wrap(Math.floor(position)+k*direction))).every(Boolean)){
+    primed=true;scarf.dataset.playback='playing';paint(position);last=now;rendered=now;
+   }else{
+    // A missing/corrupt source must not permanently block the full sequence.
+    const current=Math.floor(position);
+    if((failures.get(current)||0)>=3){position=wrap(current+direction);prefetch()}
+    else if(frames.has(current)&&drawn===0)paint(position);
+    scarf.dataset.playback='buffering';schedule();return
+   }
+  }
+  const dt=last?Math.min(50,Math.max(0,now-last)):0;last=now;
+  if(now-rendered>=1000/renderFPS-.5){
+   // Adjust source speed gently when decode throughput is limited, preserving continuity.
+   let buffered=0;for(let k=1;k<=maxAhead();k++){if(!frames.has(wrap(Math.floor(position)+k*direction)))break;buffered++}
+   const target=buffered>=5?sourceFPS:buffered>=2?sourceFPS*.7:sourceFPS*.35;
+   rate+=(target-rate)*.12;
+   const edge=Math.min(position,count-1-position),ease=.5+.5*Math.min(1,edge/8);
+   let next=position+direction*dt*rate*ease/1000;
+   if(next>=count-1){next=count-1;direction=-1}
+   else if(next<=0){next=0;direction=1}
+   const a=Math.floor(next),b=Math.min(count-1,a+1);
+   if(frames.has(a)&&frames.has(b)){position=next;paint(position);rendered=now;scarf.dataset.playback='playing'}
+   else if((failures.get(a)||0)>=3||(failures.get(b)||0)>=3){
+    position=wrap(direction>0?b+1:a-1);primed=false;
+   }else{scarf.dataset.playback='buffering'}
+  }
+  schedule()
+ }
+ function sync(){
+  cancelAnimationFrame(raf);raf=0;last=0;rendered=0;label();
+  if(!active())scarf.dataset.playback=paused||!allowed()?'paused':'offscreen';
+  if(near&&allowed()&&!paused)prefetch();
+  schedule()
+ }
+ button.onclick=()=>{if(!paused&&allowed()){paused=true;manual=false}else{paused=false;manual=true;near=true}sync()};
+ // Prefetch ahead of scrolling, but never run a render loop when the section is off-screen.
+ new IntersectionObserver(([e])=>{near=e.isIntersecting;if(near)prefetch();else{primed=false;frames.clear()}sync()},{rootMargin:'1200px 0px'}).observe(scarf);
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()},{threshold:.01}).observe(scarf);
+ onMotion(sync);small.addEventListener('change',sync);label();sync();
 }
 const studies=document.querySelector('[data-scroll-studies]');
 if(studies){const bench=studies.querySelector('.room-workbench'),tabs=[...bench.querySelectorAll('[data-home-room]')],small=matchMedia('(max-width: 680px)');let last=-1,ticking=false,hold=0;
