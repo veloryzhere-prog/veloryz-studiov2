@@ -1,3 +1,5 @@
+from argparse import ArgumentParser
+from hashlib import sha256
 from pathlib import Path
 from html import escape
 import json
@@ -11,8 +13,7 @@ from agency_page import agency_page
 from composed_home import composed_home
 from legal_pages import POLICIES, VERSION as POLICY_VERSION, policy_page, policy_text
 from project_blueprint import project_blueprint
-from trust_pages import PILLARS, brief_form, concept_demo, handoff, project_tour, selected_work, trust_centre, studio_case_study, concept_context
-from editorial_release import editorial_page, record_generated, write_inventory
+from trust_pages import PILLARS, brief_form, case_study, handoff, project_tour, selected_work, trust_centre
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
 from site_content import COLLECTIONS, HELP_TOPICS, SERVICES, STAGES, STUDIES
 from site_navigation import header, menu, menu_assets, menu_script, menu_trigger, policy_highlights, footer as studio_footer
@@ -27,12 +28,15 @@ SITE_URL = 'https://veloryzhere-prog.github.io/veloryz-studiov2/'
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
+written_paths = set()
+
+
 def save(path, html):
     source = DIST / path
     source.parent.mkdir(parents=True, exist_ok=True)
     if path.endswith('.html'):
         if 'class="studio-footer premium-footer"' in html:
-            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=editorial-1")}"></head>', 1)
+            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=editorial-2")}"></head>', 1)
         html = add_share_metadata(path, html)
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
@@ -51,10 +55,8 @@ def save(path, html):
             query += ('&' if query else '') + 'v=' + version
             return match.group(1) + urlunsplit((url.scheme,url.netloc,url.path,query,url.fragment)) + match.group(3)
         html = re.sub(r'''(\b(?:src|href)=["'])([^"']+)(["'])''',versioned,html)
-    if path.endswith('.html'):
-        html = editorial_page(path, html, relative)
-        record_generated(path, html)
     source.write_text(html, encoding='utf-8')
+    written_paths.add(path)
 
 def h(value):
     return escape(str(value), quote=True)
@@ -118,9 +120,13 @@ for source, key, convert in (
         if name+'/index.html' not in routes and entry['path'] not in routes:
             docs[entry['path']] = entry
 
-# Reviewed handbooks replace the mixed-version guide collection.
-legacy_docs = dict(docs)
-docs = {}
+# Original documentation is the canonical collection; supplementary handbooks do not replace it.
+original_docs = dict(docs)
+for path, addition in read_json(CONTENT/'documentation/v2-updates.json').items():
+    if path not in original_docs:
+        raise ValueError('Unknown documentation update target: '+path)
+    docs[path] = dict(docs[path], content=addition.strip()+'\n\n'+docs[path]['content'])
+
 handbook_paths = {'customer': 'docs/customer-handbook.html', 'technical': 'docs/studio/technical-handbook.html'}
 for kind, path in handbook_paths.items():
     source = (CONTENT / 'handbooks' / (kind + '-handbook.md')).read_text(encoding='utf-8')
@@ -135,11 +141,7 @@ for kind, path in handbook_paths.items():
         label = match[1]
         docs[chapter] = dict(path=chapter, title=label, category='Customer guides' if kind=='customer' else 'Technical reference',
                              summary=title, content=body.strip())
-legacy_doc_targets = {}
-for old, entry in legacy_docs.items():
-    label = (old+' '+entry['category']).lower()
-    kind = 'technical' if any(term in label for term in ('developer','api','admin','security','integration','editor','motion','accessibility','seo','publishing','architecture','release','analytics','ai/','component','responsive','governance')) else 'customer'
-    legacy_doc_targets[old] = handbook_paths[kind]
+
 
 for item in active:
     item['referenceBadge'] = reference_badge(item)
@@ -151,7 +153,7 @@ path_map = {'/': 'index.html', '/designs': 'design/index.html', '/docs.html': 'd
 for legacy in ('client', 'trust', 'start-a-project'):
     path_map.update({f'/{legacy}/': path_map[f'/{legacy}'], f'/{legacy}/index.html': path_map[f'/{legacy}']})
 legacy_markdown = {a['filename']: 'docs/'+a['id']+'.html' for a in read_json(CONTENT/'project-docs.json')['documents']}
-for path in [*routes, *docs, *legacy_doc_targets, *(item['path'] for item in active)]:
+for path in [*routes, *docs, *(item['path'] for item in active)]:
     stem = path.removesuffix('/index.html').removesuffix('.html')
     for key in ('/'+stem, '/'+stem+'/', '/'+path):
         path_map[key] = path
@@ -207,11 +209,19 @@ def doc_shell(r, content, *, scripts=(), extra_css=(), main_class=''):
     links = ''.join(f'<link rel="stylesheet" href="{relative(page,x)}">' for x in css)
     loaded = ''.join(f'<script src="{relative(page,x)}" defer></script>' for x in js)
     base = relative(page, 'atlas.css').removesuffix('atlas.css') or './'
+    curated = {'work', 'concept', 'case-study', 'studio', 'journey', 'services', 'process',
+               'docs', 'studio-docs', 'article', 'help', 'assistant', 'project-guides', 'field-guides',
+               'sitemap', 'contact', 'support', 'pricing', 'payments', 'workspace', 'booking',
+               'platform', 'team', 'developers', 'report', 'handoff', 'trust', 'credits', 'sources'}
+    surface = r['variant'] if r['variant'] in curated | {'policy'} else 'study'
+    if surface not in {'study', 'policy'}:
+        links += f'<link rel="stylesheet" href="{relative(page, "editorial.css?v=1")}">'
+        loaded += f'<script src="{relative(page, "editorial.js?v=1")}" defer></script>'
     dark = ' data-cursor-tone="ink"' if r['variant'] in {'field','rooms','wire','posters','controls','corridor','seam','scarf','cinema','type-orbit'} else ''
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{h(r["desc"])}"><title>{h(r["title"])} · VELORYZ Studio</title><link rel="icon" href="{base}assets/brand/veloryz-mark.svg">{links}{menu_assets(page,relative)}</head>
-<body class="atlas-page page-{r["variant"]}" data-root="{base}"{source_key(r)}{dark}><div class="atlas-progress" aria-hidden="true"></div><a class="atlas-skip" href="#main">Skip to content</a>{header(page,relative)}
+<body class="atlas-page page-{r["variant"]}" data-root="{base}" data-v2-surface="{surface}"{source_key(r)}{dark}><div class="atlas-progress" aria-hidden="true"></div><a class="atlas-skip" href="#main">Skip to content</a>{header(page,relative)}
 <main id="main" class="{main_class}" tabindex="-1">{content}</main>{studio_footer(page,relative)}{desk(page,base,relative) if has_desk else ''}{menu(page,relative)}{loaded}{menu_script(page,relative)}</body></html>'''
 
 def intro(r, actions='', extra=''):
@@ -252,8 +262,8 @@ def topic_page(r):
     result = intro(r)
     if mode in {'docs','studio-docs','help','assistant','project-guides','field-guides'}:
         help_mode = mode in {'help','assistant'}
-        subset = 'all'
-        paths = [('Customer handbook','docs/customer-handbook.html'),('Technical handbook','docs/studio/technical-handbook.html'),('Talk to support','support/index.html')]
+        subset = {'studio-docs':'studio','project-guides':'project','field-guides':'field'}.get(mode,'help' if help_mode else 'all')
+        paths = [('Create a project','help/studio/create-project.html'),('Preview and publish','help/studio/publish.html'),('Talk to support','support/index.html')] if help_mode else [('Start a first project','docs/studio/start/first-project.html'),('Explore the editor','docs/studio/editor/overview.html'),('Understand the project process','process/index.html')]
         list_items = ''.join('<li>'+a(page,url,label,extra='data-file-open data-transition="pixels"')+'</li>' for label,url in paths)
         rail = f'<aside class="docs-shortcut" aria-label="Common tasks"><h2>{"Common tasks" if help_mode else "Start here"}</h2><ul>{list_items}</ul></aside>'
         result = f'<div class="docs-lead-grid">{intro(r, search_ui(r, subset), "docs-intro")}{rail}</div>'
@@ -264,18 +274,21 @@ def topic_page(r):
         else:
             result += f'<section class="atlas-band">{subheading("Browse by topic")}{group_links(r,COLLECTIONS,"guide-grid")}</section>'
         if mode in {'docs','studio-docs','help','project-guides','field-guides'}:
-            collection = {'studio-docs':'docs/studio/','help':'help/','field-guides':'docs/field-notes/','project-guides':'docs/'}.get(mode,'docs/')
-            known = [d for d in docs.values() if mode not in {'studio-docs','project-guides','field-guides'} or d['category']==('Technical reference' if mode=='studio-docs' else 'Customer guides')]
+            collection = {'studio-docs':'docs/studio/','help':'help/','field-guides':'docs/field-notes/','project-guides':'docs/'}.get(mode,'')
+            known = [d for d in docs.values() if d['path'].startswith(collection) and (mode!='project-guides' or (d['path'].count('/')==1 and d['category']!='Customer guides'))]
+            if mode == 'docs':
+                result += f'<section class="atlas-band">{subheading("Companion handbooks","Additional references; the full original guide collection remains below.")}{group_links(r,[("Customer handbook","Planning, payments and support.","docs/customer-handbook.html"),("Technical handbook","Architecture, integrations and release.","docs/studio/technical-handbook.html")],"guide-grid")}</section>'
             grouped = {}
             for entry in known: grouped.setdefault(entry['category'],[]).append(entry)
             groups = ''.join(f'<details><summary>{h(name)} <small>{len(articles)}</small></summary><ul>' +
                ''.join(f'<li>{a(page,article["path"],article["title"],extra="data-file-open")}</li>' for article in articles) + '</ul></details>'
                for name,articles in sorted(grouped.items()))
-            result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides")}{groups}</section>'
+            result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides",f"{len(known)} individual guides across {len(grouped)} topics.")}{groups}</section>'
     if mode in {'support','contact'}:
         if mode == 'contact':
             result += contact_information(page,relative)
-        result += f'<section class="atlas-band atlas-callout contact-desk-band"><h2>{"Other ways to connect" if mode == "contact" else "Find the right support"}</h2><p>New work: {CONTACT_EMAIL}. Existing projects and technical help: {SUPPORT_EMAIL}.</p>{channels(page,relative)}<button class="desk-inline" data-desk-open="assistant" type="button">Ask the studio guide</button></section>'
+        else:
+            result += f'<section class="atlas-band atlas-callout contact-desk-band"><h2>{"Other ways to connect" if mode == "contact" else "Find the right support"}</h2><p>New work: {CONTACT_EMAIL}. Existing projects and technical help: {SUPPORT_EMAIL}.</p>{channels(page,relative)}<button class="desk-inline" data-desk-open="assistant" type="button">Ask the studio guide</button></section>'
     if mode == 'support':
         result += f'<section class="atlas-band">{group_links(r,[("Find an answer","Search the help centre.","help/studio/index.html"),("Report an issue","Prepare the details the studio needs to reproduce it.","report-bug/index.html"),("Get help with a project","Open the live client workspace.","client-workspace/index.html")],"guide-grid support-tiles")}</section>'
         result += f'<section class="atlas-band two-up"><div>{subheading("Contact the studio","For existing projects, include the project reference.")}{a(page,"mailto:help@veloryz.online","Email VELORYZ","atlas-button solid")}</div><div>{subheading("Common questions")}{faqs()}</div></section>'
@@ -292,7 +305,7 @@ def topic_page(r):
             ('Refunds', 'How completed work and unearned funds are assessed.', 'refunds/index.html'),
             ('Cancellation', 'How to end an enquiry or paid project.', 'cancellation/index.html'),
         ], 'guide-grid') + '</section>'
-    if mode in {'developers','platform','team','contact','pricing'}:
+    if mode in {'developers','platform','team','pricing'}:
         rows = {
             'developers': [('Technical architecture','Read about the Studio application and its data flow.','docs/architecture.html'),('Motion accessibility','Review motion controls and performance guidance.','docs/studio/motion/accessibility-performance.html'),('Support','Report an integration issue.','support/index.html')],
             'platform': [('Project creator','Prepare a brief for a new project.','create/index.html'),('Design library','Choose an open-source reference.','design/index.html'),('Client workspace','Continue with an existing project.','client-workspace/index.html')],
@@ -300,17 +313,25 @@ def topic_page(r):
             'contact': [('New project','Tell us what you want to build.','create/index.html'),('Existing project','Open the live workspace.','client-workspace/index.html'),('Technical issue','Contact support or report a bug.','support/index.html')],
             'pricing': [('Prepare your scope','Define the goals, budget, and timing.','create/index.html'),('Planning and estimates','Read the studio’s guide to budgets and scope.','docs/pricing.html'),('Need a live quote?','Open the studio’s current pricing page.','https://veloryz.online/pricing/')],
         }[mode]
-        result += f'<section class="atlas-band">{group_links(r,rows,"guide-grid")}</section>'
         if mode=='pricing': result += delivery_information(page,relative)
+        result += f'<section class="atlas-band">{group_links(r,rows,"guide-grid")}</section>'
     if mode == 'team':
         result += f'<section class="atlas-band trust-stack"><img class="trust-brand-avatar" src="{relative(page,"assets/brand/veloryz-mark.svg")}" alt="VELORYZ Studio mark"><div class="trust-card"><h2>How the studio collaborates</h2><p>Design establishes the visual direction and interaction model. Engineering turns that direction into a working build. The project scope names the responsible contacts and identifies any agreed specialist collaboration.</p></div></section>'
     if mode in {'payments', 'workspace', 'booking'}:
         result += handoff(mode, page, relative)
     if mode == 'report':
-        result += f'''<section class="atlas-band report-band"><form data-report><label>Page or feature<input name="page" required></label>
-<label>Browser and device<input name="device" required></label><label>What happened?<textarea name="observed" rows="4" required></textarea></label>
-<label>What did you expect?<textarea name="expected" rows="3" required></textarea></label><button class="atlas-button solid">Prepare email</button><p role="status">This opens your email app with the report filled in.</p></form>
-{a(page,"https://veloryz.online/report-bug/","Open the official report form","atlas-button")}</section>'''
+        result += f"""<section class="atlas-band report-band"><form data-v2-report="{h(SUPPORT_EMAIL)}">
+<label>Page or feature<input name="route" maxlength="240" required></label>
+<label>Browser and device<input name="device" maxlength="160" required></label>
+<label>Steps to reproduce<textarea name="steps" rows="3" maxlength="1200" required></textarea></label>
+<label>What happened?<textarea name="observed" rows="3" maxlength="1200" required></textarea></label>
+<label>What did you expect?<textarea name="expected" rows="3" maxlength="1200" required></textarea></label>
+<p>Keep passwords, access tokens and customer records out of your report.</p>
+<button class="atlas-button solid" type="submit">Review report</button>
+</form><noscript><p>Email your report to <a href="mailto:{h(SUPPORT_EMAIL)}">{h(SUPPORT_EMAIL)}</a>.</p></noscript>
+<section id="report-review" tabindex="-1" hidden><h2>Your report</h2><pre id="report-copy"></pre>
+<p>Open your email app to send this report. Attach a screenshot there if it helps.</p>
+<a id="report-email" class="atlas-button solid">Open email app</a></section></section>"""
     if mode == 'handoff':
         destination = 'https://veloryz.online/' + page.removesuffix('index.html')
         result += f'<section class="atlas-band"><div class="atlas-callout"><h2>Continue on VELORYZ</h2><p>{h(r["desc"])}</p>{a(page,destination,"Open the live page","atlas-button solid")}</div></section>'
@@ -327,10 +348,13 @@ def market_page(item=None):
         '__DESCRIPTION__': item['description'] if item else (
             'Browse websites, storefronts, dashboards and UI components. Compare designs and build a brief with VELORYZ Studio.'),
     }
-    template = template.replace('__MARKET_CURRENT__', '' if item else 'aria-current="page"')
     markup = re.sub(r'__[A-Z_]+__', lambda match: h(values[match[0]]), template)
     page = item['path'] if item else 'design/index.html'
-    return markup.replace('<!-- STUDIO_FOOTER -->', studio_footer(page, relative))
+    return (markup.replace('<!-- STUDIO_HEADER -->', header(page, relative, actions=
+                           '<button id="saved-toggle" type="button" aria-pressed="false">Saved <span id="saved-count">0</span></button>'))
+            .replace('<!-- STUDIO_FOOTER -->', studio_footer(page, relative))
+            .replace('<!-- STUDIO_MENU_ASSETS -->', menu_assets(page, relative))
+            .replace('<!-- STUDIO_MENU -->', menu(page, relative) + menu_script(page, relative)))
 
 
 def catalog_page(r):
@@ -343,7 +367,8 @@ def build_preview():
     for item in active:
         destination = 'design/preview/index.html?design=' + item['id']
         old = 'design-source-previews/' + item['id'] + '/index.html'
-        if (DIST / old).is_file():
+        # Only archived catalogue entries declare this path as a legacy redirect.
+        if item.get('v2Archive') and item.get('localSource') == '/' + old:
             save(old, alias(old, destination))
         page = 'design/live/' + item['id'] + '/index.html'
         save(page, alias(page, destination))
@@ -379,8 +404,9 @@ def scene_page(r):
                  ('Browse related designs','Open more projects from the design library.','design/index.html')]
         sections = f'<section class="atlas-band two-up">{subheading("About the design",r["desc"])}{group_links(r,links)}</section>'
     if mode == 'journey':
-        art = f'<figure class="curtain-preview" data-cursor-tone="ink">{img(page,asset(COVERS["journey"][0]),"8B Architecture source preview")}<span></span><span></span></figure>'
-        sections = '<section class="atlas-band journey-lane">'+''.join(f'<article>{subheading(name,copy)}</article>' for name,copy in STAGES)+'</section>'
+        sections = f'<section class="atlas-band">{project_tour(page,relative)}</section>'
+        sections += '<ol class="atlas-band editorial-stages">'+''.join(f'<li>{subheading(name,copy)}</li>' for name,copy in STAGES)+'</ol>'
+        sections += f'<section class="atlas-band case-copy">{a(page,"process/index.html","See the review and handoff process","atlas-button")}{a(page,"create/index.html","Prepare a brief","atlas-button solid")}</section>'
     if mode == 'rooms':
         room_links = [('The studio corridor','Walk through four design destinations.','motion/rooms/index.html'),('Motion Hub','Explore the original motion experiments.','motion-hub/index.html'),
                       ('The official mark','Drag, zoom, or rotate the studio mark.','motion/controls/index.html'),
@@ -394,11 +420,14 @@ def scene_page(r):
         picks = ''.join(f'<button type="button" data-room-slide data-image="{relative(page,asset(record[0]))}" data-title="{h(label)}" data-href="{relative(page,path)}" aria-pressed="false">{h(label)}</button>' for record,label,path in rooms)
         art = f'<section class="atlas-band corridor" aria-label="Studio corridor"><div class="corridor-frame" tabindex="0" aria-label="Studio corridor, use the arrow keys to move"><canvas aria-hidden="true"></canvas>{img(page,asset(rooms[0][0][0]),"8B Architecture source preview","class=corridor-preview")}</div><div class="corridor-chapters">{picks}</div><div class="corridor-tools"><button type="button" data-room-step="-1">Previous room</button><output class="corridor-position" aria-live="polite"></output><button type="button" data-room-step="1">Next room</button>{a(page,"design/index.html","Open room","corridor-visit")}</div></section>'
     if mode == 'services':
-        sections = '<section class="atlas-band ed-services" aria-label="Service capabilities">'+''.join(
-            f'<article class="ed-service-row"><div class="ed-service-title"><p class="ed-work-index">0{i+1} / Capability</p><h2>{h(name)}</h2></div><div class="ed-service-copy"><p>{h(copy)}</p>{a(page,"create/index.html","Discuss this scope ↗","ed-project-link")}</div><figure class="ed-work-media">{img(page,"assets/library/"+asset,name+" design reference","loading=lazy")}<figcaption>Third-party design reference — not client work</figcaption></figure></article>'
-            for i,(name,copy,asset) in enumerate(SERVICES))+'</section>'
-        sections += '<section class="atlas-band ed-next"><h2>See the studio’s own work.</h2>'+a(page,"work/index.html","Explore studio projects ↗","ed-project-link")+'</section>'
+        sections = '<section class="atlas-band services-stack" aria-label="Studio services">'+''.join(
+            f'<article class="service-row"><h2>{h(name)}</h2><p>{h(copy)}</p>'
+            f'<figure>{img(page,"assets/library/"+asset,name+" design reference","loading=lazy")}'
+            '<figcaption>Third-party design reference</figcaption></figure></article>'
+            for name,copy,asset in SERVICES)+'</section>'
+        sections += f'<section class="atlas-band case-copy"><h2>Selected projects</h2>{a(page,"work/index.html","See the work","atlas-button")}</section>'
         sections += delivery_information(page,relative)
+        sections += f'<section class="atlas-band case-copy">{a(page,"create/index.html","Start a project","atlas-button solid")}</section>'
     if mode == 'posters':
         entries = [('In motion','The studio scarf, linked to scroll.','motion/scarf/index.html','frame-cut/scarf.jpg'),
                    ('The shader field','A surface that responds to movement.','motion/field/index.html','library/'+COVERS['field'][0]+'.webp'),
@@ -408,9 +437,10 @@ def scene_page(r):
             f'<a class="motion-poster" data-file-open data-cursor-tone="ink" href="{relative(page,url)}">{img(page,"assets/"+asset,"", "loading=lazy")}<span><strong>{h(name)}</strong><small>{h(copy)}</small></span></a>'
             for name,copy,url,asset in entries)+'</section>'
     if mode == 'process':
-        art = '<svg class="process-art" role="img" aria-label="A looping outline representing the studio process" viewBox="0 0 640 400"><path data-spline fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
-        sections = '<section class="atlas-band ed-process" aria-label="Project stages">'+''.join(f'<article class="ed-case-section"><p class="ed-work-index">0{i+1} / Stage</p><div><h2>{h(name)}</h2><p>{h(copy)}</p></div></article>' for i,(name,copy) in enumerate(STAGES))+'</section>'
-        sections += f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
+        sections = '<ol class="atlas-band editorial-stages">'+''.join(
+            f'<li><h2>{h(name)}</h2><p>{h(copy)}</p></li>' for name,copy in STAGES)+'</ol>'
+        sections += delivery_information(page,relative)
+        sections += f'<section class="atlas-band case-copy">{a(page,"create/index.html","Prepare your brief","atlas-button solid")}</section>'
     if mode == 'field':
         art = f'<div class="shader-deck" data-cursor-tone="ink">{img(page,asset(COVERS["field"][0]),"Refine source preview")}<canvas data-field aria-label="Pointer-responsive shader"></canvas></div>'
         sections = f'<section class="atlas-band atlas-callout"><h2>Shift the field</h2><label for="field-strength">Intensity</label><input type="range" id="field-strength" min="0" max="100" value="44"></section>'
@@ -439,10 +469,12 @@ def scene_page(r):
         sections = f'<section class="atlas-band study-grid">{gallery_cards(r,STUDIES[:4] if mode=="featured" else STUDIES)}</section>'
     if mode == 'depth':
         sections = f'<section class="atlas-band depth-grid">{gallery_cards(r)}</section>'
-    if mode in {'studio','wire','cinema','glass','type-orbit','journey','rooms','field','seam'}:
+    if mode in {'studio','wire','cinema','glass','type-orbit','rooms','field','seam'}:
         content = '<div class="scene-hero">'+intro(r,actions)+art+'</div>'+sections
     else:
         content = intro(r,actions)+art+sections
+    if mode in {'journey', 'process', 'services'}:
+        return doc_shell(r, content, extra_css=('scenes.css',))
     return doc_shell(r, content, scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','vendor/motion.js')+(('corridor.js',) if mode=='corridor' else ('vendor/Physics2DPlugin.min.js','seam-picker.js') if mode=='seam' else ('scene.js',)),extra_css=('scenes.css','scarf-scroll.css') if mode=='scarf' else ('scenes.css',))
 
 def legacy_assets(page, markup):
@@ -450,7 +482,7 @@ def legacy_assets(page, markup):
         m[1]+'="'+relative(page,m[2])+'"' if urlsplit(m[2]).path and not urlsplit(m[2]).scheme else m[0]),markup)
 
 def project_page(r):
-    return project_blueprint(r['path'], relative, None)
+    return project_blueprint(r['path'], relative)
 
 def article_url(page, raw):
     if raw in ('privacy.md','terms.md','refunds.md','cancellation.md'):
@@ -509,21 +541,29 @@ def article_page(entry):
                 if child.type == 'image':
                     child.attrSet('src',article_url(page,child.attrGet('src')) or relative(page,'assets/brand/veloryz-mark.svg'))
         output_tokens.append(token)
-    section_breaks = [i for i,t in enumerate(output_tokens) if t.type=='heading_open' and t.tag=='h2' and t.level==0]
-    render = lambda items: MARKDOWN.renderer.render(items,MARKDOWN.options,{})
-    if False:  # Full handbooks remain visible and deep links work without disclosure state.
-        cut = section_breaks[4]
-        body = render(output_tokens[:cut]) + '<details class="doc-continuation"><summary>Continue reading</summary>' + render(output_tokens[cut:]) + '</details>'
-    else:
-        body = render(output_tokens)
-    peers = [doc for doc in docs.values() if doc['category']==entry['category'] and doc is not entry]
-    sidebar = f'<aside class="article-nav"><nav aria-label="Documentation"><b>{h(entry["category"])}</b>{a(page,"docs/index.html","All documentation")}{a(page,"help/studio/index.html","Help centre")}{a(page,page,entry["title"],extra=\'aria-current="page"\')}' + ''.join(
-        a(page,doc['path'],doc['title'],extra='data-file-open data-transition="pixels"') for doc in peers)+'</nav></aside>'
-    outline = '<aside class="article-toc"><nav aria-label="On this page"><b>On this page</b>'+''.join(
-        a(page,'#'+name,label) for name,label in toc)+'</nav></aside>' if toc else '<aside></aside>'
-    toc_mobile = '<details class="mobile-outline"><summary>On this page</summary><nav aria-label="Article sections">'+''.join(a(page,'#'+name,label) for name,label in toc)+'</nav></details>' if toc else ''
-    article = f'<article class="doc-copy" data-document><header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p></header>{toc_mobile}<div class="markdown">{body}</div></article>'
-    return doc_shell(r,f'<div class="doc-layout">{sidebar}{article}{outline}</div>')
+    body = MARKDOWN.renderer.render(output_tokens, MARKDOWN.options, {})
+    body = body.replace('<table>', '<div class="doc-table-wrap" tabindex="0" role="region" aria-label="Scrollable reference table"><table>').replace('</table>', '</table></div>')
+    peers = [doc for doc in docs.values() if doc['category'] == entry['category']]
+    position = peers.index(entry)
+    nav_links = (a(page, 'docs/index.html', 'All documentation') +
+                 ''.join(a(page, doc['path'], doc['title'], extra=
+                           'aria-current="page"' if doc is entry else 'data-file-open') for doc in peers))
+    sidebar = f'<aside class="article-nav"><nav aria-label="Documentation"><b>{h(entry["category"])}</b>{nav_links}</nav></aside>'
+    mobile_nav = f'<details class="mobile-article-nav"><summary>Browse {h(entry["category"].lower())}</summary><nav aria-label="Documentation">{nav_links}</nav></details>'
+    toc_links = ''.join(a(page, '#'+name, label) for name, label in toc)
+    outline = f'<aside class="article-toc"><nav aria-label="On this page"><b>On this page</b>{toc_links}</nav></aside>' if toc else ''
+    toc_mobile = f'<details class="mobile-outline"><summary>On this page</summary><nav aria-label="Article sections">{toc_links}</nav></details>' if toc else ''
+    next_link = (f'<div class="article-next">{a(page, peers[position+1]["path"], "Next: " + peers[position+1]["title"])}</div>'
+                 if position + 1 < len(peers) else '')
+    breadcrumb = a(page, 'docs/index.html', 'Documentation')
+    edition = ''
+    if page in original_docs:
+        edition = '<p class="doc-edition-note"><strong>Studio V2 edition note:</strong> The original detailed guide is retained in full. V5 previews and proposed features are historical or implementation guidance, not proof of current availability. '+a(page,'docs/customer-handbook.html','Customer handbook')+' · '+a(page,'docs/studio/technical-handbook.html','Technical handbook')+'</p>'
+    article = f"""<article class="doc-copy" data-document>{mobile_nav}
+<nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb}</nav>
+<header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p></header>
+{edition}{toc_mobile}<div class="markdown">{body}</div>{next_link}</article>"""
+    return doc_shell(r, f'<div class="doc-layout">{sidebar}{article}{outline}</div>', extra_css=('documentation-full.css?v=1',))
 
 def replace_home_media(home):
     def poster(key, title, css=''):
@@ -604,22 +644,26 @@ def refresh_home():
 def motion_hub(r):
     page=r['path']
     content=(CONTENT/'motion-hub-v1.html').read_text()
+    content = re.sub(r'((?:href|src)=")\.\./\.\./([^"]+)', lambda match:
+                     match[1] + relative(page, match[2]), content)
     styles=''.join(f'<link rel="stylesheet" href="{relative(page,asset)}">' for asset in
-                   ('motion-hub-v1.css','interaction.css','studio-type.css'))
+                   ('motion-hub-v1.css?v=editorial-2','interaction.css','studio-type.css'))
     scripts=''.join(f'<script src="{relative(page,asset)}" defer></script>' for asset in
                     ('vendor/lenis-studio.js','motion-hub-v1.js','pointer.js'))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="{h(r['desc'])}">
 <title>{h(r['title'])} · VELORYZ Studio</title><link rel="icon" href="{relative(page,'assets/brand/veloryz-mark.svg')}">{styles}{menu_assets(page,relative)}</head>
-<body class="studio-motion-hub" data-root="../../"><a href="#main" class="skip">Skip to the Motion Hub</a>
+<body class="studio-motion-hub" data-root="{relative(page, INDEX).removesuffix(INDEX)}"><a href="#main" class="skip">Skip to the Motion Hub</a>
 {header(page,relative)}{content}{studio_footer(page,relative)}{menu(page,relative)}{scripts}{menu_script(page,relative)}</body></html>"""
 
 
 def add_legacy_menu(page, markup):
     # The standalone source templates keep their original section navigation.
     action = menu_trigger(page,relative,'Studio menu').replace('class="studio-menu-trigger"','class="studio-menu-trigger studio-legacy-trigger"')
+    if '<main>' in markup:
+        markup = markup.replace('<main>', '<main id="main">', 1)
     if '</footer>' in markup:
-        markup = re.sub(r'<footer\\b[^>]*>[\\s\\S]*?</footer>', lambda _: studio_footer(page,relative), markup, count=1)
+        markup = re.sub(r'<footer\b[^>]*>[\s\S]*?</footer>', lambda _: studio_footer(page,relative), markup, count=1)
     return (markup.replace('</head>',menu_assets(page,relative)+'</head>',1)
             .replace('</body>',action+menu(page,relative)+menu_script(page,relative)+'</body>',1))
 
@@ -635,6 +679,9 @@ const destination = new URL({json.dumps(target)}, location.href); for(const [key
 </script></head><body><a href="{h(target)}">Continue to VELORYZ</a></body></html>'''
 
 def main():
+    parser = ArgumentParser(description='Generate the static VELORYZ Studio V2 pages.')
+    parser.add_argument('--manifest', type=Path, help='Write generated paths and SHA-256 hashes outside the published site.')
+    options = parser.parse_args()
     for page,r in routes.items():
         mode=r['variant']
         if mode=='home': html=add_legacy_menu(page,refresh_home())
@@ -647,8 +694,7 @@ def main():
             html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=4'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=4'),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode=='credits': html=doc_shell(r,source_credits(r))
-        elif mode=='concept': html=doc_shell(r,intro(r)+concept_context(page,relative,Path(page).parent.name)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))
-        elif mode=='studio-case': html=doc_shell(r,intro(r)+studio_case_study(page,relative))
+        elif mode in {'concept', 'case-study'}: html=doc_shell(r,case_study(Path(page).parent.name,page,relative),scripts=('trust-pages.js',))
         elif mode in {'work','studio','journey','rooms','services','posters','process','wire','field','scarf','controls','corridor','cinema','seam','perspective','depth','reel','ring','glass','type-orbit','featured','compare'}:
             html=scene_page(r)
         else: html=topic_page(r)
@@ -668,8 +714,6 @@ def main():
         save(f'legal/downloads/{key}-v{POLICY_VERSION}.txt',policy_text(key))
         (DIST / f'legal/downloads/{key}-v1.0.txt').unlink(missing_ok=True)
     for doc in docs.values(): save(doc['path'],article_page(doc))
-    for old, new in legacy_doc_targets.items():
-        if old not in docs: save(old, alias(old,new))
     for item in active: save(item['path'],design_file(item))
     build_preview()
     payload = [dict(path=entry['path'],title=entry['title'],category=entry['category'],summary=entry['summary']) for entry in docs.values()]
@@ -707,7 +751,10 @@ def main():
     indexed=[*routes,*docs,*(item['path'] for item in active),'source-map.html']
     xml=''.join(f'<url><loc>https://veloryz.online/{h(path)}</loc></url>' for path in indexed)
     save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
-    write_inventory(DIST)
+    if options.manifest:
+        manifest = {path: sha256((DIST / path).read_bytes()).hexdigest() for path in sorted(written_paths)}
+        options.manifest.parent.mkdir(parents=True, exist_ok=True)
+        options.manifest.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     print(f'Generated {len(routes)} public pages, {len(docs)} guide pages and {len(active)} design records.')
 
 if __name__ == '__main__': main()

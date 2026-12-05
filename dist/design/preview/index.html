@@ -6,16 +6,17 @@
 <meta name="robots" content="noindex,follow">
 <title>Live Design Gallery · Veloryz Studio V2</title>
 <link rel="icon" href="../../assets/brand/veloryz-mark.svg">
-<link rel="stylesheet" href="../../studio-preview.css?v=market-interface-1">
+<link rel="stylesheet" href="../../editorial.css?v=1">
+<link rel="stylesheet" href="../../studio-preview.css?v=editorial-3">
 <script src="../../assets/library/catalog.js" defer></script>
-<script src="../../studio-preview.js?v=market-interface-1" defer></script>
+<script src="../../studio-preview.js?v=editorial-2" defer></script>
 <meta name="description" content="Explore VELORYZ Studio, an independent digital design and engineering studio based in India."><meta property="og:type" content="website"><meta property="og:site_name" content="VELORYZ Studio"><meta property="og:title" content="Live Design Gallery · Veloryz Studio V2"><meta property="og:description" content="Explore VELORYZ Studio, an independent digital design and engineering studio based in India."><meta property="og:url" content="https://veloryzhere-prog.github.io/veloryz-studiov2/design/preview/"><meta property="og:image" content="https://veloryzhere-prog.github.io/veloryz-studiov2/assets/frame-cut/scarf.jpg"><meta property="og:image:alt" content="VELORYZ Studio scarf and geometric mark"></head>
-<body data-root="../../">
+<body data-root="../../" data-v2-surface="viewer">
 <a href="#canvas" class="skip">Skip to preview</a>
 <div class="preview-app">
- <header class="mast">
-  <a class="studio" href="../index.html" aria-label="Back to the design library"><img src="../../assets/brand/veloryz-mark.svg" width="32" height="32" alt=""><span>Veloryz <small>Studio V2</small></span></a>
-  <div class="mast-title"><h1>Design preview</h1></div>
+ <header class="mast" id="preview-header">
+  <a class="studio" href="../index.html" aria-label="Back to the design library"><img src="../../assets/brand/wordmark-dark.webp" width="132" height="40" alt="VELORYZ"></a>
+  <div class="mast-title">Design preview</div>
   <a class="library-link" href="../index.html">Marketplace</a>
  </header>
  <div class="workspace">
@@ -32,7 +33,7 @@
   <button type="button" class="browse-backdrop" id="browse-backdrop" aria-label="Dismiss design list" tabindex="-1" hidden></button>
   <main class="stage" id="canvas" tabindex="-1">
    <div class="current">
-    <div class="current-name"><span id="current-category">Design catalogue</span><h2 id="current-name">Choose a design</h2><a class="preview-credit" id="current-credit" href="../../source-credits/index.html">Source Reference</a></div>
+    <div class="current-name"><span id="current-category">Design catalogue</span><h1 id="current-name">Choose a design</h1><a class="preview-credit" id="current-credit" href="../../source-credits/index.html">Source Reference</a></div>
     <div class="current-actions">
      <button type="button" id="browse" aria-controls="catalog" aria-expanded="false" aria-label="Browse designs">Browse</button>
      <div class="stepper" role="group" aria-label="Switch design"><button type="button" id="previous" aria-label="Previous design">←</button><button type="button" id="next" aria-label="Next design">→</button></div>
@@ -64,6 +65,7 @@
     </details>
     <a id="open-demo" target="_blank" rel="noopener noreferrer" hidden>Open original</a>
    </div>
+   <p id="status" class="preview-status" role="status">Opening demo</p>
    <div class="preview-field" id="field">
     <div class="device" id="device" data-device="desktop" data-state="loading">
      <div class="placeholder" id="frame-message"><p>Opening the original website…</p></div>
@@ -71,13 +73,13 @@
    </div>
    <nav id="collection-children" class="collection-children" aria-label="Individual collection designs" hidden></nav>
    <footer class="stage-footer">
-    <p id="status" role="status">Opening demo</p>
     <div class="source-actions">
      <a id="product-link" href="../index.html">Details</a>
      <button type="button" id="show-screenshot" aria-pressed="false" hidden>Source image</button>
      <button type="button" id="blank-preview" hidden>Blank preview?</button>
      <button type="button" id="review-button">Review</button>
      <button type="button" id="credits-button" aria-label="Credits and source">Credits</button>
+     <a href="../../privacy/index.html">Privacy</a>
     </div>
    </footer>
   </main>

@@ -30,6 +30,7 @@ Serving a website involves processing technical information such as IP addresses
 | Service or feature | What it does | Information involved |
 | --- | --- | --- |
 | GitHub Pages | Hosts this Studio V2 edition | Web requests and provider security logs; GitHub documents IP logging for Pages visitors |
+| Supabase private VELORYZ backend | Saves project enquiries, activity and mail-delivery jobs; supports existing workspaces | Reviewed briefs, contact details and workflow records |
 | Cloudflare email routing | Routes messages for configured studio-domain addresses | Email routing and message information needed to deliver mail |
 | Studio email mailbox | Receives and manages communications; configured forwarding can deliver to a Google/Gmail mailbox | Message contents, attachments, sender/recipient details and delivery metadata |
 | Browser storage | Remembers motion preferences, planner drafts and session-only submission state | Selected motion setting, non-contact draft answers, and session-only contact/retry details |
@@ -83,6 +84,9 @@ We publish a version and effective date so you can identify the notice in use. A
 
 Indian data-protection requirements, including applicable Information Technology Act requirements and the phased Digital Personal Data Protection framework, are considered according to their scope and commencement. This policy does not claim that every provision is already in force or that VELORYZ holds a government privacy certification. Other mandatory laws may apply to particular projects or people.
 
+POLICY LANGUAGE PREFERENCE
+Selecting a language loads a static translation file hosted with this website. No external translation API is contacted when you change language. Your selected language is remembered in session storage for navigation between legal pages. The translations are generated offline from the English policy before deployment; they have not been independently legally reviewed. English remains available, and mandatory legal rights are unaffected. Clearing browser data removes the remembered language preference.
+
 OFFICIAL REFERENCES
 MeitY: DPDP Rules and enforcement documents
 https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa
@@ -90,6 +94,3 @@ GitHub Pages: hosting and data collection
 https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
 Cloudflare: email routing
 https://developers.cloudflare.com/email-service/get-started/route-emails/
-
-
-Supabase private VELORYZ backend: saves project enquiries, activity and mail-delivery jobs, and supports the existing private workspaces.

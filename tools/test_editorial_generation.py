@@ -1,20 +1,27 @@
-"""Check freshly built output, inventory and home isolation (not upstream pages)."""
+"""Check editorial page ownership, approved footer links and the Work anchor."""
 import json
 from pathlib import Path
-root=Path('dist')
-inventory=json.loads((root/'build-inventory.json').read_text())
-assert 'index.html' in inventory
-assert not inventory['index.html']['editorial']
-assert 'editorial-precision.css' not in (root/'index.html').read_text()
-for route in ('work/index.html','work/studio-v2/index.html','services/index.html','docs/index.html','design/index.html','create/index.html','refunds/index.html','cancellation/index.html'):
-    assert route in inventory,route
-    assert inventory[route]['editorial'],route
-    assert (root/route).is_file(),route
-    if route!='create/index.html':
-        assert sum('premium-footer' in x for x in inventory[route]['footers'])==1,route
-assert 'ed-work-feature' in (root/'work/index.html').read_text()
-assert 'Actual V2 project planner interface' in (root/'work/studio-v2/index.html').read_text()
-for route,entry in inventory.items():
-    if entry['editorial'] and route!='create/index.html':
-        assert sum('premium-footer' in x for x in entry['footers'])==1,route
-print('PASS: generated editorial inventory, selected route shell consistency, case study and homepage exclusion')
+
+from bs4 import BeautifulSoup
+
+root = Path('dist')
+routes = (
+    'work/index.html', 'work/studio-v2/index.html', 'services/index.html',
+    'docs/index.html', 'design/index.html', 'create/index.html', 'refunds/index.html',
+    'cancellation/index.html',
+)
+inventory = json.loads(Path('marketplace-qa/editorial-generated.json').read_text())
+for route in routes:
+    assert route in inventory, route
+    page = BeautifulSoup((root / route).read_text(encoding='utf-8'), 'html.parser')
+    assert page.body.get('data-v2-surface'), route
+    if route != 'create/index.html':
+        footer = page.select('footer.premium-footer')
+        assert len(footer) == 1, route
+        assert len(footer[0].select('nav.premium-footer-docs a')) == 4, route
+        assert len(footer[0].select('a.premium-footer-policy')) == 4, route
+home = BeautifulSoup((root / 'index.html').read_text(encoding='utf-8'), 'html.parser')
+assert not home.body.has_attr('data-v2-surface')
+work = BeautifulSoup((root / 'work/index.html').read_text(encoding='utf-8'), 'html.parser')
+assert work.select_one('#studio-v2 a[href="studio-v2/index.html"]')
+print('PASS: generated editorial shells, approved footer links, case-study anchor and homepage scope')

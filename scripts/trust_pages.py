@@ -141,46 +141,71 @@ def project_tour(page, relative):
     )
     items = []
     for i, (name, heading, description) in enumerate(steps):
-        example = link(page, relative, 'work/commerce-system/index.html', 'Open sample staging', 'atlas-button') if i == 2 else ''
+        example = ''
+        if i in (1, 2):
+            file, alt = ('project-creator.webp', 'The project creator showing design choices') if i == 1 else ('commerce-system.webp', 'The Field Supply prototype and its basket')
+            example = f'<img src="{relative(page,"assets/home/"+file)}" alt="{alt}" loading="lazy" decoding="async">'
+        if i == 2:
+            example += link(page, relative, 'work/commerce-system/index.html', 'Open sample staging', 'atlas-button')
         items.append(f'<details name="project-tour"{ " open" if i == 0 else ""}><summary>{name}</summary><h3>{heading}</h3><p>{description}</p>{example}</details>')
     return f'''<section class="trust-tour" data-project-tour aria-labelledby="project-tour-title">
-<h2 id="project-tour-title">How a project works</h2><p>A 60-second tour from first brief to handover.</p>
+<h2 id="project-tour-title">How a project works</h2><p>Follow a sample retailer project from its brief to handover. Open each stage at your own pace.</p>
 <div class="trust-tour-controls" hidden><button type="button">Play tour</button><progress aria-label="Tour progress" max="60" value="0"></progress></div>
 <div class="trust-tour-grid">{''.join(items)}</div>
 </section><script src="{relative(page,'project-tour.js')}" defer></script>'''
 
 
-def work_media(page, relative, filename, alt):
-    return f'<figure class="ed-work-media"><img src="{escape(relative(page,"assets/home/"+filename),quote=True)}" alt="{escape(alt,quote=True)}" loading="lazy" decoding="async"><figcaption>{escape(alt)}</figcaption></figure>'
+WORK = (
+    ('studio-v2', 'VELORYZ Studio V2', 'Published studio project', 'project-creator.webp',
+     'The Project Creator stage for defining a project', 'Connect design discovery with a scoped project enquiry.',
+     'The marketplace, preview viewer and seven-stage creator share a catalogue reference ID.',
+     'Catalogue search, source previews and an exportable brief are available in the published studio.'),
+    *((slug, title, 'Original studio concept', slug + '.webp',
+       'Screenshot of the ' + title + ' prototype', brief, architecture, deliverables)
+      for slug, title, brief, architecture, deliverables in CONCEPTS),
+)
+
+
+def work_image(page, relative, entry, eager=False):
+    _, _, _, file, alt, *_ = entry
+    loading = 'eager' if eager else 'lazy'
+    source = relative(page, 'assets/home/' + file)
+    return f'<figure class="work-media"><img src="{source}" alt="{escape(alt, quote=True)}" loading="{loading}" decoding="async"></figure>'
 
 
 def selected_work(page, relative):
-    records = [
-        ('studio-v2', 'VELORYZ Studio V2', 'Published studio project', 'Design discovery / project planning', 'A direct route from design research to a considered project brief.', 'project-creator.webp', 'Actual V2 project creator interface'),
-        *[(slug,title,'Original studio concept','Interactive prototype',brief,slug+'.webp','Studio concept interface: '+title) for slug,title,brief,architecture,deliverables in CONCEPTS]
-    ]
     cards = []
-    for i,(slug,title,status,discipline,brief,media,alt) in enumerate(records):
-        target = 'work/'+slug+'/index.html'
-        cards.append(f'<article id="{escape(slug,quote=True)}" class="ed-work-item{" ed-work-feature" if i==0 else ""}">{work_media(page,relative,media,alt)}<div class="ed-work-copy"><p class="ed-work-index">0{i+1} / {escape(status)}</p><h2>{escape(title)}</h2><p class="ed-work-discipline">{escape(discipline)}</p><p>{escape(brief)}</p>{link(page,relative,target,"Explore project ↗","ed-project-link")}</div></article>')
-    return '<section class="atlas-band ed-work-grid" aria-label="Selected studio work">'+''.join(cards)+'</section><section class="atlas-band ed-next"><h2>Find a direction for your project.</h2>'+link(page,relative,'design/index.html','Explore the design marketplace ↗','ed-project-link')+'</section>'
+    for index, entry in enumerate(WORK):
+        slug, title, status, _, _, brief, *_ = entry
+        url = 'work/' + slug + '/index.html'
+        cards.append(f'''<article class="work-entry" id="{slug}">
+{work_image(page, relative, entry, eager=index == 0)}
+<div class="work-entry-copy"><p class="atlas-kicker">{status}</p><h2>{title}</h2><p>{brief}</p>
+{link(page, relative, url, "Read case study", "atlas-button")}</div></article>''')
+    return '<section class="atlas-band work-grid" aria-label="Studio projects">' + ''.join(cards) + '</section>'
 
 
-def studio_case_study(page, relative):
-    sections = (
-        ('01 / Context','From reference to scope','Visitors need to inspect a design direction before committing to a project. V2 connects the catalogue, the isolated previewer and the project planner.'),
-        ('02 / Direction','Evidence before decoration','The interface combines a film-led studio identity with a reference-led marketplace and a focused seven-stage project planner.'),
-        ('03 / Engineering','A connected static experience','A design ID is carried from the catalogue through the preview and into the project brief. Python generates public routes and JavaScript handles local interaction.'),
-        ('04 / Delivery','What shipped','Design records, responsive preview controls and a live brief summary are available. Publisher availability is separate from local browser tests. The planner prepares a handoff; it does not itself confirm delivery.')
-    )
-    return '<section class="atlas-band ed-case">'+work_media(page,relative,'project-creator.webp','Actual V2 project planner interface')+'<dl class="ed-case-meta"><div><dt>Status</dt><dd>Published studio project</dd></div><div><dt>Scope</dt><dd>Design catalogue, previewer, project planning</dd></div><div><dt>Technology</dt><dd>HTML, CSS, JavaScript, Python</dd></div></dl>'+''.join(f'<section class="ed-case-section"><p class="ed-work-index">{escape(label)}</p><div><h2>{escape(title)}</h2><p>{escape(copy)}</p></div></section>' for label,title,copy in sections)+'<div class="atlas-actions">'+link(page,relative,'design/index.html','Explore marketplace','atlas-button solid')+link(page,relative,'create/index.html','Try project creator','atlas-button')+link(page,relative,'work/index.html','All work','atlas-button')+'</div></section>'
-
-
-def concept_context(page, relative, slug):
-    record = next((r for r in CONCEPTS if r[0]==slug),None)
-    if not record: return ''
-    _,title,brief,architecture,deliverables=record
-    return '<section class="atlas-band ed-case">'+work_media(page,relative,slug+'.webp','Studio concept interface: '+title)+'<dl class="ed-case-meta"><div><dt>Status</dt><dd>Original studio concept — not client work</dd></div><div><dt>Intent</dt><dd>'+escape(brief)+'</dd></div></dl><section class="ed-case-section"><p class="ed-work-index">01 / Architecture</p><div><h2>How it works</h2><p>'+escape(architecture)+'</p></div></section><section class="ed-case-section"><p class="ed-work-index">02 / Scope</p><div><h2>What this demonstrates</h2><p>'+escape(deliverables)+'</p></div></section>'+link(page,relative,'work/index.html','Back to selected work ↗','ed-project-link')+'</section>'
+def case_study(slug, page, relative):
+    entry = next(item for item in WORK if item[0] == slug)
+    _, title, status, _, alt, brief, approach, delivery = entry
+    breadcrumbs = link(page, relative, 'work/index.html', 'Selected work')
+    is_studio = slug == 'studio-v2'
+    if is_studio:
+        interaction = ('<section class="atlas-band work-interaction"><h2>Carry a design into a brief</h2>'
+                       '<p>Open a reference, inspect the recorded source and choose Use in brief. Its catalogue ID travels to the Design stage of Project Creator.</p>'
+                       + link(page, relative, 'design/index.html', 'Browse the marketplace', 'atlas-button solid')
+                       + link(page, relative, 'create/index.html', 'Try Project Creator', 'atlas-button') + '</section>')
+    else:
+        interaction = concept_demo(slug)
+    return f"""<header class="atlas-intro case-intro"><nav aria-label="Breadcrumb">{breadcrumbs}</nav>
+<p class="atlas-kicker">{status}</p><h1>{title}</h1><p class="atlas-lead">{brief}</p></header>
+<div class="atlas-band case-cover">{work_image(page, relative, entry, eager=True)}
+<aside><h2>Project details</h2><dl><dt>Role</dt><dd>Studio design and engineering</dd><dt>Status</dt><dd>{status}</dd>
+<dt>What’s shown</dt><dd>{escape(alt)}</dd></dl></aside></div>
+<section class="atlas-band case-copy"><h2>Design and implementation</h2><p>{approach}</p></section>
+{interaction}
+<section class="atlas-band case-copy"><h2>{'What shipped' if is_studio else 'What this demonstrates'}</h2><p>{delivery}</p>
+{link(page, relative, 'work/index.html', 'Explore other studio work', 'atlas-button')}</section>"""
 
 
 def concept_demo(slug):

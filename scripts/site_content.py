@@ -21,7 +21,7 @@ STAGES = [
     ('Deliver', 'Review the release and agree on ownership, documentation, and ongoing support.'),
 ]
 HELP_TOPICS = [
-    ('How does my brief reach the studio?', 'Choose email or WhatsApp after completing the project form. Send the prepared message from your app to deliver it. You can also copy the brief before you leave this page.'),
+    ('How does my brief reach the studio?', 'Review and submit the current project form to request a reference, or choose email or WhatsApp and send the prepared message yourself. Registration does not confirm a paid booking; a queued email is not proof of delivery.'),
     ('Which email should I use?', 'Use contact@veloryz.online for new projects and collaborations. For an existing project, access question or technical issue, use help@veloryz.online and include your project reference if you have one.'),
     ('What should my first enquiry include?', 'Share your business, audience, goals, required pages or features, and any timing or budget preferences. References help, but a finished specification is not required.'),
     ('When are scope and fees confirmed?', 'We clarify the requirements and agree deliverables, timing and fees in writing before work begins. Creator estimates and design references are planning aids, not a confirmed booking.'),
@@ -31,10 +31,10 @@ HELP_TOPICS = [
     ('How do I report a problem?', 'Include the page, browser, what you expected, and what happened. Remove passwords and access codes before sending it.'),
 ]
 COLLECTIONS = [
-    ('Customer handbook', 'Services, enquiries, pricing, delivery and support.', 'docs/customer-handbook.html'),
-    ('Technical handbook', 'Architecture, integration, security and release.', 'docs/studio/technical-handbook.html'),
-    ('Your first project', 'Prepare and review a useful project brief.', 'docs/customer/chapter-03.html'),
-    ('Pricing and payments', 'Understand proposals, invoices and milestones.', 'docs/customer/chapter-05.html'),
-    ('Accessibility and motion', 'Review animation and performance.', 'docs/technical/chapter-07.html'),
-    ('Support and incidents', 'Report and triage issues safely.', 'docs/technical/chapter-10.html'),
+    ('Project creation', 'Plan a brief, choose a direction, and understand what the studio needs.', 'docs/studio/start/first-project.html'),
+    ('Workspace and editor', 'Find your way around the editor, workspace, and projects.', 'docs/studio/workspace/overview.html'),
+    ('Motion and interaction', 'Design transitions, scroll cues, and accessible motion.', 'docs/studio/motion/overview.html'),
+    ('Preview and publishing', 'Check a preview, handle a domain, and prepare a release.', 'help/studio/publish.html'),
+    ('Design and layout', 'Work with typography, grids, breakpoints, and components.', 'docs/studio/design/overview.html'),
+    ('Troubleshooting', 'Find common fixes and prepare a useful support request.', 'help/studio/troubleshooting.html'),
 ]

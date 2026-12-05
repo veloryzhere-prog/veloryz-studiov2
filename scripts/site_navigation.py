@@ -52,7 +52,7 @@ def menu_trigger(page, relative, title='Menu', extra=''):
     return f'<a class="studio-menu-trigger" href="{relative(page,"sitemap/index.html")}" data-studio-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="studio-menu"{extra}>{label}</a>'
 
 
-def header(page, relative, *, primary=PRIMARY):
+def header(page, relative, *, primary=PRIMARY, actions=""):
     wordmark = relative(page,'assets/brand/wordmark-dark.webp')
     nav_classes = {'docs/index.html': 'studio-header-docs', 'design/index.html': 'studio-header-market'}
     main = ''.join(link(page,path,title,relative,
@@ -61,7 +61,7 @@ def header(page, relative, *, primary=PRIMARY):
     return f'''<header class="studio-header" data-cursor-tone="paper"><div class="studio-header-inner">
 <a class="studio-header-logo" href="{relative(page,'index.html')}" aria-label="VELORYZ Studio home"><img src="{wordmark}" alt="VELORYZ" width="132" height="40"></a>
 <nav aria-label="Primary" class="studio-primary-nav">{main}</nav>
-<div class="studio-header-actions">{create}{menu_trigger(page,relative)}</div>
+<div class="studio-header-actions">{actions}{create}{menu_trigger(page,relative)}</div>
 </div></header>'''
 
 

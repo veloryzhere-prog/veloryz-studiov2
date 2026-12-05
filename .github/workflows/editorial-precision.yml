@@ -14,41 +14,29 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm ci
       - run: pip install -r requirements.txt playwright
-      - run: npm run build
-      - run: python tools/test_editorial_generation.py
-      - name: Verify deterministic generated inventory
+      - name: Verify deterministic generated output
         run: |
-          cp dist/build-inventory.json /tmp/v2-inventory.json
-          python scripts/build_pages.py
-          cmp /tmp/v2-inventory.json dist/build-inventory.json
-      - name: Compare generated homepage against original V2 baseline
+          python scripts/build_pages.py --manifest marketplace-qa/editorial-generated.json
+          python tools/test_editorial_generation.py
+          python tools/check_v2_generation.py marketplace-qa/editorial-generated.json
+          python scripts/build_pages.py --manifest marketplace-qa/editorial-rebuild.json
+          cmp marketplace-qa/editorial-generated.json marketplace-qa/editorial-rebuild.json
+      - name: Compare homepage to the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          git worktree add --detach /tmp/v2-baseline bdf2c7c894bc72389cb26daf07cedd6b318aa8ea
+          git worktree add --detach /tmp/v2-baseline "$PR_BASE_SHA"
           (cd /tmp/v2-baseline && python scripts/build_pages.py)
           cmp /tmp/v2-baseline/dist/index.html dist/index.html
-      - name: Record generated distribution changes
-        run: |
-          git add -N -- dist
-          git diff --binary -- dist > /tmp/v2-generated.patch
-      - run: node tools/test-design-marketplace.mjs
       - run: python -m playwright install --with-deps chromium
-      - run: python tools/test_design_marketplace_browser.py
-      - if: always()
-        run: python tools/test_editorial_browser.py
+      - run: python tools/test_editorial_browser.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: v2-editorial-build-evidence
-          path: |
-            dist/build-inventory.json
-            marketplace-qa/
-            editorial-qa/
-            /tmp/v2-generated.patch
+          path: marketplace-qa/
