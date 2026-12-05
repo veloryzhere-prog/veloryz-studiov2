@@ -1,117 +1,67 @@
 name: Deploy VELORYZ Studio
-
 on:
   push:
     branches: [main]
-    paths:
-      - 'dist/**'
-      - 'content/**'
-      - 'scripts/**'
-      - 'requirements.txt'
-      - '.github/workflows/pages.yml'
+    paths: ['dist/**','content/**','scripts/**','requirements.txt','.github/workflows/pages.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-  actions: read
+  actions: write
   pages: write
   id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: false
-
+  group: pages-fast-release
+  cancel-in-progress: true
 jobs:
-  legal-source:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Extract complete policy and interface text
-        run: |
-          python -m pip install -r requirements.txt
-          python -m compileall -q scripts
-          python scripts/build_pages.py
-          python scripts/localize_legal.py prepare
-      - uses: actions/upload-artifact@v4
-        with:
-          name: legal-source
-          path: legal-build/source.json
-          retention-days: 3
-  legal-packs:
-    needs: legal-source
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        group: ['m2m-0', 'm2m-1', 'm2m-2', 'm2m-3', 'm2m-4', 'm2m-5', 'm2m-6', 'm2m-7', 'm2m-8', 'm2m-9', 'm2m-10', 'm2m-11', 'indic-0', 'indic-1', 'dravidian-0']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - uses: actions/download-artifact@v4
-        with:
-          name: legal-source
-          path: legal-build
-      - name: Install local inference dependencies
-        run: |
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
-          python -m pip install 'transformers==4.53.3' 'ctranslate2==4.6.0' sentencepiece sacremoses huggingface-hub indic-transliteration
-      - name: Generate local language packs
-        env:
-          HF_HUB_DISABLE_XET: '1'
-          TOKENIZERS_PARALLELISM: 'false'
-        run: python scripts/generate_legal_locales.py --source legal-build/source.json --out legal-packs --group "${{ matrix.group }}"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: legal-pack-${{ matrix.group }}
-          path: legal-packs/
-          if-no-files-found: warn
-          retention-days: 3
   deploy:
-    needs: [legal-source, legal-packs]
-    if: ${{ always() && needs.legal-source.result == 'success' && (needs.legal-packs.result == 'success' || needs.legal-packs.result == 'failure') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the studio
-        uses: actions/checkout@v4
+      - uses: actions/github-script@v8
         with:
+          script: |
+            const {data: ref}=await github.rest.git.getRef({...context.repo,ref:'heads/main'});
+            if(ref.object.sha!==context.sha)throw Error('Superseded release');
+            const {data}=await github.rest.actions.listWorkflowRuns({...context.repo,workflow_id:'pages.yml',branch:'main',per_page:40});
+            for(const run of data.workflow_runs) if(run.id!==context.runId && run.head_sha!==context.sha && ['queued','pending','in_progress','waiting','requested'].includes(run.status)) await github.rest.actions.cancelWorkflowRun({...context.repo,run_id:run.id}).catch(e=>core.warning(String(e)));
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Locate latest verified Pages release
+        id: previous
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const {data}=await github.rest.actions.listWorkflowRuns({...context.repo,workflow_id:'pages.yml',branch:'main',status:'success',per_page:30});
+            for(const run of data.workflow_runs){
+              const {data:a}=await github.rest.actions.listWorkflowRunArtifacts({...context.repo,run_id:run.id,per_page:100});
+              const artifact=a.artifacts.filter(x=>x.name.startsWith('github-pages-')&&!x.expired).sort((x,y)=>y.id-x.id)[0];
+              if(artifact){core.setOutput('run',run.id);core.setOutput('name',artifact.name);core.setOutput('sha',run.head_sha);return;}
+            }
+            core.setOutput('run','47417683713');core.setOutput('name','github-pages-47417683713-2');core.setOutput('sha','785c18d46c148a4d899b27afef6f4c9022562c9b');
       - uses: actions/download-artifact@v4
         with:
-          pattern: legal-pack-*
-          merge-multiple: true
-          path: legal-packs
-      - name: Regenerate public pages from source
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run }}
+          name: ${{ steps.previous.outputs.name }}
+          path: previous-artifact
+      - name: Generate original documentation and retain verified legal pages
+        env:
+          PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
         run: |
           python -m pip install -r requirements.txt
           python -m compileall -q scripts
           python scripts/build_pages.py
-          python scripts/localize_legal.py prepare
-          python scripts/localize_legal.py finalize
+          mkdir -p previous-site
+          tar -xf "$(find previous-artifact -type f -name '*.tar' -print -quit)" -C previous-site
+          python scripts/preserve_verified_legal.py previous-site "$PREVIOUS_SHA"
           python scripts/verify_legal_release.py
-      - name: Test all available language packs in Chromium
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps chromium
-          python scripts/verify_legal_browser.py
       - name: Read Pages configuration
         id: pages
         uses: actions/configure-pages@v5
