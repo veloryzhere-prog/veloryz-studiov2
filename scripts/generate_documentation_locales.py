@@ -32,6 +32,17 @@ def split_text(s):
     return re.split(r'(?<=[.!?;])(\s+)(?=[A-Z])',s)
 def engine_for(loc):
     engine,target=loc['engine'],loc['target']
+    if loc['id']=='bho':
+        # This dedicated English-to-Bhojpuri mBART checkpoint uses hi_IN
+        # as its trained decoder token, not a generic Hindi translation model.
+        model='nilayshenai/BART-English-to-Bhojpuri-Alpha2'
+        local=snapshot_download(model,allow_patterns=['*.json','*.model','*.safetensors'])
+        tok=AutoTokenizer.from_pretrained(local,local_files_only=True,trust_remote_code=False)
+        if 'hi_IN' not in tok.lang_code_to_id:raise ValueError('Bhojpuri model decoder token unavailable')
+        dest=Path('legal-models')/'docs-bho'
+        if not (dest/'model.bin').exists():ctranslate2.converters.TransformersConverter(local).convert(str(dest),quantization='int8',force=True)
+        tr=ctranslate2.Translator(str(dest),device='cpu',compute_type='int8',intra_threads=min(4,os.cpu_count() or 2))
+        return tok,tr,model,Path(local).name,'mbart-bho','hi_IN'
     tok,tr,model,rev=load_engine(engine)
     if engine=='m2m':
         if target not in tok.lang_code_to_token:raise ValueError('Unsupported M2M100 language '+target)
@@ -58,6 +69,9 @@ def infer(tok,tr,engine,target,texts,beam=2):
     prefix=None
     if engine=='m2m':
         tok.src_lang='en';prefix=[tok.lang_code_to_token[target]]
+        inputs=[tok.convert_ids_to_tokens(tok.encode(x)) for x in texts]
+    elif engine=='mbart-bho':
+        tok.src_lang='en_XX';prefix=[target]
         inputs=[tok.convert_ids_to_tokens(tok.encode(x)) for x in texts]
     else:inputs=[tok.convert_ids_to_tokens(tok.encode('>>'+target+'<< '+x)) for x in texts]
     if max(map(len,inputs))>1000:raise ValueError('Input too long')
@@ -118,11 +132,11 @@ def main():
     cachefile=a.out/(loc['id']+'-checkpoint.json')
     mapping={}
     # Reuse hash-identical translations from previous complete packs, never from a different source string.
-    for f in (a.reuse/(loc['id']+'.json'),cachefile):
+    for f in (a.reuse/(loc['id']+'.json'),a.reuse/(loc['id']+'-checkpoint.json'),cachefile):
         if f.is_file():
             old=read(f)
             if old.get('locale')==loc['id']:
-                mapping.update({k:v for k,v in old.get('strings',{}).items() if k in source['strings'] and isinstance(v,str) and v.strip()})
+                mapping.update({k:v for k,v in old.get('strings',{}).items() if k in source['strings'] and valid(source['strings'][k],v)})
     # File paths and other fully protected identifiers must remain exactly as written.
     for k,v in source['strings'].items():
         if SAFE.fullmatch(v):mapping[k]=v

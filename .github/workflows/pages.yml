@@ -60,6 +60,24 @@ jobs:
           pattern: documentation-locale-*
           merge-multiple: true
           path: recovered-docs-packs
+      - name: Recover completed packs and checkpoints from the previous V2 attempt
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47503141414
+          pattern: documentation-locale-*
+          merge-multiple: true
+          path: recovered-docs-packs
+      - name: Recover failed locale checkpoints from the previous V2 attempt
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47503141414
+          pattern: documentation-diagnostic-*
+          merge-multiple: true
+          path: recovered-docs-packs
       - name: Generate original documentation and retain verified legal pages
         env:
           PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
