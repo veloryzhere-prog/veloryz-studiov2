@@ -394,9 +394,10 @@ def scene_page(r):
         picks = ''.join(f'<button type="button" data-room-slide data-image="{relative(page,asset(record[0]))}" data-title="{h(label)}" data-href="{relative(page,path)}" aria-pressed="false">{h(label)}</button>' for record,label,path in rooms)
         art = f'<section class="atlas-band corridor" aria-label="Studio corridor"><div class="corridor-frame" tabindex="0" aria-label="Studio corridor, use the arrow keys to move"><canvas aria-hidden="true"></canvas>{img(page,asset(rooms[0][0][0]),"8B Architecture source preview","class=corridor-preview")}</div><div class="corridor-chapters">{picks}</div><div class="corridor-tools"><button type="button" data-room-step="-1">Previous room</button><output class="corridor-position" aria-live="polite"></output><button type="button" data-room-step="1">Next room</button>{a(page,"design/index.html","Open room","corridor-visit")}</div></section>'
     if mode == 'services':
-        sections = '<section class="atlas-band services-stack">'+''.join(
-            f'<article class="service-row"><div>{subheading(name,copy)}{a(page,"create/index.html","Start a project","atlas-button")}</div>{img(page,"assets/library/"+asset,name+" design reference","loading=lazy")}</article>'
-            for name,copy,asset in SERVICES)+'</section>'
+        sections = '<section class="atlas-band ed-services" aria-label="Service capabilities">'+''.join(
+            f'<article class="ed-service-row"><div class="ed-service-title"><p class="ed-work-index">0{i+1} / Capability</p><h2>{h(name)}</h2></div><div class="ed-service-copy"><p>{h(copy)}</p>{a(page,"create/index.html","Discuss this scope ↗","ed-project-link")}</div><figure class="ed-work-media">{img(page,"assets/library/"+asset,name+" design reference","loading=lazy")}<figcaption>Third-party design reference — not client work</figcaption></figure></article>'
+            for i,(name,copy,asset) in enumerate(SERVICES))+'</section>'
+        sections += '<section class="atlas-band ed-next"><h2>See the studio’s own work.</h2>'+a(page,"work/index.html","Explore studio projects ↗","ed-project-link")+'</section>'
         sections += delivery_information(page,relative)
     if mode == 'posters':
         entries = [('In motion','The studio scarf, linked to scroll.','motion/scarf/index.html','frame-cut/scarf.jpg'),
@@ -408,7 +409,7 @@ def scene_page(r):
             for name,copy,url,asset in entries)+'</section>'
     if mode == 'process':
         art = '<svg class="process-art" role="img" aria-label="A looping outline representing the studio process" viewBox="0 0 640 400"><path data-spline fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
-        sections = '<section class="atlas-band process-table">'+''.join(f'<details><summary>{h(name)}</summary><p>{h(copy)}</p></details>' for name,copy in STAGES)+'</section>'
+        sections = '<section class="atlas-band ed-process" aria-label="Project stages">'+''.join(f'<article class="ed-case-section"><p class="ed-work-index">0{i+1} / Stage</p><div><h2>{h(name)}</h2><p>{h(copy)}</p></div></article>' for i,(name,copy) in enumerate(STAGES))+'</section>'
         sections += f'<section class="atlas-band">{project_tour(page,relative)}</section>' + delivery_information(page,relative)
     if mode == 'field':
         art = f'<div class="shader-deck" data-cursor-tone="ink">{img(page,asset(COVERS["field"][0]),"Refine source preview")}<canvas data-field aria-label="Pointer-responsive shader"></canvas></div>'
@@ -515,8 +516,8 @@ def article_page(entry):
         body = render(output_tokens[:cut]) + '<details class="doc-continuation"><summary>Continue reading</summary>' + render(output_tokens[cut:]) + '</details>'
     else:
         body = render(output_tokens)
-    peers = [doc for doc in docs.values() if doc['category']==entry['category'] and doc is not entry][:7]
-    sidebar = f'<aside class="article-nav"><nav aria-label="Documentation"><b>{h(entry["category"])}</b>{a(page,"docs/index.html","All documentation")}{a(page,"help/studio/index.html","Help centre")}' + ''.join(
+    peers = [doc for doc in docs.values() if doc['category']==entry['category'] and doc is not entry]
+    sidebar = f'<aside class="article-nav"><nav aria-label="Documentation"><b>{h(entry["category"])}</b>{a(page,"docs/index.html","All documentation")}{a(page,"help/studio/index.html","Help centre")}{a(page,page,entry["title"],extra=\'aria-current="page"\')}' + ''.join(
         a(page,doc['path'],doc['title'],extra='data-file-open data-transition="pixels"') for doc in peers)+'</nav></aside>'
     outline = '<aside class="article-toc"><nav aria-label="On this page"><b>On this page</b>'+''.join(
         a(page,'#'+name,label) for name,label in toc)+'</nav></aside>' if toc else '<aside></aside>'

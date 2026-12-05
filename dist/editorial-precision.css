@@ -69,7 +69,10 @@ body[data-editorial] :is(.ed-project-link,.filter-chip,.card-actions button):act
 .ed-work-item{scroll-margin-top:90px}.ed-project-link:focus-visible{color:#873c29}.ed-work-discipline{font-weight:600}.ed-case-meta>div{min-width:0}.ed-case-meta dd{overflow-wrap:anywhere}
 body[data-editorial] .article-nav nav a[aria-current=page]{font-weight:650;text-decoration:underline;color:#244fc5}
 body[data-editorial] .doc-copy pre{white-space:pre;overflow-x:auto}body[data-editorial] .doc-copy table{display:block;overflow-x:auto}
-body[data-editorial] .atlas-button.solid{border-radius:7px;background:#242522;border-color:#242522}
-body[data-editorial] .atlas-button.solid:hover{background:#42443d;border-color:#42443d}
+body[data-editorial]:not([data-cursor-tone=ink]) .atlas-button.solid{border-radius:7px;background:#242522;border-color:#242522}
+body[data-editorial]:not([data-cursor-tone=ink]) .atlas-button.solid:hover{background:#42443d;border-color:#42443d}
 body[data-editorial] .atlas-button:active{filter:brightness(.9)}
 @media(max-width:480px){body[data-editorial] .ed-work-item{gap:12px}.ed-case{gap:24px}.ed-case-meta{gap:16px}.ed-case-section{gap:8px}body[data-editorial] .doc-copy table{font-size:14px}body[data-editorial] .bp-choice-copy small{font-size:12px}}
+
+.ed-services,.ed-process{display:grid;gap:0}.ed-service-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:clamp(16px,3vw,40px);align-items:start;border-top:1px solid var(--ed-line);padding-block:clamp(20px,3vw,40px)}.ed-service-title h2{font-size:clamp(24px,2.8vw,38px);line-height:1.15;letter-spacing:-.035em;font-weight:600;margin:8px 0}.ed-service-copy p{font-size:16px;line-height:1.6;max-width:42ch;margin:4px 0 16px}.ed-service-row .ed-work-media img{aspect-ratio:16/10}.ed-process .ed-case-section{padding-bottom:28px}.ed-process .ed-case-section:last-child{border-bottom:1px solid var(--ed-line)}
+@media(max-width:800px){.ed-service-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed-service-row .ed-work-media{grid-column:1/-1}}@media(max-width:480px){.ed-service-row{grid-template-columns:minmax(0,1fr);gap:8px}.ed-service-copy p{margin:0 0 8px}.ed-service-row .ed-work-media{grid-column:auto}}
