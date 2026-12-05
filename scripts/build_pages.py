@@ -288,7 +288,7 @@ def topic_page(r):
                 result += f'<section class="atlas-band">{subheading("Companion handbooks","Additional references; the full original guide collection remains below.")}{group_links(r,[("Customer handbook","Planning, payments and support.","docs/customer-handbook.html"),("Technical handbook","Architecture, integrations and release.","docs/studio/technical-handbook.html")],"guide-grid")}</section>'
             grouped = {}
             for entry in known: grouped.setdefault(entry['category'],[]).append(entry)
-            groups = ''.join(f'<details><summary>{h(name)} <small>{len(articles)}</small></summary><ul>' +
+            groups = ''.join(f'<details open><summary>{h(name)} <small>{len(articles)}</small></summary><ul>' +
                ''.join(f'<li>{a(page,article["path"],article["title"],extra="data-file-open")}</li>' for article in articles) + '</ul></details>'
                for name,articles in sorted(grouped.items()))
             result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides",f"{len(known)} individual guides across {len(grouped)} topics.")}{groups}</section>'

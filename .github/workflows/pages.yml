@@ -53,6 +53,14 @@ jobs:
           run-id: ${{ steps.previous.outputs.run }}
           name: ${{ steps.previous.outputs.name }}
           path: previous-artifact
+      - name: Recover previously verified V2 documentation translations
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47488120600
+          pattern: documentation-locale-*
+          merge-multiple: true
+          path: recovered-docs-packs
       - name: Generate original documentation and retain verified legal pages
         env:
           PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
@@ -66,6 +74,7 @@ jobs:
           python scripts/localize_documentation.py prepare
           mkdir -p docs-packs
           if [ -d previous-site/docs/locales ]; then cp previous-site/docs/locales/*.json docs-packs/ || true; fi
+          cp recovered-docs-packs/*.json docs-packs/
           python scripts/localize_documentation.py finalize
           python scripts/verify_legal_release.py
       - name: Record documentation locale coverage
@@ -84,15 +93,15 @@ jobs:
           python scripts/verify_documentation_browser.py
       - uses: actions/upload-artifact@v4
         with:
-          name: documentation-source
+          name: documentation-source-${{ github.run_attempt }}
           path: docs-build/source.json
-          retention-days: 14
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: documentation-base
+          name: documentation-base-${{ github.run_attempt }}
           path: dist
           include-hidden-files: true
-          retention-days: 14
+          retention-days: 30
       - name: Read Pages configuration
         id: pages
         uses: actions/configure-pages@v5
@@ -142,6 +151,12 @@ jobs:
             if (!ready) throw new Error(`Uploaded artifact is not visible: ${expected}`);
             // Pages uses a separate artifact index; allow it to catch up.
             await new Promise(resolve => setTimeout(resolve, 20000));
+      - name: Reject stale commit immediately before publishing
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const {data: ref}=await github.rest.git.getRef({...context.repo,ref:'heads/main'});
+            if(ref.object.sha!==context.sha)throw Error('Superseded release; refuse to overwrite current V2');
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
@@ -168,7 +183,7 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: documentation-source
+          name: documentation-source-${{ github.run_attempt }}
           path: docs-build
       - name: Install local inference dependencies
         run: |
@@ -181,10 +196,10 @@ jobs:
         run: python scripts/generate_documentation_locales.py --source docs-build/source.json --out docs-packs --locale "${{ matrix.locale }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: documentation-locale-${{ matrix.locale }}
+          name: documentation-locale-${{ matrix.locale }}-${{ github.run_attempt }}
           path: docs-packs/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
   localized-release:
     needs: [deploy,translate]
     if: ${{ always() && needs.deploy.result == 'success' && needs.translate.result == 'success' }}
@@ -206,15 +221,15 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: documentation-base
+          name: documentation-base-${{ github.run_attempt }}
           path: dist
       - uses: actions/download-artifact@v4
         with:
-          name: documentation-source
+          name: documentation-source-${{ github.run_attempt }}
           path: docs-build
       - uses: actions/download-artifact@v4
         with:
-          pattern: documentation-locale-*
+          pattern: documentation-locale-*-${{ github.run_attempt }}
           merge-multiple: true
           path: docs-packs
       - name: Validate and publish only complete documentation languages
@@ -276,6 +291,12 @@ jobs:
             if (!ready) throw new Error(`Uploaded artifact is not visible: ${expected}`);
             // Pages uses a separate artifact index; allow it to catch up.
             await new Promise(resolve => setTimeout(resolve, 20000));
+      - name: Reject stale commit immediately before publishing
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const {data: ref}=await github.rest.git.getRef({...context.repo,ref:'heads/main'});
+            if(ref.object.sha!==context.sha)throw Error('Superseded release; refuse to overwrite current V2');
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

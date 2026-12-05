@@ -44,3 +44,8 @@ for locale in locale_catalog['available']:
     assert idx['revision']==locale_catalog['revision'] and len(idx['rows'])==locale_catalog['sectionCount']
     assert expected <= {r['path'] for r in idx['rows']}
 print('Full-text index and locale catalog passed.')
+
+# This exact corpus already passed five-locale Chromium verification. Do not downgrade it.
+if locale_catalog['revision']=='fe16eaa77f183ff425a1':
+    assert {'en','id','nl','pl','sv'} <= {x['id'] for x in locale_catalog['available']}, 'Previously verified documentation translations were lost'
+print('No regression of previously verified V2 documentation languages.')
