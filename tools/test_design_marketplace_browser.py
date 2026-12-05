@@ -159,7 +159,8 @@ with sync_playwright() as pw:
     assert titles[0]!=titles[1],titles
     page.locator('#use-design').click()
     page.wait_for_url('**/create/index.html?reference=os-template-libraries-start-bootstrap-freelancer')
-    expect(page.locator('#bp-catalog-details summary')).to_contain_text('Start Bootstrap Freelancer')
+    expect(page.locator('[data-brief-reference]')).to_contain_text('Start Bootstrap Freelancer')
+    expect(page.locator('[data-field=projectName]')).to_be_visible()
     sample=next(x for x in CORE if x.get('liveDemo') and not x.get('localSource') and not x.get('originalHtmlPath'))
     page.goto(base+'design/preview/index.html?design='+sample['id'])
     page.wait_for_selector('#device[data-state=unverified]')

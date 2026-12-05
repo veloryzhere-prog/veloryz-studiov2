@@ -3,8 +3,12 @@ function mountWebsitePreview() {
   if (!panel) return;
   const video = panel.querySelector('[data-preview-src]');
   const toggle = panel.querySelector('[data-preview-toggle]');
+  // The HTML interface lab replaces the old video on the V2 homepage.
+  // Keep this legacy controller inert unless the entire video control exists.
+  if (!(video instanceof HTMLVideoElement) || !toggle) return;
   const playIcon = toggle.querySelector('[data-preview-play]');
   const pauseIcon = toggle.querySelector('[data-preview-pause]');
+  if (!playIcon || !pauseIcon) return;
   let userPaused = false;
   let userStarted = false;
 

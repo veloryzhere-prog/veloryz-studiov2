@@ -14,7 +14,9 @@ try:
         browser=p.chromium.launch()
         context=browser.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce')
         page=context.new_page()
-        page.goto(base,wait_until='domcontentloaded')
+        homepage_errors=[]
+        page.on('pageerror',lambda error:homepage_errors.append(str(error)))
+        page.goto(base,wait_until='load')
         assert page.locator('[data-live-preview]').count()==1
         assert page.locator('#showcase-preview video').count()==0
         page.locator('[data-live-select="2"]').click()
@@ -26,6 +28,11 @@ try:
         assert int(page.locator('[data-scarf-player]').get_attribute('data-frame-count'))>25
         assert page.locator('#scarf input[type=range]').count()==0
         assert page.locator('[data-scarf-toggle]').count()==1
+        page.get_by_role('tab',name='Project Creator').click()
+        assert page.locator('#showcase-creator').is_visible()
+        page.get_by_role('tab',name='Website Preview').click()
+        assert page.locator('[data-live-preview]').is_visible()
+        assert not homepage_errors,homepage_errors
         context.close()
         context=browser.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce')
         page=context.new_page()
@@ -55,6 +62,7 @@ try:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         page.goto(base,wait_until='domcontentloaded')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        assert not errors,errors
         browser.close()
 finally:
     server.shutdown()
