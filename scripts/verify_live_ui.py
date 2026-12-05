@@ -96,7 +96,13 @@ try:
         contact=page.locator('[data-contact-experience]')
         contact.scroll_into_view_if_needed()
         assert contact.locator('.vc-primary').is_visible()
-        assert contact.evaluate('(el)=>el.scrollWidth<=el.clientWidth+1')
+        for width in (390, 320, 768):
+            page.set_viewport_size({'width':width,'height':844})
+            page.wait_for_timeout(100)
+            overflow=contact.evaluate("""el=>({width:el.clientWidth,scroll:el.scrollWidth,children:[...el.querySelectorAll('*')].filter(n=>{const r=n.getBoundingClientRect();const b=el.getBoundingClientRect();return r.right>b.right+1&&r.width>0&&!n.closest('.vc-art')}).map(n=>({tag:n.tagName,cls:String(n.className),right:n.getBoundingClientRect().right,width:n.getBoundingClientRect().width})).slice(0,15)})""")
+            assert overflow['scroll']<=overflow['width']+1,(width,overflow)
+            assert contact.locator('.vc-stage').evaluate('(el)=>el.getBoundingClientRect().right<=innerWidth+1')
+        page.set_viewport_size({'width':390,'height':844})
         contact.locator('[data-contact-step="2"]').click()
         assert contact.locator('[data-contact-panel="2"]').is_visible()
         assert not errors,errors

@@ -30,9 +30,12 @@
 html:is([data-motion=paused],[data-motion=reduced]) .vz-contact-experience *, .vz-contact-experience[data-contact-paused=true] *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.vz-contact-experience *{animation:none!important;transition:none!important}.vc-sculpture,.vc-interface,.vc-art-glow{transform:none}}
 
-/* Constrain the contact layout at narrow widths, including decorative artwork and intrinsic link sizes. */
-.composition-page .home-contact.vz-contact-experience .vc-shell{box-sizing:border-box;max-width:calc(100% - 2 * var(--page-pad));min-width:0;overflow:hidden}
-.vc-main,.vc-stage,.vc-intro,.vc-interface,.vc-channels,.vc-process{min-width:0;max-width:100%;box-sizing:border-box}
-.vc-channels .studio-channel{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
-.vc-topline>span,.vc-actions>a,.vc-channels-heading>span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:420px){.vc-topline{flex-wrap:wrap}.vc-actions>a{max-width:100%}.vc-stage{aspect-ratio:auto}.vc-interface{max-width:100%}.vc-channels .studio-channel>span{min-width:0;overflow-wrap:anywhere}}
+/* Explicit inline sizing prevents aspect-ratio from expanding the stage beyond its grid track. */
+.composition-page .vz-contact-experience .vc-shell{box-sizing:border-box;max-width:calc(100% - 2 * var(--page-pad));min-width:0}
+.vc-main,.vc-intro,.vc-stage,.vc-process,.vc-channels{min-inline-size:0;max-inline-size:100%}
+.vc-stage{inline-size:100%;justify-self:stretch}
+.vc-interface{min-inline-size:0;max-inline-size:100%}
+.vc-channels .studio-channel>span{min-width:0;overflow-wrap:anywhere}
+.vc-topline>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.vc-stage{aspect-ratio:auto;width:100%;min-height:360px}.vc-interface{width:min(87%,320px)}}
+@media(max-width:420px){.vc-stage{min-height:340px}.vc-actions>*{max-width:100%;min-width:0}.vc-topline>span:last-child{text-align:right}.composition-page .vz-contact-experience h2{overflow-wrap:break-word}}
