@@ -1,0 +1,184 @@
+name: Publish V2 UI without waiting for translations
+on:
+  push:
+    branches: [main]
+    paths: ['dist/**','content/**','scripts/**','requirements.txt','.github/workflows/ui-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: veloryz-ui-build
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: veloryz-pages-publication
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Identify exact published baseline and generate current UI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python -m pip install -r requirements.txt
+          python -m compileall -q scripts
+          python scripts/build_pages.py
+          python - <<'PY'
+          import os,json,subprocess,urllib.request,hashlib,time,shutil,tarfile
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from xml.etree import ElementTree as ET
+          from bs4 import BeautifulSoup
+          base=os.environ['PAGE_URL'].rstrip('/')+'/'
+          repo=os.environ['GITHUB_REPOSITORY']
+          root=Path('dist')
+          fingerprints=('index.html','docs/index.html','docs/locales/catalog.json','legal/locales/catalog.json','sitemap.xml')
+          def public(path):
+              request=urllib.request.Request(base+path+'?ui-baseline='+os.environ['GITHUB_SHA'],headers={'Cache-Control':'no-cache','User-Agent':'VELORYZ release verifier'})
+              with urllib.request.urlopen(request,timeout=25) as r:return r.read()
+          hashes={p:hashlib.sha256(public(p)).digest() for p in fingerprints}
+          candidates=[]
+          def add(run,name,sha):
+              if (run,name) not in [(a,b) for a,b,c in candidates]:candidates.append((run,name,sha))
+          # The latest known successful Pages deployment jobs, including runs whose unrelated matrix failed.
+          add(47493687812,'github-pages-47493687812-1','02df245cdc75b3322256ae0b5cfb7b93f46567d4')
+          add(47488120600,'github-pages-47488120600-2','aafc1d6c99c5d39e37b310edd5d5fda37dc40389')
+          # Discover new releases too; never rely on a fixed artifact in future runs.
+          data=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/artifacts?per_page=100'],text=True))
+          for a in sorted(data['artifacts'],key=lambda x:x['id'],reverse=True):
+              w=a.get('workflow_run') or {}
+              if not a.get('expired') and a['name'].startswith('github-pages-') and w.get('id') and w.get('head_sha'):
+                  add(w['id'],a['name'],w['head_sha'])
+          # Prefer the API's exact SHA for any matching artifact; explicit fallback only for the known deployment.
+          meta={(a.get('workflow_run') or {}).get('id'):(a.get('workflow_run') or {}).get('head_sha') for a in data['artifacts']}
+          verified=None
+          for run,name,sha in candidates[:18]:
+              print('Checking previous publication',run,name,flush=True)
+              staging=Path('candidate-artifact');site=Path('previous-site')
+              shutil.rmtree(staging,ignore_errors=True);shutil.rmtree(site,ignore_errors=True)
+              try:
+                  subprocess.run(['gh','run','download',str(run),'--repo',repo,'--name',name,'--dir',str(staging)],check=True)
+                  archive=next(staging.rglob('*.tar'));site.mkdir()
+                  with tarfile.open(archive) as t:t.extractall(site,filter='data')
+                  if all((site/p).is_file() and hashlib.sha256((site/p).read_bytes()).digest()==h for p,h in hashes.items()):
+                      verified=meta.get(run) or sha
+                      break
+              except Exception as exc:print('Candidate unavailable:',exc,flush=True)
+          assert verified,'No artifact exactly matches the public site; refuse a rollback'
+          print('Exact published baseline matched:',verified,flush=True)
+          subprocess.run(['python','scripts/preserve_verified_legal.py','previous-site',verified],check=True)
+          # Keep the complete verified documentation edition, locale packs and search index intact.
+          for name in ('docs','help'):
+              shutil.rmtree(root/name,ignore_errors=True)
+              shutil.copytree(site/name,root/name)
+          shutil.copy2(site/'guide-index.js',root/'guide-index.js')
+          # Keep the known-correct localization runtime with its corpus.
+          for p in site.glob('*'):
+              if p.is_file() and ('language' in p.name or 'localiz' in p.name or p.name.startswith('documentation-') or p.name.startswith('doc-search')):
+                  shutil.copy2(p,root/p.name)
+          # Keep the approved current UI footer styles. Only update documentation heading script URLs.
+          import re
+          for name in ('docs','help'):
+              for html in (root/name).rglob('*.html'):
+                  source=html.read_text(encoding='utf-8')
+                  changed=re.sub(r'(src="(?:\.\./)*knowledge-motion\.js)(?:\?[^"]*)?"',lambda m:m[1]+'?v=localized-heading-20261205"',source)
+                  if changed!=source:html.write_text(changed,encoding='utf-8')
+          assert (root/'docs/locales/catalog.json').read_bytes()==(site/'docs/locales/catalog.json').read_bytes()
+          assert (root/'legal/locales/catalog.json').read_bytes()==(site/'legal/locales/catalog.json').read_bytes()
+          assert (root/'guide-index.js').read_bytes()==(site/'guide-index.js').read_bytes()
+          # Publish only URLs that exist in this staged release, retaining all old documentation URLs.
+          ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
+          tree=ET.parse(root/'sitemap.xml');out=tree.getroot()
+          def route(url):
+              path=urlsplit(url).path
+              prefix=urlsplit(base).path
+              return path[len(prefix):].lstrip('/') if path.startswith(prefix) else path.lstrip('/')
+          def exists(path):
+              return (root/path).is_file() or (root/path/'index.html').is_file()
+          seen=set()
+          for el in list(out):
+              loc=el.find('{'+ns+'}loc')
+              if loc is None:continue
+              path=route(loc.text or '')
+              if path.startswith(('docs/','help/')) or not exists(path):out.remove(el);continue
+              loc.text=base+path;seen.add(path)
+          for el in ET.parse(site/'sitemap.xml').getroot():
+              loc=el.find('{'+ns+'}loc')
+              if loc is None:continue
+              path=route(loc.text or '')
+              if path.startswith(('docs/','help/')) and path not in seen and exists(path):loc.text=base+path;out.append(el);seen.add(path)
+          tree.write(root/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+          home=BeautifulSoup((root/'index.html').read_text(encoding='utf-8'),'html.parser')
+          assert home.select_one('[data-live-preview]') and not home.select_one('#showcase-preview video')
+          assert int(home.select_one('[data-scarf-player]')['data-frame-count'])>25
+          assert home.select_one('footer .premium-footer-docs-main')
+          assert 'Resume saved brief' in (root/'project-blueprint.js').read_text(encoding='utf-8')
+          manifest={'commit':os.environ['GITHUB_SHA'],'documentationBaseline':verified,'checksums':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in ('index.html','create/index.html','studio-live-ui.js','studio-live-ui.css','project-blueprint.js','premium-footer.css','docs/locales/catalog.json','legal/locales/catalog.json')}}
+          (root/'release.json').write_text(json.dumps(manifest,sort_keys=True),encoding='utf-8')
+          print('Current UI staged; documentation and legal packs preserved.',flush=True)
+          PY
+      - name: Test real UI controls and preserved documentation
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/verify_live_ui.py
+          python scripts/verify_documentation_browser.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          name: github-pages-ui-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Reject stale UI release
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const {data:ref}=await github.rest.git.getRef({...context.repo,ref:'heads/main'});
+            if(ref.object.sha!==context.sha)throw Error('A newer commit exists; refuse stale publication');
+            const expected='github-pages-ui-'+context.runId+'-'+process.env.GITHUB_RUN_ATTEMPT;
+            for(let i=0;i<15;i++){
+              const {data}=await github.rest.actions.listWorkflowRunArtifacts({...context.repo,run_id:context.runId});
+              if(data.artifacts.some(x=>x.name===expected&&!x.expired)){await new Promise(r=>setTimeout(r,20000));return}
+              await new Promise(r=>setTimeout(r,5000));
+            }
+            throw Error('Pages artifact not visible');
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        with:
+          artifact_name: github-pages-ui-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify exact public UI bytes
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python - <<'PY'
+          import os,json,time,hashlib,urllib.request
+          from pathlib import Path
+          base=os.environ['PAGE_URL'].rstrip('/')+'/'
+          expected=json.loads(Path('dist/release.json').read_text())
+          for attempt in range(15):
+              try:
+                  for path,digest in expected['checksums'].items():
+                      request=urllib.request.Request(base+path+'?release='+expected['commit'],headers={'Cache-Control':'no-cache','User-Agent':'VELORYZ UI release verifier'})
+                      with urllib.request.urlopen(request,timeout=20) as r:actual=hashlib.sha256(r.read()).hexdigest()
+                      assert actual==digest,'Public content differs: '+path
+                  with urllib.request.urlopen(base+'release.json?commit='+expected['commit'],timeout=20) as r:assert json.load(r)==expected
+                  print('Verified exact public UI release',expected['commit']);break
+              except Exception as exc:
+                  print('Public verification',attempt+1,exc,flush=True)
+                  if attempt==14:raise
+                  time.sleep(5)
+          PY
