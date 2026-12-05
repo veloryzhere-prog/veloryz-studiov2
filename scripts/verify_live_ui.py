@@ -37,6 +37,13 @@ try:
         assert field.input_value()==''
         page.locator('[data-action=resume-draft]').click()
         assert field.input_value()=='Saved regression check'
+        page.locator('[data-action=restart]').click()
+        assert field.input_value()==''
+        field.fill('Second independent draft')
+        page.locator('[data-action=save-draft]').click()
+        page.reload(wait_until='domcontentloaded')
+        assert page.locator('[data-saved-choice] option').count()==2
+        assert field.input_value()==''
         page.set_viewport_size({'width':390,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         page.goto(base,wait_until='domcontentloaded')

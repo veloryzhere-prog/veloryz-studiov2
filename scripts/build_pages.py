@@ -38,7 +38,7 @@ def save(path, html):
         if 'class="studio-footer premium-footer"' in html:
             html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=live-ui-20261205")}"></head>', 1)
         if 'class="studio-footer premium-footer"' in html and 'studio-live-ui.css' not in html:
-            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "studio-live-ui.css?v=20261205-1")}"></head>', 1)
+            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "studio-live-ui.css?v=20261205-2")}"></head>', 1)
         html = add_share_metadata(path, html)
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',

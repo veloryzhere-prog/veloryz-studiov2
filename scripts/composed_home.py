@@ -71,13 +71,24 @@ def feature_cards(records):
 </li>''')
     return ''.join(cards)
 
+def service_interface(index):
+    samples = (
+        '<span class="vz-service-caption">Layout preview</span><div class="vz-sample-layout" data-demo-layout="grid"><i></i><i></i><i></i></div><button type="button" data-service-action="layout" aria-pressed="false">List view</button>',
+        '<span class="vz-service-caption">Product state</span><div class="vz-sample-metric"><b>24</b><small>Open tasks</small></div><button type="button" data-service-action="product" aria-pressed="false">Complete one</button>',
+        '<span class="vz-service-caption">Brand palette</span><div class="vz-sample-palette"><i></i><i></i><i></i></div><button type="button" data-service-action="palette" aria-pressed="false">Change palette</button>',
+        '<span class="vz-service-caption">Motion sample</span><div class="vz-sample-motion"><i></i></div><button type="button" data-service-action="motion">Play transition</button>',
+        '<span class="vz-service-caption">Integration state</span><div class="vz-sample-sync"><i></i><span>Ready</span></div><button type="button" data-service-action="sync">Test state</button>',
+    )
+    return '<div class="vz-service-demo" data-service-demo>'+samples[index]+'</div>'
+
+
 def services(records):
     cards=[]
-    for title,copy,key in SERVICES:
+    for index,(title,copy,key) in enumerate(SERVICES):
         record=records[key]
         cards.append(f'''<li class="service-card" data-service-card>
   <div class="service-card-copy"><h3>{e(title)}</h3><p>{e(copy)}</p>
-  <a class="text-link" href="{e(record['path'])}">View a reference {arrow()}</a></div>
+  <a class="text-link" href="{e(record['path'])}">View a reference {arrow()}</a>{service_interface(index)}</div>
   <a class="service-card-image" href="{e(record['path'])}" aria-label="Open {e(record['name'])}"><img src="{asset(key)}" alt="{e(record['name'])} source preview" loading="lazy" width="800" height="505"></a>
 </li>''')
     return ''.join(cards)
@@ -129,10 +140,10 @@ def composed_home(records, relative):
     frames = sorted((Path(__file__).resolve().parents[1] / 'dist/assets/frame-cut/frames').glob('[0-9][0-9][0-9].webp'))
     frame_count = len(frames)
     assert frame_count > 25 and all(p.stem == f'{i:03d}' for i,p in enumerate(frames)), 'Full-resolution scarf frames must be contiguous'
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=20261205-1')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=20261205-2')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
-             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=20261205-1')
+             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=20261205-2')
     links=''.join(f'<link rel="stylesheet" href="{path}">' for path in css_links)
     loads=''.join(f'<script defer src="{path}"></script>' for path in scripts)
     return f'''<!doctype html>
