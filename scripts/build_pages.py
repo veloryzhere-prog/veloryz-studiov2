@@ -641,7 +641,7 @@ def motion_hub(r):
     content = re.sub(r'((?:href|src)=")\.\./\.\./([^"]+)', lambda match:
                      match[1] + relative(page, match[2]), content)
     styles=''.join(f'<link rel="stylesheet" href="{relative(page,asset)}">' for asset in
-                   ('motion-hub-v1.css','interaction.css','studio-type.css'))
+                   ('motion-hub-v1.css?v=editorial-2','interaction.css','studio-type.css'))
     scripts=''.join(f'<script src="{relative(page,asset)}" defer></script>' for asset in
                     ('vendor/lenis-studio.js','motion-hub-v1.js','pointer.js'))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">

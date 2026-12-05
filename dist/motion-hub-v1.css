@@ -265,8 +265,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .vel-rows .marquee { margin: 0; border: 0; padding: 6px 0; }
 .vel-rows .marquee span { font: 800 clamp(2.8rem, 9vw, 8rem) / 1 var(--font); letter-spacing: -.05em; padding-right: .5em; }
 .vel-rows .marquee span b { font: italic 400 .8em var(--serif); }
-.v-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 6vh; }
-@media (max-width: 900px) { .v-cards { grid-template-columns: repeat(2, 1fr); } }
+.v-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 6vh; }
+@media (max-width: 900px) { .v-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .v-cards { grid-template-columns: minmax(0, 1fr); } }
 .v-card { aspect-ratio: 3 / 4; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; font: 800 1.5rem / 1 var(--font); letter-spacing: -.04em; will-change: transform; border: 1px solid rgba(255, 255, 255, .18); }
 .v-card small { font: 400 .76rem var(--font); letter-spacing: 0; opacity: .8; margin-top: 6px; }
 
