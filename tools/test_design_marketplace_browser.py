@@ -98,8 +98,21 @@ with sync_playwright() as pw:
     outside_core=next(x for x in ACTIVE if x not in CORE and x['name'] not in [y['name'] for y in CORE])
     page.get_by_role('searchbox', name='Search design marketplace').fill(outside_core['name'])
     assert page.locator('.product h3').get_by_role('link', name=outside_core['name'], exact=True).count()
+    search = page.get_by_role('searchbox', name='Search design marketplace')
+    page.get_by_role('button',name='Remove search filter:',exact=False).click()
+    expect(search).to_be_focused()
+    expect(search).to_have_value('')
+    assert 'q=' not in page.url
+    sorter = page.get_by_label('Sort by')
+    sorter.select_option('low')
+    expect(page.locator('.filter-count')).to_have_text('')
+    page.get_by_role('button',name='Remove sort filter:',exact=False).click()
+    expect(sorter).to_have_value('featured')
+    assert 'sort=' not in page.url
+    page.close()
+    page=ctx.new_page()
     page.goto(base+'design/preview/index.html?design=unknown-record')
-    assert page.locator('#current-name').inner_text()=='Design not found'
+    expect(page.locator('#current-name')).to_have_text('Design not found')
     assert page.locator('#device iframe').count()==0
     assert page.locator('#use-design').is_hidden()
 
@@ -205,6 +218,8 @@ with sync_playwright() as pw:
     page.get_by_role('tab',name='Project Creator').click()
     expect(page.get_by_role('tab',name='Project Creator')).to_have_attribute('aria-selected','true')
     expect(page.locator('#showcase-creator')).to_be_visible()
+    page.close()
+    page=ctx.new_page()
     page.goto(base+'work/index.html')
     page.locator('#studio-v2').get_by_role('link',name='Read case study').click()
     page.wait_for_url('**/work/studio-v2/index.html')

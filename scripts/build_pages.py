@@ -423,7 +423,7 @@ def scene_page(r):
         sections = '<section class="atlas-band services-stack" aria-label="Studio services">'+''.join(
             f'<article class="service-row"><h2>{h(name)}</h2><p>{h(copy)}</p>'
             f'<figure>{img(page,"assets/library/"+asset,name+" design reference","loading=lazy")}'
-            '<figcaption>Design reference</figcaption></figure></article>'
+            '<figcaption>Third-party design reference</figcaption></figure></article>'
             for name,copy,asset in SERVICES)+'</section>'
         sections += f'<section class="atlas-band case-copy"><h2>Selected projects</h2>{a(page,"work/index.html","See the work","atlas-button")}</section>'
         sections += delivery_information(page,relative)

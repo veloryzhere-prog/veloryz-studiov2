@@ -1,0 +1,42 @@
+name: V2 editorial build evidence
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt playwright
+      - name: Verify deterministic generated output
+        run: |
+          python scripts/build_pages.py --manifest marketplace-qa/editorial-generated.json
+          python tools/test_editorial_generation.py
+          python tools/check_v2_generation.py marketplace-qa/editorial-generated.json
+          python scripts/build_pages.py --manifest marketplace-qa/editorial-rebuild.json
+          cmp marketplace-qa/editorial-generated.json marketplace-qa/editorial-rebuild.json
+      - name: Compare homepage to the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach /tmp/v2-baseline "$PR_BASE_SHA"
+          (cd /tmp/v2-baseline && python scripts/build_pages.py)
+          cmp /tmp/v2-baseline/dist/index.html dist/index.html
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/test_editorial_browser.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-editorial-build-evidence
+          path: marketplace-qa/

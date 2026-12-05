@@ -411,7 +411,9 @@
         [budget, '', 'Starting budget'], [source, '', 'Preview type'],
       ].filter(([control, initial]) => control.value !== initial);
       const activeCount = activeFilters.length;
-      chips.replaceChildren(...activeFilters.map(([control, initial, label], index) => {
+      const sortIsActive = sort.value !== 'featured';
+      const removable = sortIsActive ? [...activeFilters, [sort, 'featured', 'Sort']] : activeFilters;
+      const filterChips = removable.map(([control, initial, label], index) => {
         const value = control.selectedOptions[0].text;
         const chip = button(value + ' ×', 'category-chip', () => {
           control.value = initial;
@@ -420,10 +422,20 @@
         });
         chip.setAttribute('aria-label', 'Remove ' + label.toLowerCase() + ' filter: ' + value);
         return chip;
-      }));
-      chips.hidden = !activeCount;
+      });
+      if (query) {
+        const searchChip = button('Search: ' + search.value.trim() + ' ×', 'category-chip', () => {
+          search.value = '';
+          resetPage();
+          search.focus();
+        });
+        searchChip.setAttribute('aria-label', 'Remove search filter: ' + search.value.trim());
+        filterChips.push(searchChip);
+      }
+      chips.replaceChildren(...filterChips);
+      chips.hidden = !filterChips.length;
       filters.querySelector('.filter-count').textContent = activeCount ? ' (' + activeCount + ')' : '';
-      clear.hidden = !activeCount && !onlySaved && !query && sort.value === 'featured';
+      clear.hidden = !filterChips.length && !onlySaved;
       savedToggle.setAttribute('aria-pressed', String(onlySaved));
       quickButtons.forEach(control => control.setAttribute('aria-pressed', String(!onlySaved && control.dataset.category === category.value)));
       const nextUrl = new URL(location.href);

@@ -162,8 +162,8 @@ dialog dd { margin: 0; overflow-wrap: anywhere; }
   :is(.source-address summary, #open-demo) { padding-inline: 5px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-motion=full] :is(button, summary, .use-design, #open-demo) { transition: background-color .14s, color .14s, translate .14s; }
-  html[data-motion=full] :is(button, summary, .use-design, #open-demo):active { translate: 0 1px; }
+  html[data-motion=full] :is(button, summary, .use-design, #open-demo) { transition: background-color .14s, color .14s, filter .14s; }
+  html[data-motion=full] :is(button, summary, .use-design, #open-demo):active { filter: brightness(.88); }
   html[data-motion=full] .device { transition: max-width .22s cubic-bezier(.2,.75,.25,1); }
   html[data-motion=full] .source-address[open] .source-address-body { animation: url-enter .14s ease-out; }
   @keyframes url-enter { from { opacity: 0; translate: 0 -4px; } }
