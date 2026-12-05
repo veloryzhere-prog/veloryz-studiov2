@@ -125,7 +125,7 @@ def local_studies():
 
 
 def composed_home(records, relative):
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=clean-motion-20261205')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
              'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1')
@@ -152,20 +152,21 @@ def composed_home(records, relative):
       </div>
       <div class="hero-art" data-hero-art>
         <div class="hero-showcase-tabs" role="tablist" aria-label="Explore the studio">
-          <button type="button" role="tab" id="showcase-tab-work" aria-controls="showcase-work" aria-selected="false" tabindex="-1">Case Study</button>
+          <button type="button" role="tab" id="showcase-tab-preview" aria-controls="showcase-preview" aria-selected="true" tabindex="0">Website Preview</button>
           <button type="button" role="tab" id="showcase-tab-creator" aria-controls="showcase-creator" aria-selected="false" tabindex="-1">Project Creator</button>
-          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="true" tabindex="0">VELORYZ Studio</button>
+          <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="false" tabindex="-1">VELORYZ Studio</button>
         </div>
-        <div class="showcase-panel" id="showcase-work" role="tabpanel" aria-labelledby="showcase-tab-work" hidden>
-          <div class="showcase-project">
-            <div class="showcase-spatial showcase-planner"><img src="assets/home/project-creator.webp" alt="The Veloryz Studio project planner with visible business website and online store options" width="867" height="271"></div>
-            <div class="showcase-description">
-              <p class="eyebrow">Published studio project</p>
-              <h2>VELORYZ Studio V2</h2>
-              <p>From browsing a design reference to preparing a project brief in one published workflow.</p>
-              <a href="work/index.html#studio-v2">Read the case study {arrow()}</a>
-            </div>
+        <div class="showcase-panel" id="showcase-preview" role="tabpanel" aria-labelledby="showcase-tab-preview">
+          <div class="showcase-preview-player">
+            <video id="website-preview-video" class="showcase-preview-video" data-preview-src="assets/production/website-preview.mp4" poster="assets/production/website-preview-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="VELORYZ website design previews for motion, e-commerce, portfolios and analytics"></video>
+            <button type="button" class="showcase-preview-toggle" data-preview-toggle aria-label="Play website preview" aria-controls="website-preview-video" hidden>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                <path data-preview-play d="M8 5.5v13a1 1 0 0 0 1.55.84l9.5-6.5a1 1 0 0 0 0-1.68l-9.5-6.5A1 1 0 0 0 8 5.5Z"/>
+                <path data-preview-pause d="M7 5h3v14H7zm7 0h3v14h-3z" hidden/>
+              </svg>
+            </button>
           </div>
+          <a class="showcase-preview-cta" href="create/index.html">Create your project</a>
         </div>
         <div class="showcase-panel" id="showcase-creator" role="tabpanel" aria-labelledby="showcase-tab-creator" hidden>
           <div class="showcase-project">
@@ -176,7 +177,7 @@ def composed_home(records, relative):
             </div>
           </div>
         </div>
-        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion">
+        <div class="showcase-panel" id="showcase-motion" role="tabpanel" aria-labelledby="showcase-tab-motion" hidden>
           <figure class="hero-card hero-card-main studio-film-player">
           <div class="hero-media">
             <video tabindex="-1" class="hero-film" data-studio-film="assets/production/VELORYZ-Studio-30s-Widescreen.mp4" poster="assets/production/widescreen-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-label="VELORYZ Studio widescreen film"></video>
