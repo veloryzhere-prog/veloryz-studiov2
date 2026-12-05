@@ -27,10 +27,12 @@ with sync_playwright() as playwright:
     page.locator('[data-field=projectName]').fill('QA responsive planner')
     page.locator('[data-field=goal]').fill('Use an offline local workspace to test a project brief.')
     page.locator('.bp-button-primary[type=submit]').tap()
-    expect(page.locator('#bp-title')).to_contain_text('your world')
+    expect(page.locator('#bp-title')).to_have_text('Business')
+    expect(page.locator('[data-field=businessName]')).to_be_visible()
     with page.expect_download() as event:
-        page.get_by_role('button', name='Save draft and exit').tap()
-        page.get_by_role('button', name='Download draft').tap()
+        page.locator('[data-action=save-exit]').tap()
+        expect(page.get_by_role('dialog')).to_contain_text('Keep this brief?')
+        page.get_by_role('button', name='Download copy', exact=True).tap()
     download = event.value
     draft = OUT / 'planner-roundtrip.json'
     download.save_as(draft)
