@@ -56,3 +56,16 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Same approved footer structure; more considered typography, texture and keyboard/touch feedback. */
+.studio-footer.premium-footer{background:#20211e;padding-top:clamp(42px,5.5vw,82px)}
+.premium-footer-intro h2{font-size:clamp(2.25rem,4.55vw,4.65rem);letter-spacing:-.055em;font-weight:550}
+.premium-footer-links section h3{letter-spacing:.035em;font-weight:600}
+.premium-footer-links a,.premium-footer-docs a,.premium-footer-bottom a{transition:color .18s,text-decoration-color .18s;text-decoration-color:transparent}
+.premium-footer-links a:hover,.premium-footer-docs a:hover,.premium-footer-bottom a:hover{text-decoration-color:currentColor}
+.premium-footer .premium-footer-cta{transition:background .2s,color .2s,transform .2s}
+.premium-footer .premium-footer-cta:active{transform:scale(.98)}
+.premium-footer-docs-main{font-weight:650}
+.premium-footer-wordmark img{opacity:.96}
+@media(prefers-reduced-motion:reduce){.premium-footer a{transition:none!important}}
+html:is([data-motion=paused],[data-motion=reduced]) .premium-footer a{transition:none!important;transform:none}

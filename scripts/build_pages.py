@@ -36,14 +36,16 @@ def save(path, html):
     source.parent.mkdir(parents=True, exist_ok=True)
     if path.endswith('.html'):
         if 'class="studio-footer premium-footer"' in html:
-            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=editorial-2")}"></head>', 1)
+            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=live-ui-20261205")}"></head>', 1)
+        if 'class="studio-footer premium-footer"' in html and 'studio-live-ui.css' not in html:
+            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "studio-live-ui.css?v=20261205-1")}"></head>', 1)
         html = add_share_metadata(path, html)
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
             'atlas.css', 'trust-pages.js'), 'trust-v2')
         updated_assets.update(dict.fromkeys(('composed-home.js', 'composed-home.css'), 'production-film'))
         if path == INDEX:
-            updated_assets['composed-home.js'] = 'project-preview-1'
+            updated_assets['composed-home.js'] = 'live-ui-20261205'
         updated_assets.update(dict.fromkeys(('pointer.js', 'interaction.css'), 'native-20261204'))
         updated_assets['trust-pages.js']='milestone-20261204'
         def versioned(match):

@@ -184,3 +184,11 @@ html:is([data-motion=reduced], [data-motion=paused]) [data-v2-surface] .guide-ti
 [data-v2-surface] .report-band form { max-width: 68ch; }
 [data-v2-surface] #report-review { max-width: 68ch; margin-top: 24px; }
 [data-v2-surface] #report-copy { padding: 17px; background: white; border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Editorial contrast by surface, not another uniform card theme. */
+[data-v2-surface=work] .work-entry-copy{align-self:center}
+[data-v2-surface=work] .work-entry:not(:first-child) .work-entry-copy{padding-top:4px}
+[data-v2-surface=services] .service-row{align-items:start}
+[data-v2-surface=article] .doc-copy .markdown{font-size:1.025rem;line-height:1.78}
+[data-v2-surface=article] .doc-copy .markdown h2{letter-spacing:-.028em}
+[data-v2-surface] .atlas-kicker{font-size:.72rem;letter-spacing:.09em}

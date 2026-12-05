@@ -191,6 +191,7 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           python scripts/verify_documentation_browser.py
+          python scripts/verify_live_ui.py
           python - <<'PY'
           import json,os
           from pathlib import Path
