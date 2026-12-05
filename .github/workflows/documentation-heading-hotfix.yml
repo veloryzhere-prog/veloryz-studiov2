@@ -2,7 +2,7 @@ name: V2 documentation heading display hotfix
 on:
   push:
     branches: [main]
-    paths: ['scripts/repair_live_documentation_heading.py']
+    paths: ['scripts/repair_live_documentation_heading.py', '.github/workflows/documentation-heading-hotfix.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,21 +27,35 @@ jobs:
           python-version: '3.12'
       - uses: actions/configure-pages@v5
         id: pages
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 47488120600
-          name: github-pages-localized-47488120600-1
-          path: verified-publication
-      - name: Stage exact currently published baseline
+      - name: Locate and stage the exact live Pages publication
         env:
+          GH_TOKEN: ${{ github.token }}
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           cp dist/knowledge-motion.js fixed-knowledge-motion.js
           mv dist source-dist
-          mkdir dist
-          tar -xf "$(find verified-publication -name '*.tar' -type f -print -quit)" -C dist
-          python scripts/repair_live_documentation_heading.py check
+          mkdir -p dist verified-publication
+          # The latest successful deploy job was in a subsequently cancelled
+          # translation workflow. Overall workflow status is not deployment status.
+          # Try recent Pages artifacts; proceed ONLY on byte-for-byte public matches.
+          selected=false
+          for run in 47493687812 47493547300 47488120600 47484866320; do
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select((.name|startswith("github-pages-")) and (.expired|not)) | .id')
+            for id in $ids; do
+              echo "Checking Pages artifact $id"
+              rm -rf dist verified-publication
+              mkdir dist verified-publication
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > candidate.zip
+              unzip -q candidate.zip -d verified-publication
+              tar -xf "$(find verified-publication -name '*.tar' -type f -print -quit)" -C dist
+              if python scripts/repair_live_documentation_heading.py check; then
+                selected=true
+                echo "Matched public release artifact $id"
+                break 2
+              fi
+            done
+          done
+          test "$selected" = true
           python scripts/repair_live_documentation_heading.py patch
       - name: Verify real browser heading in full and reduced motion
         run: |
@@ -85,10 +99,12 @@ jobs:
           with sync_playwright() as p:
               browser=p.chromium.launch()
               page=browser.new_page(reduced_motion='no-preference')
-              page.goto(base+'docs/?heading='+os.environ['GITHUB_SHA'],wait_until='domcontentloaded')
-              page.wait_for_timeout(900)
-              assert page.locator('h1[data-page-title]').inner_text().strip()=='Documentation'
-              assert 'vlz-doc:' not in page.locator('body').inner_text()
+              for attempt in range(12):
+                  page.goto(base+'docs/?heading='+os.environ['GITHUB_SHA']+'&attempt='+str(attempt),wait_until='domcontentloaded')
+                  page.wait_for_timeout(1000)
+                  if page.locator('h1[data-page-title]').inner_text().strip()=='Documentation' and 'vlz-doc:' not in page.locator('body').inner_text():break
+                  if attempt==11:raise AssertionError('Public heading still incorrect')
+                  page.wait_for_timeout(5000)
               browser.close()
           print('Live V2 heading verified with full motion.')
           PY
