@@ -49,3 +49,20 @@ print('Full-text index and locale catalog passed.')
 if locale_catalog['revision']=='fe16eaa77f183ff425a1':
     assert {'en','id','nl','pl','sv'} <= {x['id'] for x in locale_catalog['available']}, 'Previously verified documentation translations were lost'
 print('No regression of previously verified V2 documentation languages.')
+
+# Validate the actual staged public footer after old legal pages and locale packs are restored.
+from build_pages import routes, active
+from urllib.parse import unquote
+required={'index.html','work/index.html','design/index.html','motion-hub/index.html','docs/index.html','help/studio/index.html','privacy/index.html','terms/index.html','refunds/index.html','cancellation/index.html'} | set(docs) | {x['path'] for x in active}
+for path in sorted(required | set(routes)):
+    p=DIST/path
+    page=BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
+    footers=page.select('footer.studio-footer')
+    if path not in required and not footers:
+        continue # Dedicated workspace/redirect layouts have their own navigation.
+    assert len(footers)==1 and 'premium-footer' in footers[0].get('class',[]),(path,'Missing approved footer')
+    link=footers[0].select_one('a.premium-footer-docs-main[href]')
+    assert link is not None,(path,'Missing View documentation link')
+    assert (p.parent/unquote(urlsplit(link['href']).path)).resolve()==(DIST/'docs/index.html').resolve(),(path,'Incorrect documentation destination')
+    assert any(urlsplit(a.get('href','')).path.endswith('premium-footer.css') for a in page.select('link[rel=stylesheet]')),(path,'Missing footer CSS')
+print(f'Approved footer and documentation destination verified across {len(required)} required public routes.')
