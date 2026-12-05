@@ -1,0 +1,38 @@
+"""Regression gate: retain every original article and verify its rendered route and index."""
+from bs4 import BeautifulSoup
+from xml.etree import ElementTree as ET
+from urllib.parse import urlsplit
+import json
+from build_pages import docs, original_docs, CONTENT, DIST
+
+expected = set(original_docs)
+assert len(expected) >= 169, ('Original documentation library shrank',len(expected))
+assert expected <= set(docs)
+index_text=(DIST/'guide-index.js').read_text(encoding='utf-8').strip()
+indexed={x['path'] for x in json.loads(index_text.removeprefix('window.VELORYZ_GUIDES = ').removesuffix(';'))}
+assert expected <= indexed
+sitemap={urlsplit(x.text).path.lstrip('/') for x in ET.parse(DIST/'sitemap.xml').getroot().iter() if x.tag.endswith('}loc')}
+assert expected <= sitemap
+words=0
+for path in sorted(expected):
+    entry=docs[path]
+    original=original_docs[path]['content']
+    assert entry['content'].endswith(original), (path,'Original article body replaced')
+    p=DIST/path
+    assert p.is_file(), (path,'Missing route')
+    soup=BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
+    article=soup.select_one('article[data-document] .markdown')
+    assert article is not None,(path,'Redirect or missing body')
+    assert soup.select_one('.article-nav') and soup.select_one('.mobile-article-nav'),(path,'Missing article navigation')
+    assert soup.select_one('article[data-document] h1').get_text(strip=True)==entry['title']
+    n=len(article.get_text(' ',strip=True).split())
+    assert n>=int(len(original.split())*.70),(path,'Rendered content substantially shortened',n)
+    assert not soup.select_one('meta[http-equiv=refresh]')
+    ids={el['id'] for el in soup.select('[id]')}
+    for link in soup.select('.article-toc a[href^="#"],.mobile-outline a[href^="#"]'):
+        assert link['href'][1:] in ids,(path,'Broken heading link',link['href'])
+    words+=n
+landing=BeautifulSoup((DIST/'docs/index.html').read_text(encoding='utf-8'),'html.parser')
+assert len({a.get('href') for a in landing.select('#all-guides a[href]')})>=len(expected)
+assert len(docs)>=len(expected)+26
+print(f'Documentation release passed: {len(expected)} original guides; {len(docs)} total; {words:,} rendered words in restored guides; original URLs, search, sitemap, article bodies and heading links verified.')

@@ -36,4 +36,5 @@ assert len(list((root/'docs/technical').glob('chapter-*.html'))) == 12
 assert 'customer-handbook.html' in (root/'guide-index.js').read_text()
 assert 'technical-handbook.html' in (root/'guide-index.js').read_text()
 assert 'V5' not in (root/'guide-index.js').read_text()
-print('Legal and documentation release checks passed: 4 pages, validated local language packs, 24 chapters, downloads and local legal links.')
+import verify_documentation_release  # full original documentation regression gate
+print('Legal release checks passed: 4 pages, validated local language packs, downloads and local legal links.')

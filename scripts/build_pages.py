@@ -120,9 +120,13 @@ for source, key, convert in (
         if name+'/index.html' not in routes and entry['path'] not in routes:
             docs[entry['path']] = entry
 
-# Reviewed handbooks replace the mixed-version guide collection.
-legacy_docs = dict(docs)
-docs = {}
+# Original documentation is the canonical collection; supplementary handbooks do not replace it.
+original_docs = dict(docs)
+for path, addition in read_json(CONTENT/'documentation/v2-updates.json').items():
+    if path not in original_docs:
+        raise ValueError('Unknown documentation update target: '+path)
+    docs[path] = dict(docs[path], content=addition.strip()+'\n\n'+docs[path]['content'])
+
 handbook_paths = {'customer': 'docs/customer-handbook.html', 'technical': 'docs/studio/technical-handbook.html'}
 for kind, path in handbook_paths.items():
     source = (CONTENT / 'handbooks' / (kind + '-handbook.md')).read_text(encoding='utf-8')
@@ -137,11 +141,7 @@ for kind, path in handbook_paths.items():
         label = match[1]
         docs[chapter] = dict(path=chapter, title=label, category='Customer guides' if kind=='customer' else 'Technical reference',
                              summary=title, content=body.strip())
-legacy_doc_targets = {}
-for old, entry in legacy_docs.items():
-    label = (old+' '+entry['category']).lower()
-    kind = 'technical' if any(term in label for term in ('developer','api','admin','security','integration','editor','motion','accessibility','seo','publishing','architecture','release','analytics','ai/','component','responsive','governance')) else 'customer'
-    legacy_doc_targets[old] = handbook_paths[kind]
+
 
 for item in active:
     item['referenceBadge'] = reference_badge(item)
@@ -153,7 +153,7 @@ path_map = {'/': 'index.html', '/designs': 'design/index.html', '/docs.html': 'd
 for legacy in ('client', 'trust', 'start-a-project'):
     path_map.update({f'/{legacy}/': path_map[f'/{legacy}'], f'/{legacy}/index.html': path_map[f'/{legacy}']})
 legacy_markdown = {a['filename']: 'docs/'+a['id']+'.html' for a in read_json(CONTENT/'project-docs.json')['documents']}
-for path in [*routes, *docs, *legacy_doc_targets, *(item['path'] for item in active)]:
+for path in [*routes, *docs, *(item['path'] for item in active)]:
     stem = path.removesuffix('/index.html').removesuffix('.html')
     for key in ('/'+stem, '/'+stem+'/', '/'+path):
         path_map[key] = path
@@ -262,8 +262,8 @@ def topic_page(r):
     result = intro(r)
     if mode in {'docs','studio-docs','help','assistant','project-guides','field-guides'}:
         help_mode = mode in {'help','assistant'}
-        subset = 'all'
-        paths = [('Customer handbook','docs/customer-handbook.html'),('Technical handbook','docs/studio/technical-handbook.html'),('Talk to support','support/index.html')]
+        subset = {'studio-docs':'studio','project-guides':'project','field-guides':'field'}.get(mode,'help' if help_mode else 'all')
+        paths = [('Create a project','help/studio/create-project.html'),('Preview and publish','help/studio/publish.html'),('Talk to support','support/index.html')] if help_mode else [('Start a first project','docs/studio/start/first-project.html'),('Explore the editor','docs/studio/editor/overview.html'),('Understand the project process','process/index.html')]
         list_items = ''.join('<li>'+a(page,url,label,extra='data-file-open data-transition="pixels"')+'</li>' for label,url in paths)
         rail = f'<aside class="docs-shortcut" aria-label="Common tasks"><h2>{"Common tasks" if help_mode else "Start here"}</h2><ul>{list_items}</ul></aside>'
         result = f'<div class="docs-lead-grid">{intro(r, search_ui(r, subset), "docs-intro")}{rail}</div>'
@@ -274,13 +274,16 @@ def topic_page(r):
         else:
             result += f'<section class="atlas-band">{subheading("Browse by topic")}{group_links(r,COLLECTIONS,"guide-grid")}</section>'
         if mode in {'docs','studio-docs','help','project-guides','field-guides'}:
-            known = [d for d in docs.values() if mode not in {'studio-docs','project-guides','field-guides'} or d['category']==('Technical reference' if mode=='studio-docs' else 'Customer guides')]
+            collection = {'studio-docs':'docs/studio/','help':'help/','field-guides':'docs/field-notes/','project-guides':'docs/'}.get(mode,'')
+            known = [d for d in docs.values() if d['path'].startswith(collection) and (mode!='project-guides' or (d['path'].count('/')==1 and d['category']!='Customer guides'))]
+            if mode == 'docs':
+                result += f'<section class="atlas-band">{subheading("Companion handbooks","Additional references; the full original guide collection remains below.")}{group_links(r,[("Customer handbook","Planning, payments and support.","docs/customer-handbook.html"),("Technical handbook","Architecture, integrations and release.","docs/studio/technical-handbook.html")],"guide-grid")}</section>'
             grouped = {}
             for entry in known: grouped.setdefault(entry['category'],[]).append(entry)
             groups = ''.join(f'<details><summary>{h(name)} <small>{len(articles)}</small></summary><ul>' +
                ''.join(f'<li>{a(page,article["path"],article["title"],extra="data-file-open")}</li>' for article in articles) + '</ul></details>'
                for name,articles in sorted(grouped.items()))
-            result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides")}{groups}</section>'
+            result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides",f"{len(known)} individual guides across {len(grouped)} topics.")}{groups}</section>'
     if mode in {'support','contact'}:
         if mode == 'contact':
             result += contact_information(page,relative)
@@ -553,11 +556,14 @@ def article_page(entry):
     next_link = (f'<div class="article-next">{a(page, peers[position+1]["path"], "Next: " + peers[position+1]["title"])}</div>'
                  if position + 1 < len(peers) else '')
     breadcrumb = a(page, 'docs/index.html', 'Documentation')
+    edition = ''
+    if page in original_docs:
+        edition = '<p class="doc-edition-note"><strong>Studio V2 edition note:</strong> The original detailed guide is retained in full. V5 previews and proposed features are historical or implementation guidance, not proof of current availability. '+a(page,'docs/customer-handbook.html','Customer handbook')+' · '+a(page,'docs/studio/technical-handbook.html','Technical handbook')+'</p>'
     article = f"""<article class="doc-copy" data-document>{mobile_nav}
 <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb}</nav>
 <header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p></header>
-{toc_mobile}<div class="markdown">{body}</div>{next_link}</article>"""
-    return doc_shell(r, f'<div class="doc-layout">{sidebar}{article}{outline}</div>')
+{edition}{toc_mobile}<div class="markdown">{body}</div>{next_link}</article>"""
+    return doc_shell(r, f'<div class="doc-layout">{sidebar}{article}{outline}</div>', extra_css=('documentation-full.css?v=1',))
 
 def replace_home_media(home):
     def poster(key, title, css=''):
@@ -708,8 +714,6 @@ def main():
         save(f'legal/downloads/{key}-v{POLICY_VERSION}.txt',policy_text(key))
         (DIST / f'legal/downloads/{key}-v1.0.txt').unlink(missing_ok=True)
     for doc in docs.values(): save(doc['path'],article_page(doc))
-    for old, new in legacy_doc_targets.items():
-        if old not in docs: save(old, alias(old,new))
     for item in active: save(item['path'],design_file(item))
     build_preview()
     payload = [dict(path=entry['path'],title=entry['title'],category=entry['category'],summary=entry['summary']) for entry in docs.values()]
