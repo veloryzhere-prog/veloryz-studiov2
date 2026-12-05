@@ -1,5 +1,5 @@
 """Read-only real browser probe of actual upstream frames; no forms or sign-ins."""
-import json, pathlib, re, threading, concurrent.futures
+import json, os, pathlib, re, threading, concurrent.futures
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]; DIST=ROOT/'dist'
@@ -13,7 +13,7 @@ BASE=f'http://127.0.0.1:{server.server_port}/'
 def group(records):
     out=[]
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+        browser=pw.chromium.launch(headless=True, executable_path=os.environ.get('MARKETPLACE_CHROMIUM'), args=['--no-sandbox'])
         for x in records:
             result={'id':x['id'],'name':x['name'],'status':'unverified'}
             page=browser.new_page(viewport={'width':1280,'height':900})

@@ -8,7 +8,6 @@
   const localImages = new Set(data.localPreviews);
   const featured = new Set(data.featured);
   const categories = [...new Set(items.map(item => item.category))].sort();
-  const params = new URLSearchParams(location.search);
   const currency = new Intl.NumberFormat('en-IN', {
     style: 'currency', currency: 'INR', maximumFractionDigits: 0,
   });
@@ -17,10 +16,6 @@
   const saved = readSelection('veloryz-market-saved');
   const savedToggle = document.getElementById('saved-toggle');
   const announcement = document.getElementById('market-announcement');
-  try {
-    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
-  } catch {}
-
   const url = path => new URL(path, root).href;
   const catalogueUrl = 'design/index.html';
   const detail = id => url('design/' + encodeURIComponent(id) + '/index.html');
@@ -136,7 +131,7 @@
     return node;
   }
 
-  const cost = item => element('div', 'price', price(item), element('small', '', 'starting quote'));
+  const cost = item => element('div', 'price', price(item), element('small', '', 'customization from'));
 
   function updateSaved() {
     document.getElementById('saved-count').textContent = saved.size;
@@ -285,31 +280,25 @@
     search.name = 'q';
     search.placeholder = 'Search designs';
     search.setAttribute('aria-label', 'Search design marketplace');
-    search.value = params.get('q') || '';
     const searchButton = element('button', '', 'Search');
     searchButton.type = 'submit';
     form.append(search, searchButton);
-    const copy = element('div', 'market-heading-copy', element('p','market-kicker','THE DESIGN COLLECTION'), element('h1', '', 'Design marketplace'),
-      element('p', 'market-description', 'Explore original websites and interfaces. Find a starting point for your next project.'), element('p','market-edition', items.length + ' references · Studio customization from ₹6,000'));
+    const copy = element('div', 'market-heading-copy', element('h1', '', 'Design marketplace'),
+      element('p', 'market-description', 'Explore original websites and interfaces. Find a starting point for your next project.'), element('p','market-edition', items.length + ' credited designs · Customization from ' + currency.format(Math.min(...items.map(item => item.price)))));
     const heading = element('section', 'market-heading', copy, form);
     const featuredTitle = element('h2', '', 'Editor’s selection');
     featuredTitle.id = 'market-featured-title';
     const featuredStrip = element('section', 'market-featured', featuredTitle, featureRail);
     featuredStrip.setAttribute('aria-labelledby', featuredTitle.id);
     const category = assignOptions(element('select', ''), [['', 'All categories'], ...categories.map(name => [name, name])]);
-    category.value = categories.includes(params.get('category')) ? params.get('category') : '';
-    const budget = assignOptions(element('select', ''), [[29900, 'Any budget'], [10000, 'Up to ₹10,000'],
+    const budget = assignOptions(element('select', ''), [['', 'Any budget'], [10000, 'Up to ₹10,000'],
       [15000, 'Up to ₹15,000'], [20000, 'Up to ₹20,000'], [25000, 'Up to ₹25,000']]);
-    if ([10000, 15000, 20000, 25000].includes(Number(params.get('budget')))) budget.value = params.get('budget');
-    const collection = assignOptions(element('select', ''), [['core', 'Core collection (' + core.size + ')'],
-      ['all', 'Full catalogue (' + items.length + ')']]);
-    collection.value = params.get('collection') === 'all' ? 'all' : 'core';
+    const collection = assignOptions(element('select', ''), [['all', 'Full catalogue (' + items.length + ')'],
+      ['core', 'Core collection (' + core.size + ')']]);
     const source = assignOptions(element('select', ''), [['', 'All design sources'], ['demo', 'With original demo'],
       ['collection', 'Collections'], ['image', 'With source image']]);
-    source.value = ['demo', 'collection', 'image'].includes(params.get('source')) ? params.get('source') : '';
     const sort = assignOptions(element('select', ''), [['featured', 'Recommended'], ['low', 'Price, low to high'],
       ['high', 'Price, high to low'], ['az', 'Name, A–Z']]);
-    sort.value = ['low', 'high', 'az'].includes(params.get('sort')) ? params.get('sort') : 'featured';
     const resultsHeading = element('h2', '');
     resultsHeading.tabIndex = -1;
     const resultContent = element('div', '');
@@ -317,7 +306,7 @@
       const firstNew = limit;
       limit += 24;
       render();
-      resultContent.querySelectorAll('.product-cover')[firstNew]?.focus({ preventScroll: true });
+      resultContent.querySelectorAll('.product-cover')[firstNew]?.focus();
     });
     const filterToggle = element('summary', '', 'Filters', element('span', 'filter-count'));
     const filters = element('details', 'filters', filterToggle,
@@ -348,37 +337,55 @@
     });
     categoryStrip.append(...quickButtons);
     const clear = button('Clear filters', 'text-link clear', reset);
+    const scope = element('p', 'results-scope');
+    const chips = element('div', 'active-filters');
+    chips.setAttribute('role', 'group');
+    chips.setAttribute('aria-label', 'Active filters');
     const results = element('section', 'shopping', categoryStrip,
-      element('div', 'results-bar', resultsHeading,
+      element('div', 'results-bar', element('div', 'results-label', resultsHeading, scope),
         element('div', 'results-controls', filters, selectField('Sort by', sort, 'sort-control'), clear)),
-      resultContent, more);
-    results.id = 'browse-designs';
-    app.replaceChildren(heading, featuredStrip, results);
+      chips, resultContent, more);
+    app.replaceChildren(heading, results);
+    if (selected.length) app.append(featuredStrip);
 
     let limit = 24;
-    let onlySaved = params.get('saved') === '1';
+    let onlySaved = false;
+    let editingSearch = false;
+    function restoreFilters() {
+      const params = new URLSearchParams(location.search);
+      search.value = params.get('q') || '';
+      for (const [control, key, fallback] of [
+        [category, 'category', ''], [budget, 'budget', ''], [collection, 'collection', 'all'],
+        [source, 'source', ''], [sort, 'sort', 'featured'],
+      ]) {
+        const value = params.get(key);
+        control.value = [...control.options].some(option => option.value === value) ? value : fallback;
+      }
+      onlySaved = params.get('saved') === '1';
+      editingSearch = false;
+    }
 
     function reset() {
       category.value = source.value = search.value = '';
-      collection.value = 'core';
-      budget.value = '29900';
+      collection.value = 'all';
+      budget.value = '';
       sort.value = 'featured';
       onlySaved = false;
       resetPage();
     }
 
-    function resetPage() {
+    function resetPage(historyMode = 'push') {
       limit = 24;
-      render();
+      render(historyMode);
     }
 
-    function render() {
+    function render(historyMode) {
       const query = search.value.trim().toLowerCase();
       const searchFull = collection.value === 'all' || onlySaved;
       const pool = items.filter(item => (searchFull || core.has(item.id))
         && (!onlySaved || saved.has(item.id))
         && (!category.value || item.category === category.value)
-        && item.price <= Number(budget.value)
+        && (!budget.value || item.price <= Number(budget.value))
         && (source.value !== 'demo' || hasSource(item))
         && (source.value !== 'collection' || hasChildren(item))
         && (source.value !== 'image' || localImages.has(item.id) || item.referenceScreenshot || item.previewImageKind === 'upstream-screenshot')
@@ -392,34 +399,62 @@
       });
       const count = pool.length + (pool.length === 1 ? ' design' : ' designs');
       resultsHeading.textContent = (onlySaved ? 'Saved · ' : '') + count;
-      announcement.textContent = resultsHeading.textContent;
+      scope.textContent = onlySaved ? 'Saved across the catalogue' : collection.selectedOptions[0].text;
+      announcement.textContent = resultsHeading.textContent + '. ' + scope.textContent;
       resultContent.replaceChildren(pool.length ? grid(pool.slice(0, limit)) : element('div', 'empty',
         element('h3', '', onlySaved && !saved.size ? 'Your shortlist is empty' : 'No matching designs'),
         element('p', '', onlySaved && !saved.size ? 'Save a design to find it here later.' : 'Try another search or clear your filters.'),
         button('Browse all designs', 'secondary', reset)));
       more.hidden = pool.length <= limit;
-      const activeCount = Number(Boolean(category.value)) + Number(collection.value === 'all') +
-        Number(budget.value !== '29900') + Number(Boolean(source.value));
+      const activeFilters = [
+        [category, '', 'Category'], [collection, 'all', 'Collection'],
+        [budget, '', 'Starting budget'], [source, '', 'Preview type'],
+      ].filter(([control, initial]) => control.value !== initial);
+      const activeCount = activeFilters.length;
+      chips.replaceChildren(...activeFilters.map(([control, initial, label], index) => {
+        const value = control.selectedOptions[0].text;
+        const chip = button(value + ' ×', 'category-chip', () => {
+          control.value = initial;
+          resetPage();
+          (chips.children[index] || chips.lastElementChild || filterToggle).focus();
+        });
+        chip.setAttribute('aria-label', 'Remove ' + label.toLowerCase() + ' filter: ' + value);
+        return chip;
+      }));
+      chips.hidden = !activeCount;
       filters.querySelector('.filter-count').textContent = activeCount ? ' (' + activeCount + ')' : '';
       clear.hidden = !activeCount && !onlySaved && !query && sort.value === 'featured';
       savedToggle.setAttribute('aria-pressed', String(onlySaved));
       quickButtons.forEach(control => control.setAttribute('aria-pressed', String(!onlySaved && control.dataset.category === category.value)));
       const nextUrl = new URL(location.href);
       for (const [key, value] of Object.entries({
-        q: search.value.trim(), category: category.value, collection: collection.value === 'all' ? 'all' : '',
-        budget: budget.value !== '29900' ? budget.value : '', source: source.value,
+        q: search.value.trim(), category: category.value, collection: collection.value === 'core' ? 'core' : '',
+        budget: budget.value, source: source.value,
         sort: sort.value !== 'featured' ? sort.value : '', saved: onlySaved ? '1' : '',
       })) {
         if (value) nextUrl.searchParams.set(key, value);
         else nextUrl.searchParams.delete(key);
       }
-      if (nextUrl.href !== location.href) history.replaceState(null, '', nextUrl);
+      if (nextUrl.href !== location.href && historyMode) {
+        if (historyMode === 'push') history.pushState(null, '', nextUrl);
+        else history.replaceState(null, '', nextUrl);
+      }
       updateSaved();
       updateCompare();
     }
 
-    for (const control of [category, budget, collection, source, sort]) control.addEventListener('change', resetPage);
-    search.addEventListener('input', resetPage);
+    for (const control of [category, budget, collection, source, sort]) {
+      control.addEventListener('change', () => resetPage());
+    }
+    search.addEventListener('input', () => {
+      resetPage(editingSearch ? 'replace' : 'push');
+      editingSearch = true;
+    });
+    search.addEventListener('blur', () => { editingSearch = false; });
+    window.addEventListener('popstate', () => {
+      restoreFilters();
+      resetPage(null);
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       resetPage();
@@ -430,16 +465,17 @@
       if (onlySaved) reset();
       else {
         category.value = source.value = search.value = '';
-        budget.value = '29900';
+        budget.value = '';
         onlySaved = true;
         resetPage();
       }
       results.scrollIntoView();
     });
     renderSaved = () => {
-      if (onlySaved) resetPage();
+      if (onlySaved) resetPage(null);
       return onlySaved;
     };
+    restoreFilters();
     render();
   }
 
@@ -474,13 +510,15 @@
     const scope = element('section', 'details-box', element('h2', '', 'Project scope'),
       element('p', '', item.studioDeliverable || 'Design adaptation, setup and the customization agreed in your brief.'),
       element('p', '', 'Confirm responsive layouts, integrations and asset rights during scoping.'),
-      element('h2', '', 'Design and source'), specs);
-    if (item.sourceAvailabilityNote || item.caution) scope.append(element('p', '', item.sourceAvailabilityNote || item.caution));
-    if (item.studioLicense) scope.append(element('p', '', item.studioLicense));
-    scope.append(sourceLinks);
+      element('h2', '', 'Design specifications'), specs);
+    const rights = element('details', 'source-facts', element('summary', '', 'Source rights and availability'),
+      element('p', '', item.license || 'Check the original source for applicable terms.'));
+    if (item.sourceAvailabilityNote || item.caution) rights.append(element('p', '', item.sourceAvailabilityNote || item.caution));
+    if (item.studioLicense) rights.append(element('p', '', item.studioLicense));
+    rights.append(sourceLinks);
     const quote = element('aside', 'buybox', element('p', 'eyebrow', 'STUDIO CUSTOMIZATION'),
       cost(item), element('p', '', 'Starting estimate for VELORYZ services, not a purchase of third-party rights. Final scope and price are agreed in writing.'),
-      link(brief(item.id), 'Use in my project brief', 'primary'),
+      link(brief(item.id), 'Use in my project brief', 'primary'), rights,
       element('div', 'buy-actions', saveButton(item, true), compareButton(item)),
       link(url('payments/index.html'), 'Payments and milestones', 'text-link'),
       link(url('client-workspace/index.html'), 'Client workspace', 'text-link'));

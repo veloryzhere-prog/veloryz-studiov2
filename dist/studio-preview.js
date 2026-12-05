@@ -25,9 +25,18 @@
   const addressDetails = $('source-address');
   const children = $('collection-children');
 
-  try {
-    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
-  } catch {}
+  const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function syncMotion() {
+    let choice;
+    try { choice = localStorage.getItem('veloryz-motion-preference'); } catch {}
+    document.documentElement.dataset.motion = choice === 'paused' ? 'paused' :
+      choice === 'reduced' || (!choice && systemMotion.matches) ? 'reduced' : 'full';
+  }
+  syncMotion();
+  systemMotion.addEventListener('change', syncMotion);
+  window.addEventListener('storage', event => {
+    if (event.key === 'veloryz-motion-preference' || event.key === null) syncMotion();
+  });
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));
 
@@ -241,6 +250,8 @@
   function openRecord(item, updateUrl = true) {
     if (!item) return;
     current = item;
+    delete device.dataset.missingRecord;
+    for (const id of ['review-button', 'credits-button']) $(id).disabled = false;
     tagged = true;
     configureSources();
     $('current-name').textContent = item.name;
@@ -272,7 +283,30 @@
     const params = new URLSearchParams(location.search);
     const selectedDevice = params.get('viewport');
     selectDevice(presets.some(control => control.dataset.device === selectedDevice) ? selectedDevice : narrow.matches ? 'phone' : 'desktop');
-    openRecord(byId.get(params.get('design')) || records[0],false);
+    const id = params.get('design');
+    const record = id === null ? records[0] : byId.get(id);
+    if (record) {
+      openRecord(record, false);
+      return;
+    }
+    generation += 1;
+    clearTimeout(timer);
+    controller?.abort();
+    frame?.remove();
+    frame = null;
+    current = null;
+    device.dataset.missingRecord = '';
+    renderToken = '';
+    $('current-name').textContent = 'Design not found';
+    $('current-category').textContent = 'Design catalogue';
+    document.title = 'Design not found · VELORYZ Studio V2';
+    renderList();
+    for (const linkId of ['current-credit', 'open-demo', 'use-design', 'product-link']) link(linkId, '');
+    for (const controlId of ['top', 'blank-preview', 'show-screenshot', 'source-mode', 'source-address', 'collection-children']) $(controlId).hidden = true;
+    for (const buttonId of ['reload', 'review-button', 'credits-button']) $(buttonId).disabled = true;
+    showMessage('Choose a design from Browse or return to the marketplace.');
+    device.dataset.state = 'unavailable';
+    status.textContent = 'The requested catalogue record could not be found.';
   }
   window.addEventListener('popstate',restore);
   search.addEventListener('input',renderList);
@@ -289,18 +323,29 @@
     browse.setAttribute('aria-expanded','false');
     browseBackdrop.hidden = true;
     stage.inert = false;
+    $('preview-header').inert = false;
+    rail.removeAttribute('role');
+    rail.removeAttribute('aria-modal');
   }
   browse.addEventListener('click',() => {
     rail.setAttribute('data-open', '');
     browse.setAttribute('aria-expanded', 'true');
     browseBackdrop.hidden = false;
     stage.inert = true;
+    $('preview-header').inert = true;
+    rail.setAttribute('role', 'dialog');
+    rail.setAttribute('aria-modal', 'true');
     $('close-browse').focus();
   });
   const dismissRail = () => { closeRail(); browse.focus(); };
   $('close-browse').addEventListener('click', dismissRail);
   browseBackdrop.addEventListener('click', dismissRail);
-  railCollapses.addEventListener('change', closeRail);
+  railCollapses.addEventListener('change', () => {
+    if (!rail.hasAttribute('data-open')) return;
+    closeRail();
+    if (railCollapses.matches) browse.focus();
+    else search.focus();
+  });
   document.addEventListener('click', event => {
     if (addressDetails.open && !addressDetails.contains(event.target)) addressDetails.open = false;
   });
@@ -310,7 +355,16 @@
     addressDetails.querySelector('summary').focus();
   });
   document.addEventListener('keydown',event => {
-    if (event.key === 'Escape' && rail.hasAttribute('data-open')) { closeRail(); browse.focus(); }
+    if (!rail.hasAttribute('data-open')) return;
+    if (event.key === 'Escape') dismissRail();
+    if (event.key === 'Tab') {
+      const reachable = [...rail.querySelectorAll('button, input, select, a[href]')].filter(node => node.getClientRects().length);
+      const first = reachable[0], last = reachable.at(-1);
+      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    }
   });
   const step = delta => {
     const idx = (records.indexOf(current) + delta + records.length) % records.length;
@@ -366,6 +420,6 @@
   });
   renderList();
   restore();
-  if(new URLSearchParams(location.search).get('review')==='1') $('review-button').click();
+  if(current && new URLSearchParams(location.search).get('review')==='1') $('review-button').click();
   list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
 })();

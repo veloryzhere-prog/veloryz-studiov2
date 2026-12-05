@@ -14,7 +14,7 @@
 14|motion/controls/index.html|Move the mark|Motion|controls|Logo controls|Orbit and inspect the official VELORYZ mark. Drag it or use the camera controls.
 15|design/scroll-study/index.html|Scroll-led design|Design|cinema|Scroll-led design|Explore a Svelte and GSAP site through a perspective-shifting composition.
 16|transitions/index.html|At the seam|Motion|seam|Seam transitions|Scroll across the point where the scarf artwork and the page meet.
-17|design/index.html|The design library|Design|library|Design library|Browse 110 credited design references, including open-source storefronts, dashboards, editorial sites and motion experiments.
+17|design/index.html|The design library|Design|library|Design library|Browse credited websites and interfaces, with source information and a starting estimate for studio customization.
 18|design/perspective/index.html|The perspective gallery|Design|perspective|Perspective|Look through selected references as layered previews. Open a file to inspect its actual catalog record.
 19|design/depth/index.html|Designs in depth|Design|depth|Depth grid|See how scale, cropping, and arrangement change the way a project reads.
 20|design/reel/index.html|The design reel|Design|reel|Reel|Move through a continuous strip of design references. Each project leads back to its record.
@@ -55,3 +55,4 @@
 0|source-credits/index.html|Source credits|Design|credits|Source credits|Find the original authors, source links and recorded license of each library reference.
 0|work/motion-architecture/index.html|Interactive Motion Architecture|Work|concept|Motion Architecture demo|Explore an original VELORYZ interface study with three interactive views.
 0|work/commerce-system/index.html|High-Speed Commerce System|Work|concept|Commerce System demo|Try an original VELORYZ storefront concept with product filters and a working basket.
+0|work/studio-v2/index.html|VELORYZ Studio V2|Work|case-study|Studio V2 case study|See how studio planning, design discovery and preview tools work together.

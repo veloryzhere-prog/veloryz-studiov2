@@ -5,6 +5,7 @@ on:
       - 'dist/**'
       - 'content/**'
       - 'scripts/**'
+      - 'src/**'
       - 'tools/**'
       - '.github/workflows/marketplace-qa.yml'
   workflow_dispatch:
@@ -27,9 +28,15 @@ jobs:
       - run: npm ci
       - run: pip install -r requirements.txt playwright
       - run: python -m playwright install --with-deps chromium
+      - name: Verify committed static output
+        run: |
+          python scripts/build_pages.py --manifest marketplace-qa/generated.json
+          python tools/check_v2_generation.py marketplace-qa/generated.json
+          python tools/audit_v2_site.py --output marketplace-qa/routes.json
       - run: npm run build
       - run: node tools/test-design-marketplace.mjs
       - run: python tools/test_design_marketplace_browser.py
+      - run: python tools/test_v2_editorial_browser.py
       - if: always()
         run: python tools/audit_original_previews.py
       - if: always()
