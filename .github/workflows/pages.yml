@@ -157,6 +157,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   deploy:
+    concurrency:
+      group: veloryz-pages-publication
+      cancel-in-progress: false
     needs: [prepare,translate]
     if: ${{ always() && needs.prepare.result == 'success' && (needs.translate.result == 'success' || needs.translate.result == 'failure') }}
     runs-on: ubuntu-latest
@@ -191,6 +194,7 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           python scripts/verify_documentation_browser.py
+          python scripts/verify_documentation_heading.py
           python scripts/verify_live_ui.py
           python - <<'PY'
           import json,os

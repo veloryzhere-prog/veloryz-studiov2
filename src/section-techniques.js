@@ -41,7 +41,16 @@ export function presentContentStack(nodes) {
 
 // Codrops Text Character Animations. A short random-glyph resolve over an accessible title.
 export function titleScramble(heading) {
-  if (!motionPermitted() || !SplitText || !heading?.firstChild) return;
+  if (!motionPermitted() || !heading) return;
+  // Localized headings contain comment markers followed by live text nodes.
+  // Never split, replace, or capture those nodes; animate the element itself.
+  if (document.documentElement.hasAttribute('data-doc-revision') ||
+      document.documentElement.hasAttribute('data-legal-revision') ||
+      [...heading.childNodes].some(node => node.nodeType === Node.COMMENT_NODE)) {
+    gsap.fromTo(heading, { opacity: .65, y: 8 }, { opacity: 1, y: 0, duration: .55, ease: 'power2.out', clearProps: 'opacity,transform' });
+    return;
+  }
+  if (!SplitText || heading.firstChild?.nodeType !== Node.TEXT_NODE) return;
   const lead = document.createElement('span');
   lead.textContent = heading.firstChild.textContent;
   heading.firstChild.replaceWith(lead);

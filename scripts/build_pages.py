@@ -374,7 +374,7 @@ def topic_page(r):
     if mode == 'handoff':
         destination = 'https://veloryz.online/' + page.removesuffix('index.html')
         result += f'<section class="atlas-band"><div class="atlas-callout"><h2>Continue on VELORYZ</h2><p>{h(r["desc"])}</p>{a(page,destination,"Open the live page","atlas-button solid")}</div></section>'
-    options = ('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','knowledge-motion.js') if mode in {'docs','studio-docs','sitemap','help','support'} else ()
+    options = ('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js','knowledge-motion.js?v=localized-heading-20261205') if mode in {'docs','studio-docs','sitemap','help','support'} else ()
     return doc_shell(r,result,scripts=options,extra_css=('scenes.css',) if options else ())
 
 def market_page(item=None):
