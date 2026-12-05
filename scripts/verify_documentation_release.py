@@ -3,10 +3,12 @@ from bs4 import BeautifulSoup
 from xml.etree import ElementTree as ET
 from urllib.parse import urlsplit
 import json
-from build_pages import docs, original_docs, CONTENT, DIST
+from build_pages import docs, original_docs, source_bodies, source_references, article_url, CONTENT, DIST
 
 expected = set(original_docs)
-assert len(expected) >= 169, ('Original documentation library shrank',len(expected))
+assert len(expected) >= 171, ('Original documentation library shrank',len(expected))
+assert sum(map(len,source_bodies.values()))==323, 'Original source record inventory changed'
+assert sum(map(len,source_references.values()))==1215, 'Original source references missing'
 assert expected <= set(docs)
 index_text=(DIST/'guide-index.js').read_text(encoding='utf-8').strip()
 indexed={x['path'] for x in json.loads(index_text.removeprefix('window.VELORYZ_GUIDES = ').removesuffix(';'))}
@@ -25,6 +27,11 @@ for path in sorted(expected):
     assert article is not None,(path,'Redirect or missing body')
     assert soup.select_one('.article-nav') and soup.select_one('.mobile-article-nav'),(path,'Missing article navigation')
     assert soup.select_one('article[data-document] h1').get_text(strip=True)==entry['title']
+    for source, body in source_bodies[path]:
+        assert body in entry['content'], (path,source,'Original source body lost')
+    urls={a.get('href') for a in article.select('a[href]')}
+    for ref in source_references.get(path,[]):
+        assert article_url(path,ref['url']) in urls, (path,'Missing source reference',ref['url'])
     n=len(article.get_text(' ',strip=True).split())
     assert n>=int(len(original.split())*.70),(path,'Rendered content substantially shortened',n)
     assert not soup.select_one('meta[http-equiv=refresh]')
@@ -46,9 +53,8 @@ for locale in locale_catalog['available']:
 print('Full-text index and locale catalog passed.')
 
 # This exact corpus already passed five-locale Chromium verification. Do not downgrade it.
-if locale_catalog['revision']=='fe16eaa77f183ff425a1':
-    assert {'en','id','nl','pl','sv'} <= {x['id'] for x in locale_catalog['available']}, 'Previously verified documentation translations were lost'
-print('No regression of previously verified V2 documentation languages.')
+assert {'en','id','nl','pl','sv'} <= {x['id'] for x in locale_catalog['available']}, 'Previously verified documentation translations were lost'
+print('All 323 original source bodies and 1,215 references retained, no verified locale regression.')
 
 # Validate the actual staged public footer after old legal pages and locale packs are restored.
 from build_pages import routes, active

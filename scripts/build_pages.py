@@ -107,6 +107,8 @@ def reference_badge(item):
     return 'Open-Source Reference' if openly_licensed and 'repo claim' not in license_name else 'Source Reference'
 
 docs = {}
+source_bodies = {}
+source_references = {}
 for source, key, convert in (
     ('project-docs.json', 'documents', lambda a: dict(path='/docs/'+a['id'], title=a['label'], category=a['category'], summary=a['description'], content=a['markdown'])),
     ('studio-docs.json', 'articles', lambda a: dict(path=a['path'], title=a['title'], category=a['category'], summary=a['summary'], content=a['markdown'])),
@@ -117,8 +119,34 @@ for source, key, convert in (
         entry = convert(article)
         name = entry['path'].strip('/')
         entry['path'] = name+'.html'
-        if name+'/index.html' not in routes and entry['path'] not in routes:
-            docs[entry['path']] = entry
+        # Preserve the source articles associated with landing pages as dedicated references.
+        if name+'/index.html' in routes or entry['path'] in routes:
+            if name not in ('docs/studio','help/studio'):
+                raise ValueError('Unexpected original article collision: '+name)
+            entry['path']='docs/reference/'+('studio-home' if name=='docs/studio' else 'help-centre-home')+'.html'
+        path=entry['path']
+        source_bodies.setdefault(path,[]).append((source,entry['content']))
+        refs=article.get('refs',[])
+        related=article.get('related',[])
+        if refs:
+            reference_lines=[]
+            for ref in refs:
+                u=urlsplit(ref['url'])
+                if u.scheme!='https' or not u.netloc:raise ValueError('Unsafe reference '+ref['url'])
+                reference_lines.append('- ['+ref['title'].replace('[','\\[').replace(']','\\]')+']('+ref['url']+')')
+            source_references[path]=refs
+            entry['content']+='\n\n## Sources and further reading\n\n'+'\n'.join(reference_lines)
+        if related:
+            related_lines=[]
+            for ref in related:
+                target='/'+ref['canonical'].lstrip('/')
+                related_lines.append('- ['+ref['title'].replace('[','\\[').replace(']','\\]')+']('+target+')')
+            entry['content']+='\n\n## Related original guides\n\n'+'\n'.join(related_lines)
+        if path in docs:
+            prior=docs[path]['content']
+            if prior!=entry['content']:
+                entry['content']+='\n\n## Existing Studio operational reference\n\n'+prior
+        docs[path]=entry
 
 # Original documentation is the canonical collection; supplementary handbooks do not replace it.
 original_docs = dict(docs)
@@ -154,7 +182,7 @@ for item in active:
 
 path_map = {'/': 'index.html', '/designs': 'design/index.html', '/docs.html': 'docs/index.html',
             '/client': 'client-workspace/index.html', '/trust': 'trust-centre/index.html',
-            '/start-a-project': 'create/index.html'}
+            '/start-a-project': 'create/index.html', '/security/':'trust-centre/index.html', '/security':'trust-centre/index.html', '/privacy/request/':'privacy/choices/index.html', '/privacy/request':'privacy/choices/index.html', '/copyright/':'docs/copyright.html', '/copyright':'docs/copyright.html'}
 for legacy in ('client', 'trust', 'start-a-project'):
     path_map.update({f'/{legacy}/': path_map[f'/{legacy}'], f'/{legacy}/index.html': path_map[f'/{legacy}']})
 legacy_markdown = {a['filename']: 'docs/'+a['id']+'.html' for a in read_json(CONTENT/'project-docs.json')['documents']}
@@ -284,14 +312,15 @@ def topic_page(r):
         if mode in {'docs','studio-docs','help','project-guides','field-guides'}:
             collection = {'studio-docs':'docs/studio/','help':'help/','field-guides':'docs/field-notes/','project-guides':'docs/'}.get(mode,'')
             known = [d for d in docs.values() if d['path'].startswith(collection) and (mode!='project-guides' or (d['path'].count('/')==1 and d['category']!='Customer guides'))]
+            handbooks = ''
             if mode == 'docs':
-                result += f'<section class="atlas-band">{subheading("Companion handbooks","Additional references; the full original guide collection remains below.")}{group_links(r,[("Customer handbook","Planning, payments and support.","docs/customer-handbook.html"),("Technical handbook","Architecture, integrations and release.","docs/studio/technical-handbook.html")],"guide-grid")}</section>'
+                handbooks = f'<section class="atlas-band">{subheading("Companion handbooks","Additional references; the full original guide collection is above.")}{group_links(r,[("Customer handbook","Planning, payments and support.","docs/customer-handbook.html"),("Technical handbook","Architecture, integrations and release.","docs/studio/technical-handbook.html")],"guide-grid")}</section>'
             grouped = {}
             for entry in known: grouped.setdefault(entry['category'],[]).append(entry)
             groups = ''.join(f'<details open><summary>{h(name)} <small>{len(articles)}</small></summary><ul>' +
                ''.join(f'<li>{a(page,article["path"],article["title"],extra="data-file-open")}</li>' for article in articles) + '</ul></details>'
                for name,articles in sorted(grouped.items()))
-            result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides",f"{len(known)} individual guides across {len(grouped)} topics.")}{groups}</section>'
+            result += f'<section class="atlas-band document-index" id="all-guides">{subheading("All guides",f"{len(known)} individual guides across {len(grouped)} topics.")}{groups}</section>'+handbooks
     if mode in {'support','contact'}:
         if mode == 'contact':
             result += contact_information(page,relative)
@@ -553,7 +582,7 @@ def article_page(entry):
     body = body.replace('<table>', '<div class="doc-table-wrap" tabindex="0" role="region" aria-label="Scrollable reference table"><table>').replace('</table>', '</table></div>')
     peers = [doc for doc in docs.values() if doc['category'] == entry['category']]
     position = peers.index(entry)
-    nav_links = (a(page, 'docs/index.html', 'All documentation') +
+    nav_links = (a(page, 'docs/index.html', 'All documentation') + a(page,'help/studio/index.html','Help centre') +
                  ''.join(a(page, doc['path'], doc['title'], extra=
                            'aria-current="page"' if doc is entry else 'data-file-open') for doc in peers))
     sidebar = f'<aside class="article-nav"><nav aria-label="Documentation"><b>{h(entry["category"])}</b>{nav_links}</nav></aside>'
@@ -568,13 +597,14 @@ def article_page(entry):
     edition = ''
     if page in original_docs:
         edition = '<p class="doc-edition-note"><strong>Studio V2 edition note:</strong> The original detailed guide is retained in full. V5 previews and proposed features are historical or implementation guidance, not proof of current availability. '+a(page,'docs/customer-handbook.html','Customer handbook')+' · '+a(page,'docs/studio/technical-handbook.html','Technical handbook')+'</p>'
-    minutes = max(1,(len(entry['content'].split())+219)//220)
+    word_count = len(entry['content'].split())
+    minutes = max(1,(word_count+219)//220)
     edition_status = 'Original reference with historical implementation context' if page in original_docs else 'Supplementary Studio V2 guidance'
     related = [doc for doc in peers if doc is not entry][:4]
     related_html = '<section class="doc-related"><h2>Related documentation</h2><ul>'+''.join('<li>'+a(page,doc['path'],doc['title'])+'</li>' for doc in related)+'</ul></section>' if related else ''
     article = f"""<article class="doc-copy" data-document>{mobile_nav}
 <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb}</nav>
-<header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p><p class="doc-reading-meta">{minutes} min read · {h(edition_status)}</p></header>
+<header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p><p class="doc-reading-meta">{word_count:,} words · {minutes} min read · {h(edition_status)}</p></header>
 {edition}{toc_mobile}<div class="markdown">{body}</div>{related_html}{next_link}</article>"""
     return doc_shell(r, f'<div class="doc-layout">{sidebar}{article}{outline}</div>', extra_css=())
 
@@ -733,8 +763,8 @@ def main():
     save('guide-index.js','window.VELORYZ_GUIDES = '+json.dumps(payload,ensure_ascii=True)+';')
     save('start-project.html',alias('start-project.html','create/index.html'))
     save('designs/index.html',alias('designs/index.html','design/index.html'))
-    save('docs/read/help-centre-home.html',alias('docs/read/help-centre-home.html','help/studio/index.html'))
-    save('docs/read/studio-home.html',alias('docs/read/studio-home.html','docs/studio/index.html'))
+    save('docs/read/help-centre-home.html',alias('docs/read/help-centre-home.html','docs/reference/help-centre-home.html'))
+    save('docs/read/studio-home.html',alias('docs/read/studio-home.html','docs/reference/studio-home.html'))
     admin = dict(path='admin/index.html',title='Studio access',desc='Official access for the VELORYZ Studio team.',group='Studio',variant='handoff')
     save(admin['path'],workspace_handoff('admin'))
     sources={int(n):(name,url,kind.strip()) for n,name,url,kind in re.findall(r'^\| (\d+) \| \[(.*?)\]\((.*?)\) \|.*?\| (.*?) \|$',(ROOT/'SOURCES.md').read_text(),re.M)}

@@ -41,15 +41,17 @@ def prepare(out):
         if page in docs:
             doc=docs[page];body=soup.select_one('.markdown');title=add(doc['title']);category=add(doc['category']);summary=add(doc['summary'])
             keys.update([title,category,summary])
-            section={'anchor':'','heading':title,'parts':[summary]}
+            section={'anchor':'','heading':title,'parts':[summary],'literal':[]}
             def flush():
-                if section['parts']:search.append({'path':page,'title':title,'category':category,**section})
-            for el in body.find_all(['h2','h3','p','li','tr']):
+                if section['parts'] or section['literal']:search.append({'path':page,'title':title,'category':category,**section})
+            for el in body.find_all(['h2','h3','h4','h5','p','li','tr','pre']):
                 if el.find_parent(['li','tr','pre']):continue
-                if el.name in ('h2','h3') and el.get('id'):
-                    flush();section={'anchor':el['id'],'heading':add(el.get_text(' ',strip=True)),'parts':[]};keys.add(section['heading']);continue
+                if el.name in ('h2','h3','h4','h5') and el.get('id'):
+                    flush();section={'anchor':el['id'],'heading':add(el.get_text(' ',strip=True)),'parts':[],'literal':[]};keys.add(section['heading']);continue
                 for node in el.find_all(string=True):
-                    if isinstance(node,Comment) or blocked(node.parent) or not eligible(str(node)):continue
+                    if isinstance(node,Comment) or not str(node).strip():continue
+                    if blocked(node.parent) or not eligible(str(node)):
+                        section['literal'].append(str(node).strip());continue
                     key=add(str(node));keys.add(key);section['parts'].append(key)
             flush()
         pages[page]=sorted(keys)
@@ -73,7 +75,7 @@ def finalize(out,packs):
             if pack.get('locale')!=id or pack.get('revision')!=source['revision'] or set(mapping)!=set(source['strings']) or any(not isinstance(v,str) or not v.strip() for v in mapping.values()):continue
             dump(target/(id+'.json'),pack)
         available.append(loc)
-        rows=[{'path':r['path'],'anchor':r['anchor'],'title':mapping[r['title']],'category':mapping[r['category']],'heading':mapping[r['heading']],'text':' '.join(mapping[p] for p in r['parts'])} for r in source['search']]
+        rows=[{'path':r['path'],'anchor':r['anchor'],'title':mapping[r['title']],'category':mapping[r['category']],'heading':mapping[r['heading']],'text':' '.join([*(mapping[p] for p in r['parts']),*r.get('literal',[])])} for r in source['search']]
         dump(target/('search-'+id+'.json'),{'revision':source['revision'],'rows':rows})
     for page in source['pages']:
         p=DIST/page;soup=BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser');select=soup.select_one('[data-doc-language-select]');select.clear()
