@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     page=ctx.new_page()
     page.goto(base+'design/index.html')
     page.wait_for_selector('.product')
-    assert page.locator('.results-bar h2').inner_text()=='110 designs'
+    assert page.locator('.results-bar h2').inner_text()==str(page.evaluate('window.VELORYZ_CATALOG.items.filter(i=>i.enabled).length'))+' designs'
     assert page.locator('.product').count()==24
     assert page.locator('.hero').count()==0
     assert page.locator('.market-heading h1').inner_text()=='Design marketplace'
@@ -59,6 +59,9 @@ with sync_playwright() as pw:
     page.locator('#saved-toggle').click()
     assert page.locator('.product').count()==1
     page.locator('#saved-toggle').click()
+    page.goto(base+'design/index.html?collection=core')
+    page.wait_for_selector('.product')
+    assert page.locator('.results-bar h2').inner_text()=='110 designs'
 
     page.locator('.compare-button').nth(0).click()
     page.locator('.compare-button').nth(1).click()
@@ -83,7 +86,7 @@ with sync_playwright() as pw:
     page.get_by_role('searchbox',name='Search design marketplace').fill('magic ui')
     assert page.locator('.results-bar h2').inner_text()=='1 design'
     page.get_by_role('button',name='Clear filters').click()
-    assert page.locator('.results-bar h2').inner_text()=='110 designs'
+    assert page.locator('.results-bar h2').inner_text()==str(page.evaluate('window.VELORYZ_CATALOG.items.filter(i=>i.enabled).length'))+' designs'
 
     for item in CORE:
         page.goto(base+'design/'+item['id']+'/index.html',wait_until='domcontentloaded')

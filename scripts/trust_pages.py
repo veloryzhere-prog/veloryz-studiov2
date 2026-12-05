@@ -150,31 +150,37 @@ def project_tour(page, relative):
 </section><script src="{relative(page,'project-tour.js')}" defer></script>'''
 
 
+def work_media(page, relative, filename, alt):
+    return f'<figure class="ed-work-media"><img src="{escape(relative(page,"assets/home/"+filename),quote=True)}" alt="{escape(alt,quote=True)}" loading="lazy" decoding="async"><figcaption>{escape(alt)}</figcaption></figure>'
+
+
 def selected_work(page, relative):
-    market = link(page, relative, 'design/index.html', 'Open Design Market', 'atlas-button solid')
-    creator = link(page, relative, 'create/index.html', 'Try Project Creator', 'atlas-button')
-    source_url = clean_url(CONFIG['githubUrl'])
-    source = link(page, relative, source_url, 'View repository', 'atlas-button') if source_url else ''
-    screenshot = relative(page, 'assets/home/project-creator.webp')
-    studio_case = f'''<article id="studio-v2" class="trust-card trust-concept published-case">
-<p class="atlas-kicker">Published studio project</p>
-<h2>VELORYZ Studio V2</h2>
-<img src="{escape(screenshot, quote=True)}" width="867" height="271" alt="The project planner showing project type choices" loading="lazy">
-<dl>
-<dt>Brief</dt><dd>Give visitors a single path from inspecting a design reference to preparing a scoped studio enquiry.</dd>
-<dt>Implementation</dt><dd>The static catalogue and project planner share a design reference ID. The preview viewer loads available original HTML in an isolated frame and identifies screenshot-only records.</dd>
-<dt>What shipped</dt><dd>A browsable catalogue, individual reference pages, responsive preview controls, and a seven-step brief with a live summary.</dd>
-</dl>
-<div class="atlas-actions">{market}{creator}{source}</div>
-</article>'''
-    cards = [studio_case]
-    for slug, title, brief, architecture, deliverables in CONCEPTS:
-        action = link(page, relative, 'work/' + slug + '/index.html', 'Open interactive preview', 'atlas-button solid')
-        cards.append(f'<article class="trust-card trust-concept"><p class="atlas-kicker">Original studio concept</p><h2>{title}</h2><dl>'
-            f'<dt>Problem / brief</dt><dd>{brief}</dd><dt>Technical architecture</dt><dd>{architecture}</dd>'
-            f'<dt>Deliverables included</dt><dd>{deliverables}</dd></dl>{action}</article>')
-    return '<section class="atlas-band trust-stack" aria-label="Published projects and studio concepts">' + ''.join(cards) + (
-        '<p>Looking for third-party inspiration? ' + link(page, relative, 'design/index.html', 'Browse the design library') + '.</p></section>')
+    records = [
+        ('studio-v2', 'VELORYZ Studio V2', 'Published studio project', 'Design discovery / project planning', 'A direct route from design research to a considered project brief.', 'project-creator.webp', 'Actual V2 project creator interface'),
+        *[(slug,title,'Original studio concept','Interactive prototype',brief,slug+'.webp','Studio concept interface: '+title) for slug,title,brief,architecture,deliverables in CONCEPTS]
+    ]
+    cards = []
+    for i,(slug,title,status,discipline,brief,media,alt) in enumerate(records):
+        target = 'work/'+slug+'/index.html'
+        cards.append(f'<article class="ed-work-item{" ed-work-feature" if i==0 else ""}">{work_media(page,relative,media,alt)}<div class="ed-work-copy"><p class="ed-work-index">0{i+1} / {escape(status)}</p><h2>{escape(title)}</h2><p class="ed-work-discipline">{escape(discipline)}</p><p>{escape(brief)}</p>{link(page,relative,target,"Explore project ↗","ed-project-link")}</div></article>')
+    return '<section class="atlas-band ed-work-grid" aria-label="Selected studio work">'+''.join(cards)+'</section><section class="atlas-band ed-next"><h2>Find a direction for your project.</h2>'+link(page,relative,'design/index.html','Explore the design marketplace ↗','ed-project-link')+'</section>'
+
+
+def studio_case_study(page, relative):
+    sections = (
+        ('01 / Context','From reference to scope','Visitors need to inspect a design direction before committing to a project. V2 connects the catalogue, the isolated previewer and the project planner.'),
+        ('02 / Direction','Evidence before decoration','The interface combines a film-led studio identity with a reference-led marketplace and a focused seven-stage project planner.'),
+        ('03 / Engineering','A connected static experience','A design ID is carried from the catalogue through the preview and into the project brief. Python generates public routes and JavaScript handles local interaction.'),
+        ('04 / Delivery','What shipped','Design records, responsive preview controls and a live brief summary are available. Publisher availability is separate from local browser tests. The planner prepares a handoff; it does not itself confirm delivery.')
+    )
+    return '<section class="atlas-band ed-case">'+work_media(page,relative,'project-creator.webp','Actual V2 project planner interface')+'<dl class="ed-case-meta"><div><dt>Status</dt><dd>Published studio project</dd></div><div><dt>Scope</dt><dd>Design catalogue, previewer, project planning</dd></div><div><dt>Technology</dt><dd>HTML, CSS, JavaScript, Python</dd></div></dl>'+''.join(f'<section class="ed-case-section"><p class="ed-work-index">{escape(label)}</p><div><h2>{escape(title)}</h2><p>{escape(copy)}</p></div></section>' for label,title,copy in sections)+'<div class="atlas-actions">'+link(page,relative,'design/index.html','Explore marketplace','atlas-button solid')+link(page,relative,'create/index.html','Try project creator','atlas-button')+link(page,relative,'work/index.html','All work','atlas-button')+'</div></section>'
+
+
+def concept_context(page, relative, slug):
+    record = next((r for r in CONCEPTS if r[0]==slug),None)
+    if not record: return ''
+    _,title,brief,architecture,deliverables=record
+    return '<section class="atlas-band ed-case">'+work_media(page,relative,slug+'.webp','Studio concept interface: '+title)+'<dl class="ed-case-meta"><div><dt>Status</dt><dd>Original studio concept — not client work</dd></div><div><dt>Intent</dt><dd>'+escape(brief)+'</dd></div></dl><section class="ed-case-section"><p class="ed-work-index">01 / Architecture</p><div><h2>How it works</h2><p>'+escape(architecture)+'</p></div></section><section class="ed-case-section"><p class="ed-work-index">02 / Scope</p><div><h2>What this demonstrates</h2><p>'+escape(deliverables)+'</p></div></section>'+link(page,relative,'work/index.html','Back to selected work ↗','ed-project-link')+'</section>'
 
 
 def concept_demo(slug):

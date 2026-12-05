@@ -11,7 +11,8 @@ from agency_page import agency_page
 from composed_home import composed_home
 from legal_pages import POLICIES, VERSION as POLICY_VERSION, policy_page, policy_text
 from project_blueprint import project_blueprint
-from trust_pages import PILLARS, brief_form, concept_demo, handoff, project_tour, selected_work, trust_centre
+from trust_pages import PILLARS, brief_form, concept_demo, handoff, project_tour, selected_work, trust_centre, studio_case_study, concept_context
+from editorial_release import editorial_page, record_generated, write_inventory
 from design_media import COVERS, HOME_REEL, SERVICE_MEDIA, STUDIO_MEDIA, REPLACED, asset
 from site_content import COLLECTIONS, HELP_TOPICS, SERVICES, STAGES, STUDIES
 from site_navigation import header, menu, menu_assets, menu_script, menu_trigger, policy_highlights, footer as studio_footer
@@ -50,6 +51,9 @@ def save(path, html):
             query += ('&' if query else '') + 'v=' + version
             return match.group(1) + urlunsplit((url.scheme,url.netloc,url.path,query,url.fragment)) + match.group(3)
         html = re.sub(r'''(\b(?:src|href)=["'])([^"']+)(["'])''',versioned,html)
+    if path.endswith('.html'):
+        html = editorial_page(path, html, relative)
+        record_generated(path, html)
     source.write_text(html, encoding='utf-8')
 
 def h(value):
@@ -642,7 +646,8 @@ def main():
             html=doc_shell(r,policy_page(key,page,relative,MARKDOWN),scripts=('legal-reader.js?v=1','legal-languages.js?v=4'),extra_css=('legal.css?v=minimal-3','legal-languages.css?v=4'),main_class='legal-page')
         elif mode=='library': html=catalog_page(r)
         elif mode=='credits': html=doc_shell(r,source_credits(r))
-        elif mode=='concept': html=doc_shell(r,intro(r)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))
+        elif mode=='concept': html=doc_shell(r,intro(r)+concept_context(page,relative,Path(page).parent.name)+concept_demo(Path(page).parent.name),scripts=('trust-pages.js',))
+        elif mode=='studio-case': html=doc_shell(r,intro(r)+studio_case_study(page,relative))
         elif mode in {'work','studio','journey','rooms','services','posters','process','wire','field','scarf','controls','corridor','cinema','seam','perspective','depth','reel','ring','glass','type-orbit','featured','compare'}:
             html=scene_page(r)
         else: html=topic_page(r)
@@ -701,6 +706,7 @@ def main():
     indexed=[*routes,*docs,*(item['path'] for item in active),'source-map.html']
     xml=''.join(f'<url><loc>https://veloryz.online/{h(path)}</loc></url>' for path in indexed)
     save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>')
+    write_inventory(DIST)
     print(f'Generated {len(routes)} public pages, {len(docs)} guide pages and {len(active)} design records.')
 
 if __name__ == '__main__': main()

@@ -18,7 +18,8 @@
   const savedToggle = document.getElementById('saved-toggle');
   const announcement = document.getElementById('market-announcement');
   try {
-    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
+    const preference = localStorage.getItem('veloryz-motion-preference');
+    document.documentElement.dataset.motion = preference === 'paused' ? 'paused' : preference === 'full' ? 'full' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
   } catch {}
 
   const url = path => new URL(path, root).href;
@@ -303,7 +304,7 @@
     if ([10000, 15000, 20000, 25000].includes(Number(params.get('budget')))) budget.value = params.get('budget');
     const collection = assignOptions(element('select', ''), [['core', 'Core collection (' + core.size + ')'],
       ['all', 'Full catalogue (' + items.length + ')']]);
-    collection.value = params.get('collection') === 'all' ? 'all' : 'core';
+    collection.value = params.get('collection') === 'core' ? 'core' : 'all';
     const source = assignOptions(element('select', ''), [['', 'All design sources'], ['demo', 'With original demo'],
       ['collection', 'Collections'], ['image', 'With source image']]);
     source.value = ['demo', 'collection', 'image'].includes(params.get('source')) ? params.get('source') : '';
@@ -348,19 +349,22 @@
     });
     categoryStrip.append(...quickButtons);
     const clear = button('Clear filters', 'text-link clear', reset);
+    const applied = element('div', 'applied-filters');
+    applied.setAttribute('aria-label', 'Applied filters');
+    const scopeLabel = element('p', 'market-scope');
     const results = element('section', 'shopping', categoryStrip,
       element('div', 'results-bar', resultsHeading,
         element('div', 'results-controls', filters, selectField('Sort by', sort, 'sort-control'), clear)),
-      resultContent, more);
+      scopeLabel, applied, resultContent, more);
     results.id = 'browse-designs';
-    app.replaceChildren(heading, featuredStrip, results);
+    app.replaceChildren(heading, results, featuredStrip);
 
     let limit = 24;
     let onlySaved = params.get('saved') === '1';
 
     function reset() {
       category.value = source.value = search.value = '';
-      collection.value = 'core';
+      collection.value = 'all';
       budget.value = '29900';
       sort.value = 'featured';
       onlySaved = false;
@@ -392,13 +396,20 @@
       });
       const count = pool.length + (pool.length === 1 ? ' design' : ' designs');
       resultsHeading.textContent = (onlySaved ? 'Saved · ' : '') + count;
-      announcement.textContent = resultsHeading.textContent;
+      scopeLabel.textContent = onlySaved ? 'Saved designs' : searchFull ? 'Full catalogue · ' + items.length + ' references' : 'Core collection · ' + core.size + ' references';
+      announcement.textContent = resultsHeading.textContent + ' · ' + scopeLabel.textContent;
+      const chips = [];
+      for (const [control, defaultValue, label] of [[category,'','Category'],[collection,'all','Collection'],[budget,'29900','Budget'],[source,'','Source'],[sort,'featured','Sort']]) {
+        if (control.value !== defaultValue) chips.push(button(label + ': ' + control.selectedOptions[0].textContent + ' ×','filter-chip',()=>{control.value=defaultValue;resetPage();clear.focus();}));
+      }
+      if (query) chips.push(button('Search: '+search.value.trim()+' ×','filter-chip',()=>{search.value='';resetPage();search.focus();}));
+      applied.replaceChildren(...chips); applied.hidden = !chips.length;
       resultContent.replaceChildren(pool.length ? grid(pool.slice(0, limit)) : element('div', 'empty',
         element('h3', '', onlySaved && !saved.size ? 'Your shortlist is empty' : 'No matching designs'),
         element('p', '', onlySaved && !saved.size ? 'Save a design to find it here later.' : 'Try another search or clear your filters.'),
         button('Browse all designs', 'secondary', reset)));
       more.hidden = pool.length <= limit;
-      const activeCount = Number(Boolean(category.value)) + Number(collection.value === 'all') +
+      const activeCount = Number(Boolean(category.value)) + Number(collection.value === 'core') +
         Number(budget.value !== '29900') + Number(Boolean(source.value));
       filters.querySelector('.filter-count').textContent = activeCount ? ' (' + activeCount + ')' : '';
       clear.hidden = !activeCount && !onlySaved && !query && sort.value === 'featured';
@@ -406,7 +417,7 @@
       quickButtons.forEach(control => control.setAttribute('aria-pressed', String(!onlySaved && control.dataset.category === category.value)));
       const nextUrl = new URL(location.href);
       for (const [key, value] of Object.entries({
-        q: search.value.trim(), category: category.value, collection: collection.value === 'all' ? 'all' : '',
+        q: search.value.trim(), category: category.value, collection: collection.value === 'core' ? 'core' : '',
         budget: budget.value !== '29900' ? budget.value : '', source: source.value,
         sort: sort.value !== 'featured' ? sort.value : '', saved: onlySaved ? '1' : '',
       })) {

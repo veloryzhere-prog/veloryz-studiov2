@@ -1,0 +1,40 @@
+name: V2 editorial build evidence
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install -r requirements.txt playwright
+      - run: npm run build
+      - run: python tools/test_editorial_generation.py
+      - name: Verify deterministic generated inventory
+        run: |
+          cp dist/build-inventory.json /tmp/v2-inventory.json
+          python scripts/build_pages.py
+          cmp /tmp/v2-inventory.json dist/build-inventory.json
+      - run: node tools/test-design-marketplace.mjs
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/test_design_marketplace_browser.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-editorial-build-evidence
+          path: |
+            dist/build-inventory.json
+            marketplace-qa/
