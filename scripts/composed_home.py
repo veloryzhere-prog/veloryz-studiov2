@@ -140,10 +140,10 @@ def composed_home(records, relative):
     frames = sorted((Path(__file__).resolve().parents[1] / 'dist/assets/frame-cut/frames').glob('[0-9][0-9][0-9].webp'))
     frame_count = len(frames)
     assert frame_count > 25 and all(p.stem == f'{i:03d}' for i,p in enumerate(frames)), 'Full-resolution scarf frames must be contiguous'
-    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=20261205-2')
+    css_links=('vendor/lenis-vendored.css','studio-type.css','interaction.css','studio-desk.css','composed-home.css?layout=widescreen','scarf-scroll.css','home-refresh.css?edition=project-preview-1','studio-live-ui.css?v=20261205-2','contact-experience.css?v=1')
     scripts=('vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/Flip.min.js','vendor/SplitText.min.js',
              'vendor/Physics2DPlugin.min.js','vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js',
-             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=20261205-2')
+             'guide-index.js','pointer.js','studio-desk.js','composed-home.js','home-gesture.js?v=1','studio-live-ui.js?v=20261205-2','contact-experience.js?v=1')
     links=''.join(f'<link rel="stylesheet" href="{path}">' for path in css_links)
     loads=''.join(f'<script defer src="{path}"></script>' for path in scripts)
     return f'''<!doctype html>
@@ -367,10 +367,49 @@ def composed_home(records, relative):
       </div>
       </section>
 
-  <section id="contact" aria-label="start a conversation" class="home-contact" data-cursor-tone="ink">
-    <div class="wrap home-contact-grid" data-sillage-desks>
-      <div><p class="eyebrow">Start a conversation</p><h2>Let’s make<br>something memorable<span>.</span></h2><p>Start with an idea. We’ll shape your brief, scope and launch plan together. Write to <a href="mailto:contact@veloryz.online">contact@veloryz.online</a>.</p><a class="home-button white" href="create/index.html">Start a project {arrow()}</a></div>
-      <div class="contact-channels"><div class="vz-contact-index"><span>01 / Tell us the idea</span><span>02 / Review the scope</span><span>03 / Plan the launch</span></div>{channels('index.html',relative)}<button type="button" data-desk-open="assistant" class="text-link">Ask the studio guide {arrow()}</button></div>
+  <section id="contact" aria-labelledby="contact-title" class="home-contact vz-contact-experience" data-cursor-tone="ink" data-contact-experience>
+    <div class="wrap vc-shell">
+      <div class="vc-topline" data-contact-reveal><span><i aria-hidden="true"></i> VELORYZ / STUDIO</span><span>Design · Development · Motion</span><span>01 — Your next project</span></div>
+      <div class="vc-main">
+        <div class="vc-intro">
+          <p class="eyebrow vc-eyebrow" data-contact-reveal><span aria-hidden="true"></span> Start a conversation</p>
+          <h2 id="contact-title"><span class="vc-title-line" data-contact-reveal>Let’s make</span><span class="vc-title-line" data-contact-reveal>something</span><em class="vc-title-line" data-contact-reveal>memorable<span>.</span><svg viewBox="0 0 500 19" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q222 -4 497 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" pathLength="1"/></svg></em></h2>
+          <p class="vc-lead" data-contact-reveal>Bring us the idea, even if it’s still taking shape. Together we’ll define what matters, design the right experience and plan the launch.</p>
+          <div class="vc-actions" data-contact-reveal>
+            <a class="vc-primary vc-magnetic" href="create/index.html"><span>Start your brief</span><span class="vc-arrow" aria-hidden="true">↗</span></a>
+            <a class="vc-secondary" href="mailto:contact@veloryz.online"><span>Email the studio</span><span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="vc-note" data-contact-reveal><span aria-hidden="true">✳</span> No payment at this stage. Just a conversation.</p>
+        </div>
+        <div class="vc-stage" data-contact-stage data-contact-reveal>
+          <div class="vc-stage-top"><span>THE PROJECT JOURNEY</span><button type="button" class="vc-pause" data-contact-pause aria-pressed="false" aria-label="Pause journey animation"><span data-contact-pause-icon aria-hidden="true">Ⅱ</span><span data-contact-pause-label>Pause</span></button></div>
+          <div class="vc-art" aria-hidden="true">
+            <div class="vc-art-glow"></div><div class="vc-orbital"></div><div class="vc-orbital vc-orbital-inner"></div>
+            <div class="vc-sculpture"><div class="vc-sculpture-ring"></div><div class="vc-sculpture-disc"></div><img src="assets/brand/veloryz-mark.svg" alt="" width="84" height="84"></div>
+            <svg class="vc-paths" viewBox="0 0 560 330" preserveAspectRatio="xMidYMid slice"><path class="vc-path" d="M-20 263C145 294 98 31 260 64S429 322 582 73" pathLength="1"/><path class="vc-path vc-path-second" d="M-14 92C169 20 294 279 565 231" pathLength="1"/><circle class="vc-orbit-dot" cx="0" cy="0" r="4"><animateMotion dur="8s" repeatCount="indefinite" path="M-20 263C145 294 98 31 260 64S429 322 582 73"/></circle></svg>
+            <div class="vc-art-index"><span>V /</span><span>FORM<br>IN MOTION</span></div>
+          </div>
+          <div class="vc-interface">
+            <div class="vc-interface-top"><span class="vc-live-dot" aria-hidden="true"></span><span>PROJECT PLANNER</span><span class="vc-count" data-contact-count>01 / 03</span></div>
+            <div class="vc-panels" id="contact-journey-panel">
+              <div class="vc-panel" data-contact-panel="0"><span class="vc-panel-kicker">01 / DISCOVERY</span><h3>Tell us the idea.</h3><p>Start with your goals, audience and the project you have in mind.</p><div class="vc-mini vc-mini-brief" aria-hidden="true"><span><i></i> Project type</span><span><i></i> Goals &amp; audience</span><span><i></i> Inspiration</span></div></div>
+              <div class="vc-panel" data-contact-panel="1" hidden><span class="vc-panel-kicker">02 / DIRECTION</span><h3>Shape the scope.</h3><p>Explore design, pages, features and a realistic investment.</p><div class="vc-mini vc-mini-scope" aria-hidden="true"><span><b></b><b></b></span><span><b></b><b></b><b></b></span><span><b></b><b></b></span></div></div>
+              <div class="vc-panel" data-contact-panel="2" hidden><span class="vc-panel-kicker">03 / PREPARATION</span><h3>Plan the launch.</h3><p>Review the brief and agree on milestones with the studio.</p><div class="vc-mini vc-mini-launch" aria-hidden="true"><span><i></i> Brief</span><span><i></i> Scope</span><span><i></i> Launch plan</span></div></div>
+            </div>
+            <div class="vc-interface-bottom"><div class="vc-meter" aria-hidden="true"><span data-contact-meter></span></div><button type="button" data-contact-next aria-label="Next project stage">Next <span aria-hidden="true">→</span></button></div>
+          </div>
+          <span class="vc-stage-caption">Interactive preview · Explore the journey</span>
+        </div>
+      </div>
+      <div class="vc-process" role="group" aria-label="Explore project stages" data-contact-reveal>
+        <button type="button" data-contact-step="0" aria-pressed="true" aria-controls="contact-journey-panel"><span class="vc-step-number">01</span><span><strong>Tell us the idea</strong><small>Goals, audience &amp; vision</small></span><span class="vc-step-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-contact-step="1" aria-pressed="false" aria-controls="contact-journey-panel"><span class="vc-step-number">02</span><span><strong>Review the scope</strong><small>Design, features &amp; investment</small></span><span class="vc-step-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" data-contact-step="2" aria-pressed="false" aria-controls="contact-journey-panel"><span class="vc-step-number">03</span><span><strong>Plan the launch</strong><small>Brief, milestones &amp; delivery</small></span><span class="vc-step-arrow" aria-hidden="true">↗</span></button>
+      </div>
+      <div class="vc-channels" data-contact-reveal>
+        <div class="vc-channels-heading"><span>CONTACT THE STUDIO</span><button type="button" data-desk-open="assistant" class="vc-guide">Ask the studio guide {arrow()}</button></div>
+        {channels('index.html',relative)}
+      </div>
     </div>
   </section>
 </main>

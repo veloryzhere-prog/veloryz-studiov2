@@ -30,6 +30,26 @@ try:
         assert page.locator('#showcase-creator').is_visible()
         page.get_by_role('tab',name='Website Preview').click()
         assert video.is_visible()
+        contact=page.locator('[data-contact-experience]')
+        contact.scroll_into_view_if_needed()
+        assert contact.locator('h2').inner_text().replace('\n',' ').strip().startswith('Let’s make something memorable')
+        assert contact.locator('a.vc-primary').get_attribute('href')=='create/index.html'
+        assert contact.locator('.studio-channels a').count()==4
+        contact.locator('[data-contact-step="1"]').click()
+        assert contact.locator('[data-contact-panel="1"]').is_visible()
+        assert contact.locator('[data-contact-step="1"]').get_attribute('aria-pressed')=='true'
+        contact.locator('[data-contact-next]').click()
+        assert contact.locator('[data-contact-panel="2"]').is_visible()
+        contact.locator('[data-contact-step="2"]').press('ArrowRight')
+        assert contact.locator('[data-contact-panel="0"]').is_visible()
+        contact.locator('[data-contact-pause]').click()
+        assert contact.get_attribute('data-contact-paused')=='true'
+        contact.locator('[data-contact-pause]').click()
+        assert contact.get_attribute('data-contact-paused')=='false'
+        assert contact.get_attribute('data-contact-playing')=='false'
+        contact.locator('[data-desk-open="assistant"]').click()
+        assert page.locator('#studio-desk').is_visible()
+        page.locator('[data-desk-close]').click()
         assert not homepage_errors,homepage_errors
         context.close()
         context=browser.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce')
@@ -60,6 +80,12 @@ try:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         page.goto(base,wait_until='domcontentloaded')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        contact=page.locator('[data-contact-experience]')
+        contact.scroll_into_view_if_needed()
+        assert contact.locator('.vc-primary').is_visible()
+        assert contact.evaluate('(el)=>el.scrollWidth<=el.clientWidth+1')
+        contact.locator('[data-contact-step="2"]').click()
+        assert contact.locator('[data-contact-panel="2"]').is_visible()
         assert not errors,errors
         browser.close()
 finally:
