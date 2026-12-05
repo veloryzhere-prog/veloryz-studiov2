@@ -11,7 +11,7 @@ from transformers import AutoTokenizer
 import ctranslate2,os
 
 # Preserve routes, code-like tokens, exact numeric literals and names as well as the policy vocabulary.
-SAFE=re.compile(PROTECT.pattern+r'|(?<!\w)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+/?|\b(?:[A-Za-z][A-Za-z0-9_-]*\.(?:js|ts|tsx|json|html|css|mjs|py|xml|md))\b')
+SAFE=re.compile(r'(?<!\w)(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:js|ts|tsx|json|html|css|mjs|py|xml|md)\b|'+PROTECT.pattern+r'|(?<!\w)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+/?|\b(?:[A-Za-z][A-Za-z0-9_-]*\.(?:js|ts|tsx|json|html|css|mjs|py|xml|md))\b')
 def normalized(s):return ''.join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in s)
 def protected(s):return Counter(m[0] for m in SAFE.finditer(normalized(s)))
 def valid(src,dst):
@@ -123,6 +123,9 @@ def main():
             old=read(f)
             if old.get('locale')==loc['id']:
                 mapping.update({k:v for k,v in old.get('strings',{}).items() if k in source['strings'] and isinstance(v,str) and v.strip()})
+    # File paths and other fully protected identifiers must remain exactly as written.
+    for k,v in source['strings'].items():
+        if SAFE.fullmatch(v):mapping[k]=v
     keys=[k for k in source['strings'] if k not in mapping]
     failures=[]
     for i in range(0,len(keys),100):

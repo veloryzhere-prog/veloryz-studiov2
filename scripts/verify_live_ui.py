@@ -26,9 +26,16 @@ try:
         assert int(page.locator('[data-scarf-player]').get_attribute('data-frame-count'))>25
         assert page.locator('#scarf input[type=range]').count()==0
         assert page.locator('[data-scarf-toggle]').count()==1
-        page.goto(base+'create/index.html',wait_until='domcontentloaded')
+        context.close()
+        context=browser.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce')
+        page=context.new_page()
+        errors=[]
+        page.on('pageerror',lambda error:errors.append(str(error)))
+        page.goto(base+'create/index.html',wait_until='load')
+        assert page.url.endswith('/create/index.html'),(page.url,errors)
         field=page.locator('[data-field=projectName]')
-        field.fill('Unsaved regression check')
+        try:field.fill('Unsaved regression check')
+        except Exception as exc:raise AssertionError((page.url,errors)) from exc
         page.reload(wait_until='domcontentloaded')
         assert field.input_value()==''
         field.fill('Saved regression check')

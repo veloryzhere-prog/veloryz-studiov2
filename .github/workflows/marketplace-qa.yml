@@ -30,10 +30,11 @@ jobs:
       - run: npm ci
       - run: pip install -r requirements.txt playwright
       - run: python -m playwright install --with-deps chromium
-      - name: Verify committed static output
+      - name: Verify deterministic release-generated static output
         run: |
           python scripts/build_pages.py --manifest marketplace-qa/generated.json
-          python tools/check_v2_generation.py marketplace-qa/generated.json
+          python scripts/build_pages.py --manifest marketplace-qa/rebuilt.json
+          python tools/check_v2_generation.py marketplace-qa/generated.json --compare marketplace-qa/rebuilt.json
           python tools/audit_v2_site.py --output marketplace-qa/routes.json
       - run: npm run build
       - run: node tools/test-design-marketplace.mjs

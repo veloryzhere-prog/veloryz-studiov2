@@ -26,7 +26,7 @@ jobs:
           python tools/test_editorial_generation.py
           python tools/check_v2_generation.py marketplace-qa/editorial-generated.json
           python scripts/build_pages.py --manifest marketplace-qa/editorial-rebuild.json
-          cmp marketplace-qa/editorial-generated.json marketplace-qa/editorial-rebuild.json
+          python tools/check_v2_generation.py marketplace-qa/editorial-generated.json --compare marketplace-qa/editorial-rebuild.json
       - name: Compare homepage to the PR base
         if: github.event_name == 'pull_request'
         env:
