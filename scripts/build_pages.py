@@ -36,7 +36,7 @@ def save(path, html):
     source.parent.mkdir(parents=True, exist_ok=True)
     if path.endswith('.html'):
         if 'class="studio-footer premium-footer"' in html:
-            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=editorial-1")}"></head>', 1)
+            html = html.replace('</head>', f'<link rel="stylesheet" href="{relative(path, "premium-footer.css?v=editorial-2")}"></head>', 1)
         html = add_share_metadata(path, html)
         updated_assets = dict.fromkeys(('atlas.js', 'studio-desk.js', 'studio-desk.css',
             'composed-home.js', 'catalog-page.js', 'scene.js', 'corridor.js', 'track-entry.js',
