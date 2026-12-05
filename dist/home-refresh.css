@@ -575,3 +575,12 @@ body.composition-page{--paper:#faf9f6;--stone:#f0ede7;--ink:#20211f;--muted:#565
 @media(max-width:900px){.composition-page .home-hero-grid{grid-template-columns:minmax(0,1fr);gap:28px;min-height:0;padding-block:36px 25px}.composition-page .hero-word{font-size:clamp(2.9rem,8.3vw,5rem);text-wrap:initial}}
 @media(max-width:540px){.composition-page .home-hero-grid{gap:23px;padding-block:27px 18px}.composition-page .hero-word{font-size:clamp(2.4rem,9.5vw,3.4rem);letter-spacing:-.045em}.composition-page .hero-actions{gap:6px}.composition-page .hero-actions .primary{min-height:46px;padding-inline:13px}.composition-page .hero-actions .hero-link{padding-inline:7px;font-size:.87rem}.composition-page .hero-showcase-tabs button{min-height:44px;font-size:.74rem}.composition-page .showcase-film-links{gap:5px 8px}.composition-page .showcase-film-links>a{font-size:.7rem}.composition-page .home-directory .hero-directory a{min-height:68px}.composition-page .gallery-gesture{gap:8px;flex-wrap:wrap}.gallery-gesture-visual{width:52px;height:40px}.gallery-gesture-copy{flex:1}.gallery-gesture-copy strong{font-size:.82rem}.gallery-gesture-copy>span{font-size:.73rem}.composition-page .home-market-categories nav a{padding:10px;min-height:68px}}
 @media(prefers-reduced-motion:reduce){.gallery-gesture-video{display:none}.gallery-gesture-fallback{opacity:1!important}}
+
+/* Keep the preview controls steady as the hero resizes. */
+.showcase-preview-toggle {min-width:44px;min-height:44px;touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){
+  .showcase-preview-toggle {transition:background-color .18s ease,transform .18s ease}
+  .showcase-preview-toggle:active {transform:scale(.96)}
+  #showcase-preview:not([hidden]) .showcase-preview-player {animation:preview-enter .24s ease-out}
+  @keyframes preview-enter {from{opacity:.75}to{opacity:1}}
+}

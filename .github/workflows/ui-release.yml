@@ -125,7 +125,7 @@ jobs:
               if path.startswith(('docs/','help/')) and path not in seen and exists(path):loc.text=base+path;out.append(el);seen.add(path)
           tree.write(root/'sitemap.xml',encoding='utf-8',xml_declaration=True)
           home=BeautifulSoup((root/'index.html').read_text(encoding='utf-8'),'html.parser')
-          assert home.select_one('[data-live-preview]') and not home.select_one('#showcase-preview video')
+          assert home.select_one('#showcase-preview video[muted][loop][playsinline][data-preview-src]')
           assert int(home.select_one('[data-scarf-player]')['data-frame-count'])>25
           assert home.select_one('footer .premium-footer-docs-main')
           assert 'Resume saved brief' in (root/'project-blueprint.js').read_text(encoding='utf-8')

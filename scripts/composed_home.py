@@ -172,21 +172,15 @@ def composed_home(records, relative):
           <button type="button" role="tab" id="showcase-tab-motion" aria-controls="showcase-motion" aria-selected="false" tabindex="-1">VELORYZ Studio</button>
         </div>
         <div class="showcase-panel" id="showcase-preview" role="tabpanel" aria-labelledby="showcase-tab-preview">
-          <div class="vz-live" data-live-preview aria-label="Interactive interface concepts">
-  <div class="vz-live-bar"><span class="vz-live-status"><i></i> Interface lab</span><div class="vz-live-controls"><button type="button" data-live-prev aria-label="Previous interface">←</button><button type="button" data-live-pause aria-label="Pause interface rotation" aria-pressed="false">Ⅱ</button><button type="button" data-live-next aria-label="Next interface">→</button></div></div>
-  <div class="vz-live-stage">
-    <article class="vz-demo vz-demo-editorial" data-live-scene="0">
-      <nav><b>FORM / 01</b><span>Architecture &amp; interiors</span><button type="button" data-demo-detail aria-expanded="false">Index ↗</button></nav>
-      <div class="vz-editorial-main"><div><small>Selected spaces / 2026</small><h3>Space for<br>the everyday.</h3><p>Light, material and quiet precision.</p><a href="design/index.html">Explore references ↗</a></div><img src="{asset(FEATURED[0][0])}" alt="Architecture reference" width="500" height="315"></div>
-      <div class="vz-editorial-index"><span>01 — Residential</span><span>02 — Cultural</span><span>03 — Commercial</span></div><div class="vz-demo-detail" hidden>Concept navigation · Studio, projects, contact.</div>
-    </article>
-    <article class="vz-demo vz-demo-product" data-live-scene="1" hidden>
-      <aside><b>FIELDWORK</b><span>Overview</span><span>Projects</span><span>Reports</span></aside><div class="vz-product-main"><div class="vz-demo-top"><b>Overview</b><button type="button" data-demo-range aria-pressed="false">This week ▾</button></div><div class="vz-demo-metrics"><div><small>Sessions</small><strong data-demo-metric>12,480</strong><em>+8.4%</em></div><div><small>Conversion</small><strong>4.8%</strong><em>+0.6%</em></div></div><div class="vz-demo-chart"><small>Activity</small><svg viewBox="0 0 300 95" preserveAspectRatio="none" aria-label="Illustrative activity chart"><path d="M0 82 35 67 65 73 96 39 130 51 165 20 205 43 250 12 300 24" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div><small>Illustrative data · Live interface concept</small></div>
-    </article>
-    <article class="vz-demo vz-demo-shop" data-live-scene="2" hidden><div class="vz-demo-top"><b>OBJECT / STORE</b><button type="button" data-demo-cart>Bag <span data-demo-count>0</span></button></div><div class="vz-shop-main"><div class="vz-shop-object" aria-hidden="true"><span></span><span></span></div><div><small>Collection 01</small><h3>Everyday<br>objects.</h3><p>Useful forms, considered materials.</p><button type="button" data-demo-add>Add to bag +</button></div></div><div class="vz-shop-bottom"><span>01 / Objects</span><span>Design concept · No purchase</span></div></article>
-  </div>
-  <div class="vz-live-bottom"><div class="vz-live-options" role="group" aria-label="Choose interface"><button type="button" data-live-select="0" aria-pressed="true">Editorial</button><button type="button" data-live-select="1" aria-pressed="false">Product</button><button type="button" data-live-select="2" aria-pressed="false">Commerce</button></div><span data-live-index>01 / 03</span></div>
-</div>
+          <div class="showcase-preview-player">
+            <video id="website-preview-video" class="showcase-preview-video" data-preview-src="assets/production/website-preview.mp4" poster="assets/production/website-preview-poster.webp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="VELORYZ website design previews for motion, e-commerce, portfolios and analytics"></video>
+            <button type="button" class="showcase-preview-toggle" data-preview-toggle aria-label="Play website preview" aria-controls="website-preview-video" hidden>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                <path data-preview-play d="M8 5.5v13a1 1 0 0 0 1.55.84l9.5-6.5a1 1 0 0 0 0-1.68l-9.5-6.5A1 1 0 0 0 8 5.5Z"/>
+                <path data-preview-pause d="M7 5h3v14H7zm7 0h3v14h-3z" hidden/>
+              </svg>
+            </button>
+          </div>
           <a class="showcase-preview-cta" href="create/index.html">Create your project</a>
         </div>
         <div class="showcase-panel" id="showcase-creator" role="tabpanel" aria-labelledby="showcase-tab-creator" hidden>
