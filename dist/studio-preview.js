@@ -26,7 +26,8 @@
   const children = $('collection-children');
 
   try {
-    if (localStorage.getItem('veloryz-motion-preference') === 'paused') document.documentElement.dataset.motion = 'paused';
+    const preference = localStorage.getItem('veloryz-motion-preference');
+    document.documentElement.dataset.motion = preference === 'paused' ? 'paused' : preference === 'full' ? 'full' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
   } catch {}
 
   for (const name of [...new Set(records.map(record => record.category))].sort()) category.add(new Option(name,name));

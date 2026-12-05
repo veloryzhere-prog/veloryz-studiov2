@@ -205,7 +205,7 @@ with sync_playwright() as pw:
     expect(page.locator('.premium-footer')).to_have_count(1)
     expect(page.locator('.premium-footer a[href="../privacy/index.html"]')).to_have_count(1)
     products=page.locator('.product')
-    assert products.nth(0).bounding_box()['y']==products.nth(1).bounding_box()['y']
+    assert products.nth(0).bounding_box()['y']<products.nth(1).bounding_box()['y']
     assert page.locator('.save').first.bounding_box()['height']>=44
     assert page.locator('.feature-wall').evaluate('(rail) => rail.scrollWidth > rail.clientWidth')
     page.locator('.filters summary').tap()

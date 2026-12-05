@@ -162,7 +162,7 @@ def selected_work(page, relative):
     cards = []
     for i,(slug,title,status,discipline,brief,media,alt) in enumerate(records):
         target = 'work/'+slug+'/index.html'
-        cards.append(f'<article class="ed-work-item{" ed-work-feature" if i==0 else ""}">{work_media(page,relative,media,alt)}<div class="ed-work-copy"><p class="ed-work-index">0{i+1} / {escape(status)}</p><h2>{escape(title)}</h2><p class="ed-work-discipline">{escape(discipline)}</p><p>{escape(brief)}</p>{link(page,relative,target,"Explore project ↗","ed-project-link")}</div></article>')
+        cards.append(f'<article id="{escape(slug,quote=True)}" class="ed-work-item{" ed-work-feature" if i==0 else ""}">{work_media(page,relative,media,alt)}<div class="ed-work-copy"><p class="ed-work-index">0{i+1} / {escape(status)}</p><h2>{escape(title)}</h2><p class="ed-work-discipline">{escape(discipline)}</p><p>{escape(brief)}</p>{link(page,relative,target,"Explore project ↗","ed-project-link")}</div></article>')
     return '<section class="atlas-band ed-work-grid" aria-label="Selected studio work">'+''.join(cards)+'</section><section class="atlas-band ed-next"><h2>Find a direction for your project.</h2>'+link(page,relative,'design/index.html','Explore the design marketplace ↗','ed-project-link')+'</section>'
 
 

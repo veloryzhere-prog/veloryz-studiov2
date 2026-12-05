@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -28,9 +29,20 @@ jobs:
           cp dist/build-inventory.json /tmp/v2-inventory.json
           python scripts/build_pages.py
           cmp /tmp/v2-inventory.json dist/build-inventory.json
+      - name: Compare generated homepage against original V2 baseline
+        run: |
+          git worktree add --detach /tmp/v2-baseline bdf2c7c894bc72389cb26daf07cedd6b318aa8ea
+          (cd /tmp/v2-baseline && python scripts/build_pages.py)
+          cmp /tmp/v2-baseline/dist/index.html dist/index.html
+      - name: Record generated distribution changes
+        run: |
+          git add -N -- dist
+          git diff --binary -- dist > /tmp/v2-generated.patch
       - run: node tools/test-design-marketplace.mjs
       - run: python -m playwright install --with-deps chromium
       - run: python tools/test_design_marketplace_browser.py
+      - if: always()
+        run: python tools/test_editorial_browser.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -38,3 +50,5 @@ jobs:
           path: |
             dist/build-inventory.json
             marketplace-qa/
+            editorial-qa/
+            /tmp/v2-generated.patch

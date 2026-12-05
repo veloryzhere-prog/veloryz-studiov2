@@ -400,7 +400,7 @@
       announcement.textContent = resultsHeading.textContent + ' · ' + scopeLabel.textContent;
       const chips = [];
       for (const [control, defaultValue, label] of [[category,'','Category'],[collection,'all','Collection'],[budget,'29900','Budget'],[source,'','Source'],[sort,'featured','Sort']]) {
-        if (control.value !== defaultValue) chips.push(button(label + ': ' + control.selectedOptions[0].textContent + ' ×','filter-chip',()=>{control.value=defaultValue;resetPage();clear.focus();}));
+        if (control.value !== defaultValue) chips.push(button(label + ': ' + control.selectedOptions[0].textContent + ' ×','filter-chip',()=>{control.value=defaultValue;resetPage();if(!clear.hidden)clear.focus();else resultsHeading.focus({preventScroll:true});}));
       }
       if (query) chips.push(button('Search: '+search.value.trim()+' ×','filter-chip',()=>{search.value='';resetPage();search.focus();}));
       applied.replaceChildren(...chips); applied.hidden = !chips.length;
