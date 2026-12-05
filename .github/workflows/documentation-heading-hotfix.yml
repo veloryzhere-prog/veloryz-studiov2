@@ -1,110 +1,35 @@
 name: V2 documentation heading display hotfix
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/repair_live_documentation_heading.py', '.github/workflows/documentation-heading-hotfix.yml']
-  workflow_dispatch:
+    paths: ['.github/workflows/documentation-heading-hotfix.yml']
 permissions:
   contents: read
-  actions: read
-  pages: write
-  id-token: write
 jobs:
-  repair:
+  verify-public-heading:
     runs-on: ubuntu-latest
-    concurrency:
-      group: veloryz-pages-publication
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/configure-pages@v5
-        id: pages
-      - name: Locate and stage the exact live Pages publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: |
-          cp dist/knowledge-motion.js fixed-knowledge-motion.js
-          mv dist source-dist
-          mkdir -p dist verified-publication
-          # The latest successful deploy job was in a subsequently cancelled
-          # translation workflow. Overall workflow status is not deployment status.
-          # Try recent Pages artifacts; proceed ONLY on byte-for-byte public matches.
-          selected=false
-          for run in 47493687812 47493547300 47488120600 47484866320; do
-            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select((.name|startswith("github-pages-")) and (.expired|not)) | .id')
-            for id in $ids; do
-              echo "Checking Pages artifact $id"
-              rm -rf dist verified-publication
-              mkdir dist verified-publication
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > candidate.zip
-              unzip -q candidate.zip -d verified-publication
-              tar -xf "$(find verified-publication -name '*.tar' -type f -print -quit)" -C dist
-              if python scripts/repair_live_documentation_heading.py check; then
-                selected=true
-                echo "Matched public release artifact $id"
-                break 2
-              fi
-            done
-          done
-          test "$selected" = true
-          python scripts/repair_live_documentation_heading.py patch
-      - name: Verify real browser heading in full and reduced motion
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps chromium
-          python scripts/verify_documentation_heading.py
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-          name: github-pages-heading-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Ensure exact baseline still live before release
-        env:
-          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: |
-          mv dist repaired-dist
-          mkdir dist
-          tar -xf "$(find verified-publication -name '*.tar' -type f -print -quit)" -C dist
-          python scripts/repair_live_documentation_heading.py check
-          rm -rf dist
-          mv repaired-dist dist
-      - name: Reject superseded hotfix
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const {data:ref}=await github.rest.git.getRef({...context.repo,ref:'heads/main'});
-            if(ref.object.sha!==context.sha)throw Error('Superseded hotfix; refusing rollback');
-            await new Promise(resolve=>setTimeout(resolve,20000));
-      - uses: actions/deploy-pages@v5
-        id: deployment
-        with:
-          artifact_name: github-pages-heading-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Confirm public heading script and translation catalog
-        env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Verify live heading with motion enabled and disabled
         run: |
           python - <<'PY'
-          import os,urllib.request
-          from pathlib import Path
           from playwright.sync_api import sync_playwright
-          base=os.environ['PAGE_URL'].rstrip('/')+'/'
+          import re
+          base='https://veloryzhere-prog.github.io/veloryz-studiov2/docs/'
           with sync_playwright() as p:
               browser=p.chromium.launch()
-              page=browser.new_page(reduced_motion='no-preference')
-              for attempt in range(12):
-                  page.goto(base+'docs/?heading='+os.environ['GITHUB_SHA']+'&attempt='+str(attempt),wait_until='domcontentloaded')
-                  page.wait_for_timeout(1000)
-                  if page.locator('h1[data-page-title]').inner_text().strip()=='Documentation' and 'vlz-doc:' not in page.locator('body').inner_text():break
-                  if attempt==11:raise AssertionError('Public heading still incorrect')
-                  page.wait_for_timeout(5000)
+              for motion in ('no-preference','reduce'):
+                  ctx=browser.new_context(reduced_motion=motion)
+                  page=ctx.new_page()
+                  page.goto(base+'?motion='+('full' if motion=='no-preference' else 'reduced'),wait_until='domcontentloaded')
+                  page.wait_for_timeout(1100)
+                  assert page.locator('h1[data-page-title]').inner_text().strip()=='Documentation'
+                  assert not re.search(r'vlz-doc:[0-9a-f]{20}',page.locator('body').inner_text())
+                  ctx.close()
               browser.close()
-          print('Live V2 heading verified with full motion.')
+          print('Public V2 documentation title verified in both motion modes')
           PY

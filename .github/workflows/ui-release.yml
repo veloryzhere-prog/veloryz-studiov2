@@ -129,7 +129,7 @@ jobs:
           assert int(home.select_one('[data-scarf-player]')['data-frame-count'])>25
           assert home.select_one('footer .premium-footer-docs-main')
           assert 'Resume saved brief' in (root/'project-blueprint.js').read_text(encoding='utf-8')
-          manifest={'commit':os.environ['GITHUB_SHA'],'documentationBaseline':verified,'checksums':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in ('index.html','create/index.html','studio-live-ui.js','studio-live-ui.css','project-blueprint.js','premium-footer.css','docs/locales/catalog.json','legal/locales/catalog.json')}}
+          manifest={'commit':os.environ['GITHUB_SHA'],'documentationBaseline':verified,'checksums':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in ('index.html','create/index.html','studio-live-ui.js','studio-live-ui.css','project-blueprint.js','premium-footer.css','knowledge-motion.js','docs/index.html','docs/locales/catalog.json','legal/locales/catalog.json')}}
           (root/'release.json').write_text(json.dumps(manifest,sort_keys=True),encoding='utf-8')
           print('Current UI staged; documentation and legal packs preserved.',flush=True)
           PY
@@ -139,6 +139,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python scripts/verify_live_ui.py
           python scripts/verify_documentation_browser.py
+          python scripts/verify_documentation_heading.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

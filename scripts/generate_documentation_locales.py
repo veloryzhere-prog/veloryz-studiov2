@@ -130,6 +130,13 @@ def main():
         translated,failed=translate(subset,tok,tr,engine,target);mapping.update(translated);failures.extend(failed)
         dump(cachefile,{'locale':loc['id'],'strings':mapping})
         print(f'{loc["id"]}: {len(mapping)}/{len(source["strings"])}; {len(failures)} unresolved',flush=True)
+    # Apply reviewed, hash-addressed repairs if present. No untranslated prose is accepted as a repair.
+    overrides=Path('content/documentation/translation-repairs')/(loc['id']+'.json')
+    if overrides.is_file():
+        for k,v in read(overrides).items():
+            if k in source['strings'] and k not in mapping and valid(source['strings'][k],v) and v.strip()!=source['strings'][k].strip():
+                mapping[k]=v
+        failures=[k for k in failures if k not in mapping]
     # One further attempt using individual sentences to isolate an encoder failure.
     for k in failures[:]:
         s=source['strings'][k]
@@ -162,7 +169,9 @@ def main():
         except Exception:pass
     dump(cachefile,{'locale':loc['id'],'strings':mapping})
     if set(mapping)!=set(source['strings']):
-        dump(a.out/(loc['id']+'-unresolved.json'),{'locale':loc['id'],'keys':[k for k in source['strings'] if k not in mapping]})
+        unresolved={k:source['strings'][k] for k in source['strings'] if k not in mapping}
+        dump(a.out/(loc['id']+'-unresolved.json'),{'locale':loc['id'],'strings':unresolved})
+        for key,value in unresolved.items():print('UNRESOLVED',key,repr(value),flush=True)
         raise RuntimeError(f'{loc["id"]}: {len(source["strings"])-len(mapping)} unresolved strings; partial locale is not published')
     long=[(v,mapping[k]) for k,v in source['strings'].items() if len(v)>90]
     if long and sum(x.casefold()==y.casefold() for x,y in long)>max(2,len(long)//10):raise RuntimeError('Long-form coverage insufficient')

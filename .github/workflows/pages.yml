@@ -148,6 +148,16 @@ jobs:
         with:
           path: docs-packs/${{ matrix.locale }}-checkpoint.json
           key: docs-v3-${{ matrix.locale }}-${{ needs.prepare.outputs.revision }}
+      - name: Retain failed locale diagnostic evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-diagnostic-${{ matrix.locale }}-${{ github.run_attempt }}
+          path: |
+            docs-packs/${{ matrix.locale }}-checkpoint.json
+            docs-packs/${{ matrix.locale }}-unresolved.json
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: documentation-locale-${{ matrix.locale }}-${{ github.run_attempt }}

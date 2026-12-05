@@ -1,5 +1,7 @@
 name: V2 marketplace browser quality
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'dist/**'
