@@ -143,6 +143,11 @@ for kind, path in handbook_paths.items():
                              summary=title, content=body.strip())
 
 
+for entry in read_json(CONTENT/'documentation/advanced-guides.json'):
+    if entry['path'] in docs or entry['path'] in routes:
+        raise ValueError('Duplicate documentation path '+entry['path'])
+    docs[entry['path']] = entry
+
 for item in active:
     item['referenceBadge'] = reference_badge(item)
     item['path'] = 'design/'+item['id']+'/index.html'
@@ -204,6 +209,9 @@ def doc_shell(r, content, *, scripts=(), extra_css=(), main_class=''):
     if has_desk:
         css += ('studio-desk.css',)
     js = ('vendor/lenis-studio.js','vendor/motion-clock.js','vendor/smooth-scroll.js','pointer.js','atlas.js','experience-transitions.js',*scripts)
+    if r['variant'] in {'docs','studio-docs','article','help','assistant','project-guides','field-guides'}:
+        css += ('documentation-full.css?v=2',)
+        js += ('documentation-reader.js?v=1',)
     if has_desk:
         js += ('studio-desk.js',) if r['variant'] in {'help','assistant'} else ('guide-index.js','studio-desk.js')
     links = ''.join(f'<link rel="stylesheet" href="{relative(page,x)}">' for x in css)
@@ -235,7 +243,7 @@ def group_links(r, rows, classes='quick-list'):
 
 def search_ui(r, subset):
     page = r['path']
-    return f'''<section class="guide-search" data-guide-search="{subset}">
+    return f'''<section class="guide-search" data-document-search="{subset}">
 <label for="guide-search">Search guides</label><input id="guide-search" type="search" autocomplete="off" placeholder="Try publishing, project brief, or animation" aria-controls="guide-results">
 <p class="search-status" role="status"></p><div id="guide-results" class="search-results" hidden></div></section>
 <script src="{relative(page, 'guide-index.js')}" defer></script>'''
@@ -553,17 +561,22 @@ def article_page(entry):
     toc_links = ''.join(a(page, '#'+name, label) for name, label in toc)
     outline = f'<aside class="article-toc"><nav aria-label="On this page"><b>On this page</b>{toc_links}</nav></aside>' if toc else ''
     toc_mobile = f'<details class="mobile-outline"><summary>On this page</summary><nav aria-label="Article sections">{toc_links}</nav></details>' if toc else ''
-    next_link = (f'<div class="article-next">{a(page, peers[position+1]["path"], "Next: " + peers[position+1]["title"])}</div>'
-                 if position + 1 < len(peers) else '')
+    previous = a(page,peers[position-1]['path'],'Previous: '+peers[position-1]['title']) if position else ''
+    following = a(page,peers[position+1]['path'],'Next: '+peers[position+1]['title']) if position+1<len(peers) else ''
+    next_link = f'<nav class="article-next doc-neighbours" aria-label="Adjacent guides">{previous}{following}</nav>'
     breadcrumb = a(page, 'docs/index.html', 'Documentation')
     edition = ''
     if page in original_docs:
         edition = '<p class="doc-edition-note"><strong>Studio V2 edition note:</strong> The original detailed guide is retained in full. V5 previews and proposed features are historical or implementation guidance, not proof of current availability. '+a(page,'docs/customer-handbook.html','Customer handbook')+' · '+a(page,'docs/studio/technical-handbook.html','Technical handbook')+'</p>'
+    minutes = max(1,(len(entry['content'].split())+219)//220)
+    edition_status = 'Original reference with historical implementation context' if page in original_docs else 'Supplementary Studio V2 guidance'
+    related = [doc for doc in peers if doc is not entry][:4]
+    related_html = '<section class="doc-related"><h2>Related documentation</h2><ul>'+''.join('<li>'+a(page,doc['path'],doc['title'])+'</li>' for doc in related)+'</ul></section>' if related else ''
     article = f"""<article class="doc-copy" data-document>{mobile_nav}
 <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb}</nav>
-<header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p></header>
-{edition}{toc_mobile}<div class="markdown">{body}</div>{next_link}</article>"""
-    return doc_shell(r, f'<div class="doc-layout">{sidebar}{article}{outline}</div>', extra_css=('documentation-full.css?v=1',))
+<header><p class="atlas-kicker">{h(entry["category"])}</p><h1>{h(entry["title"])}</h1><p class="atlas-lead">{h(entry["summary"])}</p><p class="doc-reading-meta">{minutes} min read · {h(edition_status)}</p></header>
+{edition}{toc_mobile}<div class="markdown">{body}</div>{related_html}{next_link}</article>"""
+    return doc_shell(r, f'<div class="doc-layout">{sidebar}{article}{outline}</div>', extra_css=())
 
 def replace_home_media(home):
     def poster(key, title, css=''):

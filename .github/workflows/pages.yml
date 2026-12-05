@@ -18,6 +18,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      missing: ${{ steps.docsource.outputs.missing }}
     steps:
       - uses: actions/github-script@v8
         with:
@@ -61,7 +63,36 @@ jobs:
           mkdir -p previous-site
           tar -xf "$(find previous-artifact -type f -name '*.tar' -print -quit)" -C previous-site
           python scripts/preserve_verified_legal.py previous-site "$PREVIOUS_SHA"
+          python scripts/localize_documentation.py prepare
+          mkdir -p docs-packs
+          if [ -d previous-site/docs/locales ]; then cp previous-site/docs/locales/*.json docs-packs/ || true; fi
+          python scripts/localize_documentation.py finalize
           python scripts/verify_legal_release.py
+      - name: Record documentation locale coverage
+        id: docsource
+        run: |
+          python - <<'PY'
+          import json,os
+          c=json.load(open('dist/docs/locales/catalog.json'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('missing='+json.dumps([x for x in c['missing'] if x!='hinglish'])+'\n')
+          PY
+      - name: Browser smoke checks for documentation
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/verify_documentation_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-source
+          path: docs-build/source.json
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-base
+          path: dist
+          include-hidden-files: true
+          retention-days: 14
       - name: Read Pages configuration
         id: pages
         uses: actions/configure-pages@v5
@@ -116,3 +147,138 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  translate:
+    needs: deploy
+    if: needs.deploy.outputs.missing != '[]'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        locale: ${{ fromJSON(needs.deploy.outputs.missing) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-source
+          path: docs-build
+      - name: Install local inference dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
+          python -m pip install -r requirements.txt 'transformers==4.53.3' 'ctranslate2==4.6.0' sentencepiece sacremoses huggingface-hub indic-transliteration
+      - name: Generate complete documentation locale
+        env:
+          HF_HUB_DISABLE_XET: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python scripts/generate_documentation_locales.py --source docs-build/source.json --out docs-packs --locale "${{ matrix.locale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-locale-${{ matrix.locale }}
+          path: docs-packs/
+          if-no-files-found: error
+          retention-days: 14
+  localized-release:
+    needs: [deploy,translate]
+    if: ${{ always() && needs.deploy.result == 'success' && needs.translate.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const {data: ref}=await github.rest.git.getRef({...context.repo,ref:'heads/main'});
+            if(ref.object.sha!==context.sha)throw Error('Superseded localized release');
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-base
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-source
+          path: docs-build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: documentation-locale-*
+          merge-multiple: true
+          path: docs-packs
+      - name: Validate and publish only complete documentation languages
+        run: |
+          python -m pip install -r requirements.txt
+          mkdir -p docs-packs
+          for f in dist/docs/locales/*.json; do test -e "docs-packs/$(basename "$f")" || cp "$f" docs-packs/; done
+          python scripts/localize_documentation.py finalize
+          python scripts/verify_legal_release.py
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/verify_documentation_browser.py
+      - name: Read Pages configuration
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Prepare sitemap
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+
+          root = Path('dist')
+          assert (root / 'index.html').is_file()
+          assert (root / 'create/index.html').is_file()
+          base_url = os.environ['PAGES_BASE_URL'].rstrip('/')
+          sitemap = root / 'sitemap.xml'
+          namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+          ET.register_namespace('', namespace)
+          tree = ET.parse(sitemap)
+          for loc in tree.iter(f'{{{namespace}}}loc'):
+              path = (loc.text or '').removeprefix('https://veloryz.online/').lstrip('/')
+              loc.text = f'{base_url}/{path}'
+          tree.write(sitemap, encoding='utf-8', xml_declaration=True)
+          PY
+      - name: Upload the static website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          name: github-pages-localized-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for uploaded Pages artifact
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const expected = `github-pages-localized-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
+            let ready = false;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                ...context.repo, run_id: context.runId, per_page: 100
+              });
+              if (data.artifacts.some(item => item.name === expected && !item.expired)) {
+                ready = true;
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            if (!ready) throw new Error(`Uploaded artifact is not visible: ${expected}`);
+            // Pages uses a separate artifact index; allow it to catch up.
+            await new Promise(resolve => setTimeout(resolve, 20000));
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-localized-${{ github.run_id }}-${{ github.run_attempt }}
+

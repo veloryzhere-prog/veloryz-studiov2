@@ -36,3 +36,11 @@ landing=BeautifulSoup((DIST/'docs/index.html').read_text(encoding='utf-8'),'html
 assert len({a.get('href') for a in landing.select('#all-guides a[href]')})>=len(expected)
 assert len(docs)>=len(expected)+26
 print(f'Documentation release passed: {len(expected)} original guides; {len(docs)} total; {words:,} rendered words in restored guides; original URLs, search, sitemap, article bodies and heading links verified.')
+
+locale_catalog=json.loads((DIST/'docs/locales/catalog.json').read_text(encoding='utf-8'))
+assert locale_catalog['pageCount']>=len(docs) and locale_catalog['sectionCount']>len(docs)
+for locale in locale_catalog['available']:
+    idx=json.loads((DIST/'docs/locales'/('search-'+locale['id']+'.json')).read_text(encoding='utf-8'))
+    assert idx['revision']==locale_catalog['revision'] and len(idx['rows'])==locale_catalog['sectionCount']
+    assert expected <= {r['path'] for r in idx['rows']}
+print('Full-text index and locale catalog passed.')
